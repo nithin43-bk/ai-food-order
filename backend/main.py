@@ -15,9 +15,9 @@ from pathlib import Path
 from typing import Optional
 
 import requests
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -28,6 +28,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from ai_parser import handle_food_query  # noqa: E402
+from image_search import analyze_food_images, build_dish_image_svg  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from search import (  # noqa: E402
@@ -126,6 +127,20 @@ class LearnRequest(BaseModel):
 class RecipeRequest(BaseModel):
     dish: str = Field(..., min_length=2, description="Ordered dish name to explain step-by-step preparation")
     language: str = Field(default="english", description="Preferred reply language")
+
+
+class CartItemRequest(BaseModel):
+    restaurant_name: str = Field(..., min_length=1)
+    app: str = Field(..., description="Swiggy or Zomato")
+    item_name: str = Field(..., min_length=1)
+    quantity: int = Field(default=1, ge=1)
+
+
+class CartOrderRequest(BaseModel):
+    items: list[CartItemRequest] = Field(..., min_length=1)
+    location: str = Field(..., min_length=1)
+    confirmation: str = Field(..., description="Must be 'Yes' to place dummy order")
+    check_time: Optional[str] = Field(default=None)
 
 
 @app.get("/")
@@ -373,6 +388,89 @@ def learn_alias_endpoint(payload: LearnRequest) -> dict:
         return learn_alias(payload.alias, payload.target_dish)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/dish-image")
+def dish_image_endpoint(name: str, category: str = "Karnataka") -> Response:
+    """Serve a crisp SVG artwork thumbnail for any real menu dish."""
+    svg = build_dish_image_svg(name, category=category)
+    return Response(content=svg, media_type="image/svg+xml")
+
+
+@app.post("/analyze-food-image")
+async def analyze_food_image_endpoint(
+    files: list[UploadFile] = File(...),
+    user_location: Optional[str] = Form(default=None),
+    check_time: Optional[str] = Form(default=None),
+) -> dict:
+    """
+    Accept one or multiple uploaded food photos, identify food items using AI Vision
+    (OpenAI ChatGPT Vision or Gemini Vision, with honest filename fallback if no key),
+    and check real availability + exact prices against the Swiggy & Zomato JSON menus.
+    """
+    if not files:
+        raise HTTPException(status_code=400, detail="Please upload at least one image.")
+    if len(files) > 5:
+        raise HTTPException(status_code=400, detail="Please upload up to 5 images at a time.")
+
+    files_data = []
+    for f in files:
+        content = await f.read()
+        files_data.append((f.filename or "image.jpg", f.content_type or "", content))
+
+    try:
+        return analyze_food_images(
+            files_data=files_data,
+            check_time=(check_time or "").strip() or None,
+            user_location=(user_location or "").strip() or None,
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except Exception as err:
+        raise HTTPException(status_code=500, detail=f"Image analysis failed: {err}")
+
+
+@app.post("/cart/order")
+def place_cart_dummy_order(payload: CartOrderRequest) -> dict:
+    """
+    Place a DUMMY order for multiple cart items only when confirmation is explicitly 'Yes'.
+    Re-verifies every item and recalculates every rupee strictly from JSON files.
+    """
+    if payload.confirmation.strip().lower() != "yes":
+        raise HTTPException(
+            status_code=400,
+            detail="Order NOT placed. Explicit 'Yes' confirmation is required.",
+        )
+    location = payload.location.strip()
+    if not location:
+        raise HTTPException(status_code=400, detail="Delivery location is required.")
+
+    priced_items = []
+    grand_total = 0.0
+    for cart_item in payload.items:
+        raw_item = _find_exact_open_item(
+            restaurant_name=cart_item.restaurant_name,
+            app_name=cart_item.app,
+            item_name=cart_item.item_name,
+            check_time=payload.check_time,
+        )
+        priced = calculate_price(raw_item, quantity=cart_item.quantity)
+        priced_items.append(priced)
+        grand_total = round(grand_total + priced["total"], 2)
+
+    order = {
+        "order_id": f"DUMMY-{uuid.uuid4().hex[:6].upper()}",
+        "status": "CONFIRMED (DUMMY ORDER)",
+        "is_dummy_order": True,
+        "payment_status": "NO REAL PAYMENT",
+        "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "location": location,
+        "items": priced_items,
+        "item": priced_items[0],
+        "grand_total": grand_total,
+    }
+    DUMMY_ORDERS.append(order)
+    return order
 
 
 @app.post("/recipe")

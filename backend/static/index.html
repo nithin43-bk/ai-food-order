@@ -315,6 +315,16 @@
     .dots span:nth-child(2) { animation-delay: 0.2s; }
     .dots span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+    @keyframes scanbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+    .scan-loader {
+      width: 100%; height: 6px; border-radius: 999px;
+      background: var(--surface-soft); overflow: hidden; border: 1px solid var(--border);
+    }
+    .scan-loader > div {
+      width: 45%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-end));
+      animation: scanbar 1.15s infinite ease-in-out;
+    }
 
     /* Glass food comparison cards */
     .cards { display: flex; flex-direction: column; gap: 11px; margin-top: 2px; }
@@ -549,6 +559,10 @@
         <span class="header-pill">● Live</span>
       </div>
       <div style="display:flex;align-items:center;gap:2px;">
+        <button class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
+          🛒
+          <span id="cartBadge" style="display:none;position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e23744;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;">0</span>
+        </button>
         <button class="icon-btn" onclick="openThemePicker()" aria-label="Theme color" title="Change Theme Color">🎨</button>
         <button class="icon-btn" onclick="newChat()" aria-label="New chat">＋</button>
       </div>
@@ -567,12 +581,15 @@
         <label>Time <input id="fTime" type="text" placeholder="HH:MM" /></label>
       </div>
 
+      <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;"></div>
       <form class="composer" onsubmit="handleSend(event)">
         <button type="button" class="composer-tool" onclick="toggleFilters()" title="Qty / Budget / Test Time">⚙</button>
+        <input id="photoInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleFilesSelected(event)" />
+        <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()" title="Upload food image(s)">📷</button>
         <input
           id="msgInput"
           autocomplete="off"
-          placeholder="Message AI Food Order..."
+          placeholder="Message or upload food photo..."
         />
         <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">↑</button>
       </form>
@@ -1003,103 +1020,8 @@
     }
 
     function newChat() {
-      const THEMES = {
-      saffron: { name: 'Saffron', accent: '#f59e0b', end: '#ea580c', price: '#fbbf24', bg: '#0d0f14', sidebar: '#090b0f', sheet: '#14171f', header: 'rgba(13,15,20,0.72)', text: '#f3f4f6', muted: '#9ca3af', btnText: '#111111', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.10)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
-      emerald: { name: 'Emerald', accent: '#10b981', end: '#059669', price: '#34d399', bg: '#0a1210', sidebar: '#060c0a', sheet: '#101c19', header: 'rgba(10,18,16,0.76)', text: '#ecfdf5', muted: '#94a3a0', btnText: '#042f2e', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
-      ocean:   { name: 'Ocean',   accent: '#3b82f6', end: '#06b6d4', price: '#60a5fa', bg: '#0a101b', sidebar: '#060a12', sheet: '#111b2c', header: 'rgba(10,16,27,0.76)', text: '#eff6ff', muted: '#94a3b8', btnText: '#061426', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
-      violet:  { name: 'Violet',  accent: '#a855f7', end: '#ec4899', price: '#c084fc', bg: '#110c1a', sidebar: '#0a0711', sheet: '#1a1228', header: 'rgba(17,12,26,0.76)', text: '#faf5ff', muted: '#a3a3b8', btnText: '#ffffff', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
-      rose:    { name: 'Rose',    accent: '#fb7185', end: '#e11d48', price: '#fda4af', bg: '#160d11', sidebar: '#0f080b', sheet: '#211319', header: 'rgba(22,13,17,0.76)', text: '#fff1f2', muted: '#a899a0', btnText: '#2c0712', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
-      light:   { name: 'Light',   accent: '#ea580c', end: '#f59e0b', price: '#c2410c', bg: '#f6f7fb', sidebar: '#e9ecf2', sheet: '#ffffff', header: 'rgba(255,255,255,0.88)', text: '#111827', muted: '#4b5563', btnText: '#ffffff', surface: 'rgba(0,0,0,0.05)', soft: 'rgba(0,0,0,0.03)', border: 'rgba(0,0,0,0.12)', cardBg: '#ffffff' },
-    };
-
-    function hexToRgba(hex, alpha) {
-      const h = hex.replace('#', '');
-      const r = parseInt(h.slice(0, 2), 16);
-      const g = parseInt(h.slice(2, 4), 16);
-      const b = parseInt(h.slice(4, 6), 16);
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-    }
-
-    function applyTheme(themeObj, saveKey) {
-      const root = document.documentElement.style;
-      root.setProperty('--accent', themeObj.accent);
-      root.setProperty('--accent-end', themeObj.end);
-      root.setProperty('--price', themeObj.price);
-      root.setProperty('--bg', themeObj.bg);
-      root.setProperty('--bg-sidebar', themeObj.sidebar);
-      root.setProperty('--sheet-bg', themeObj.sheet);
-      root.setProperty('--header-bg', themeObj.header);
-      root.setProperty('--text', themeObj.text);
-      root.setProperty('--muted', themeObj.muted);
-      root.setProperty('--accent-text', themeObj.btnText);
-      root.setProperty('--surface', themeObj.surface);
-      root.setProperty('--surface-soft', themeObj.soft);
-      root.setProperty('--border', themeObj.border);
-      root.setProperty('--card-bg', themeObj.cardBg);
-      root.setProperty('--accent-glow', hexToRgba(themeObj.accent, 0.22));
-      root.setProperty('--accent-soft', hexToRgba(themeObj.accent, 0.16));
-      root.setProperty('--accent-border', hexToRgba(themeObj.accent, 0.38));
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', themeObj.bg);
-      if (saveKey) localStorage.setItem('app_theme', JSON.stringify(saveKey));
-    }
-
-    function loadSavedTheme() {
-      try {
-        const raw = localStorage.getItem('app_theme');
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved.preset && THEMES[saved.preset]) {
-          applyTheme(THEMES[saved.preset]);
-        } else if (saved.customHex) {
-          applyTheme({ ...THEMES.saffron, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#ffffff' });
-        }
-      } catch {}
-    }
-
-    function openThemePicker() {
-      const overlay = document.createElement('div');
-      overlay.className = 'overlay show';
-      overlay.innerHTML = `
-        <div class="sheet">
-          <h2>Choose Your Theme Color</h2>
-          <div class="subtle">Pick a preset theme or any custom color — saved automatically!</div>
-          <div class="swatch-grid">
-            ${Object.entries(THEMES).map(([key, th]) => `
-              <button type="button" class="swatch" data-preset="${key}">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,${th.accent},${th.end});"></span>
-                <span>${th.name}</span>
-              </button>
-            `).join('')}
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
-            <span style="font-size:13px;font-weight:600;">Custom Accent Color</span>
-            <input id="customColorPick" type="color" value="#f59e0b" style="width:46px;height:34px;margin:0;padding:2px;border-radius:8px;cursor:pointer;" />
-          </div>
-          <div class="sheet-actions">
-            <button class="btn-yes" id="themeDone">Done</button>
-          </div>
-        </div>
-      `;
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) overlay.remove();
-        const btn = e.target.closest('[data-preset]');
-        if (btn) {
-          const key = btn.getAttribute('data-preset');
-          applyTheme(THEMES[key], { preset: key });
-        }
-      });
-      overlay.querySelector('#customColorPick').addEventListener('input', (e) => {
-        const hex = e.target.value;
-        applyTheme({ ...THEMES.saffron, accent: hex, end: hex, price: hex, btnText: '#ffffff' }, { customHex: hex });
-      });
-      overlay.querySelector('#themeDone').onclick = () => overlay.remove();
-      document.body.appendChild(overlay);
-    }
-
-    loadSavedTheme();
-    updateLocBar();
-    renderWelcome();
+      updateLocBar();
+      renderWelcome();
       msgInput.value = '';
     }
 
@@ -1416,9 +1338,13 @@
           </div>
           <div class="card-bottom">
             <span class="price">Rs.${Number(opt.total).toFixed(2)}</span>
-            <button class="btn-select">${t('orderBtn')}</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-cart" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;">+ Cart</button>
+              <button class="btn-select">${t('orderBtn')}</button>
+            </div>
           </div>
         `;
+        card.querySelector('.btn-cart').onclick = () => addToCart(opt);
         card.querySelector('.btn-select').onclick = () => openSheet(opt);
         cards.appendChild(card);
       }
@@ -1473,6 +1399,16 @@
     async function handleSend(e) {
       e.preventDefault();
       const message = msgInput.value.trim();
+
+      // If user queued food photo(s), run AI Image-Based Food Search!
+      if (pendingImages.length > 0) {
+        const filesToSend = pendingImages.slice();
+        clearPendingImages();
+        msgInput.value = '';
+        await analyzeUploadedImages(filesToSend, message);
+        return;
+      }
+
       if (!message) return;
 
       msgInput.value = '';
@@ -2587,6 +2523,399 @@
       document.body.appendChild(overlay);
     }
 
+    // ==================== IMAGE-BASED FOOD SEARCH & CART ====================
+    let pendingImages = [];
+    let cartItems = [];
+    try {
+      cartItems = JSON.parse(localStorage.getItem('food_cart') || '[]');
+    } catch { cartItems = []; }
+
+    function saveCart() {
+      localStorage.setItem('food_cart', JSON.stringify(cartItems));
+      const badge = document.getElementById('cartBadge');
+      const totalQty = cartItems.reduce((sum, it) => sum + (it.quantity || 1), 0);
+      if (badge) {
+        badge.textContent = String(totalQty);
+        badge.style.display = totalQty > 0 ? 'block' : 'none';
+      }
+    }
+
+    function showToast(text) {
+      const tEl = document.createElement('div');
+      tEl.textContent = text;
+      tEl.style.cssText = 'position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--sheet-bg);color:var(--text);border:1px solid var(--accent-border);padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,0.4);';
+      document.body.appendChild(tEl);
+      setTimeout(() => tEl.remove(), 2200);
+    }
+
+    function addToCart(opt) {
+      const idx = cartItems.findIndex(
+        c => c.restaurant_name === opt.restaurant_name && c.app === opt.app && c.item_name === opt.item_name
+      );
+      if (idx >= 0) {
+        cartItems[idx].quantity += 1;
+      } else {
+        cartItems.push({
+          restaurant_name: opt.restaurant_name,
+          app: opt.app,
+          item_name: opt.item_name,
+          veg: Boolean(opt.veg),
+          price: Number(opt.price || 0),
+          delivery_fee: Number(opt.delivery_fee || 0),
+          tax_percent: Number(opt.tax_percent || 0),
+          discount: Number(opt.discount || 0),
+          quantity: 1,
+          image_url: opt.image_url || `/dish-image?name=${encodeURIComponent(opt.item_name)}&category=${encodeURIComponent(opt.category || 'Karnataka')}`,
+          delivery_time_mins: opt.delivery_time_mins || 25,
+        });
+      }
+      saveCart();
+      showToast(`🛒 Added ${opt.item_name} to cart!`);
+    }
+
+    function computeCartItemTotal(c) {
+      const sub = c.price * c.quantity;
+      const tax = Math.round(sub * c.tax_percent) / 100;
+      return Math.max(0, Math.round((sub + c.delivery_fee + tax - c.discount) * 100) / 100);
+    }
+
+    function openCartSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+
+      function drawCart() {
+        const grandTotal = cartItems.reduce((sum, c) => sum + computeCartItemTotal(c), 0);
+        const savedLoc = localStorage.getItem('saved_location') || '';
+        overlay.innerHTML = `
+          <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="margin:0;">🛒 Your Cart (${cartItems.reduce((s,c) => s + c.quantity, 0)})</h2>
+              <button type="button" class="icon-btn" id="cartClose">✕</button>
+            </div>
+            <div class="warn" style="margin-top:8px;">Demo mode: No real order, no real payment. Prices recalculated on backend.</div>
+            <div id="cartBody" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:38dvh;"></div>
+            ${cartItems.length > 0 ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-weight:800;font-size:16px;">
+                <span>Estimated Total</span>
+                <span style="color:var(--price);">Rs.${grandTotal.toFixed(2)}</span>
+              </div>
+              <input id="cartLocInput" placeholder="Delivery location (e.g. BTM Layout, Bengaluru)" value="${savedLoc}" />
+              <div id="cartErr" class="err"></div>
+              <div class="sheet-actions">
+                <button type="button" class="btn-cancel" id="cartClear">Clear Cart</button>
+                <button type="button" class="btn-yes" id="cartCheckout">Yes, Place Order</button>
+              </div>
+            ` : `
+              <div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:13.5px;">
+                Your cart is empty! Upload a food photo or search any dish to add items.
+              </div>
+            `}
+          </div>
+        `;
+        overlay.querySelector('#cartClose').onclick = () => overlay.remove();
+
+        const bodyEl = overlay.querySelector('#cartBody');
+        cartItems.forEach((c, i) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;gap:9px;align-items:center;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:8px;';
+          row.innerHTML = `
+            <img src="${c.image_url}" alt="${c.item_name}" style="width:54px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;">${c.item_name}</div>
+              <div class="subtle">${c.restaurant_name} [${c.app}] • Rs.${computeCartItemTotal(c).toFixed(2)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <button type="button" class="icon-btn" data-op="dec" style="width:28px;height:28px;border:1px solid var(--border);font-size:15px;">−</button>
+              <span style="min-width:18px;text-align:center;font-size:13px;font-weight:700;">${c.quantity}</span>
+              <button type="button" class="icon-btn" data-op="inc" style="width:28px;height:28px;border:1px solid var(--border);font-size:15px;">+</button>
+            </div>
+          `;
+          row.querySelector('[data-op="dec"]').onclick = () => {
+            if (c.quantity <= 1) cartItems.splice(i, 1);
+            else c.quantity--;
+            saveCart();
+            drawCart();
+          };
+          row.querySelector('[data-op="inc"]').onclick = () => {
+            c.quantity++;
+            saveCart();
+            drawCart();
+          };
+          bodyEl.appendChild(row);
+        });
+
+        const clearBtn = overlay.querySelector('#cartClear');
+        if (clearBtn) {
+          clearBtn.onclick = () => { cartItems = []; saveCart(); drawCart(); };
+        }
+        const checkoutBtn = overlay.querySelector('#cartCheckout');
+        if (checkoutBtn) {
+          checkoutBtn.onclick = async () => {
+            const loc = overlay.querySelector('#cartLocInput').value.trim();
+            const errEl = overlay.querySelector('#cartErr');
+            if (!loc) {
+              errEl.textContent = 'Please enter delivery location.';
+              return;
+            }
+            localStorage.setItem('saved_location', loc);
+            updateLocBar();
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'Placing...';
+            try {
+              const res = await fetch('/cart/order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  items: cartItems.map(c => ({
+                    restaurant_name: c.restaurant_name,
+                    app: c.app,
+                    item_name: c.item_name,
+                    quantity: c.quantity,
+                  })),
+                  location: loc,
+                  confirmation: 'Yes',
+                  check_time: document.getElementById('fTime').value.trim() || null,
+                }),
+              });
+              const receipt = await res.json();
+              if (!res.ok) throw new Error(receipt.detail || 'Cart order failed');
+              const firstDish = receipt.items[0].item_name;
+              localStorage.setItem('last_ordered_dish', firstDish);
+              cartItems = [];
+              saveCart();
+              overlay.remove();
+              const rBody = createBotRow();
+              const listHtml = receipt.items.map(it =>
+                `<div>• ${it.item_name} × ${it.quantity} — ${it.restaurant_name} [${it.app}] (Rs.${Number(it.total).toFixed(2)})</div>`
+              ).join('');
+              rBody.innerHTML = `
+                <div class="bot-text">${t('confirmed')}</div>
+                <div class="receipt">
+                  <div><strong>✓ ${receipt.order_id}</strong></div>
+                  ${listHtml}
+                  <div style="margin-top:4px;">${t('deliverTo')}: ${receipt.location}</div>
+                  <div><strong>Grand ${t('total')}: Rs.${Number(receipt.grand_total).toFixed(2)}</strong></div>
+                  <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+                  <button type="button" class="game-trigger" style="margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:12.5px;font-weight:800;cursor:pointer;">
+                    🎮 Play 7 Mini-Games While Waiting!
+                  </button>
+                </div>
+              `;
+              rBody.querySelector('.game-trigger').onclick = () => openGameArcade(firstDish, receipt.items[0].delivery_time_mins);
+              scrollBottom();
+            } catch (err) {
+              errEl.textContent = err.message;
+              checkoutBtn.disabled = false;
+              checkoutBtn.textContent = 'Yes, Place Order';
+            }
+          };
+        }
+      }
+
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+      drawCart();
+    }
+
+    function handleFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+      for (const f of files) {
+        if (!f.type.startsWith('image/')) {
+          showToast('Please select image files only (JPG/PNG/WebP).');
+          continue;
+        }
+        if (pendingImages.length < 5) pendingImages.push(f);
+      }
+      renderPendingImages();
+    }
+
+    function renderPendingImages() {
+      const bar = document.getElementById('imgPreviewBar');
+      if (!pendingImages.length) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = '';
+      pendingImages.forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'position:relative;flex:0 0 auto;';
+        wrap.innerHTML = `
+          <img src="${url}" alt="${file.name}" style="width:58px;height:58px;object-fit:cover;border-radius:12px;border:1px solid var(--accent-border);" />
+          <button type="button" style="position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;border:none;background:#e23744;color:#fff;font-size:12px;cursor:pointer;line-height:1;">×</button>
+        `;
+        wrap.querySelector('button').onclick = () => {
+          pendingImages.splice(i, 1);
+          renderPendingImages();
+        };
+        bar.appendChild(wrap);
+      });
+      const hint = document.createElement('span');
+      hint.style.cssText = 'font-size:11.5px;color:var(--muted);white-space:nowrap;';
+      hint.textContent = `Tap ↑ to check availability (${pendingImages.length}/5)`;
+      bar.appendChild(hint);
+    }
+
+    function clearPendingImages() {
+      pendingImages = [];
+      renderPendingImages();
+    }
+
+    function buildDetectedFoodCard(item) {
+      const box = document.createElement('div');
+      box.className = 'card';
+      const opt = item.best_option;
+
+      if (item.available && opt) {
+        const appCls = opt.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:6px;flex-wrap:wrap;">
+            <span class="tag">✅ Available • ${item.detected_name}</span>
+            <span class="app-pill ${appCls}">${opt.app}</span>
+          </div>
+          <div style="display:flex;gap:11px;align-items:flex-start;">
+            <img src="${opt.image_url}" alt="${opt.item_name}" style="width:104px;height:78px;object-fit:cover;border-radius:12px;flex-shrink:0;border:1px solid var(--border);" />
+            <div style="flex:1;min-width:0;">
+              <div class="rest-name" style="font-size:15px;">${opt.item_name}</div>
+              <div class="dish-line" style="font-size:12px;margin-top:3px;">${opt.description}</div>
+              <div class="stats" style="margin-top:5px;font-size:11.5px;">
+                <span>★ ${opt.rating} (${opt.num_ratings})</span>
+                <span>⏱ ${opt.delivery_time_mins} mins</span>
+              </div>
+            </div>
+          </div>
+          <div class="breakdown">
+            Rs.${opt.price} + Fee Rs.${opt.delivery_fee} + Tax (${opt.tax_percent}%) Rs.${opt.tax} - Discount Rs.${opt.discount}
+          </div>
+          <div class="card-bottom">
+            <span class="price">Rs.${Number(opt.total).toFixed(2)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-cart" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;">Add to Cart</button>
+              <button type="button" class="btn-select">Order Now</button>
+            </div>
+          </div>
+        `;
+        box.querySelector('.btn-cart').onclick = () => addToCart(opt);
+        box.querySelector('.btn-select').onclick = () => openSheet(opt);
+      } else {
+        box.style.borderColor = 'rgba(239,68,68,0.45)';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="tag" style="background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(239,68,68,0.4);">❌ Not Available • ${item.detected_name}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:600;color:#fca5a5;margin-bottom:8px;">Sorry, this food item is currently not available.</div>
+          ${(item.alternatives && item.alternatives.length) ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;">Available Alternatives</div><div class="alt-list" style="display:flex;flex-direction:column;gap:7px;"></div>` : ''}
+        `;
+        const altList = box.querySelector('.alt-list');
+        if (altList) {
+          for (const alt of item.alternatives) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:8px;align-items:center;padding:7px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--border);';
+            row.innerHTML = `
+              <img src="${alt.image_url}" alt="${alt.item_name}" style="width:56px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:12.5px;font-weight:700;">${alt.item_name}</div>
+                <div class="subtle">${alt.restaurant_name} [${alt.app}] • Rs.${Number(alt.total).toFixed(2)}</div>
+              </div>
+              <button type="button" class="btn-alt-cart" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:5px 9px;font-size:11px;cursor:pointer;">+ Cart</button>
+              <button type="button" class="btn-select" style="padding:5px 10px;font-size:11px;">Order</button>
+            `;
+            row.querySelector('.btn-alt-cart').onclick = () => addToCart(alt);
+            row.querySelector('.btn-select').onclick = () => openSheet(alt);
+            altList.appendChild(row);
+          }
+        }
+      }
+      return box;
+    }
+
+    async function analyzeUploadedImages(files, captionText) {
+      clearWelcome();
+      // Show user bubble with uploaded photo thumbnails
+      const uWrap = document.createElement('div');
+      uWrap.className = 'user-wrap';
+      const thumbs = files.map(f => {
+        const u = URL.createObjectURL(f);
+        return `<img src="${u}" alt="${f.name}" style="width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--accent-border);" />`;
+      }).join('');
+      uWrap.innerHTML = `
+        <div class="msg-user" style="display:flex;flex-direction:column;gap:7px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">${thumbs}</div>
+          <div>${captionText || (files.length > 1 ? `Check availability for these ${files.length} food photos` : 'Is this food available?')}</div>
+        </div>
+      `;
+      chatEl.appendChild(uWrap);
+      scrollBottom();
+
+      // Animated scanning loader
+      const botBody = createBotRow();
+      botBody.innerHTML = `
+        <div class="bot-text">🔍 Analyzing ${files.length} food image(s) with AI Vision...</div>
+        <div class="scan-loader"><div></div></div>
+        <div class="subtle">Identifying dish(es) and checking live Swiggy &amp; Zomato menu availability...</div>
+      `;
+      sendBtn.disabled = true;
+
+      try {
+        const fd = new FormData();
+        files.forEach(f => fd.append('files', f));
+        const loc = getActiveLocation();
+        const ct = document.getElementById('fTime').value.trim();
+        if (loc) fd.append('user_location', loc);
+        if (ct) fd.append('check_time', ct);
+
+        const res = await fetch('/analyze-food-image', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Image analysis failed');
+
+        botBody.innerHTML = '';
+
+        if (data.needs_api_key) {
+          const warn = document.createElement('div');
+          warn.className = 'note';
+          warn.textContent = 'ℹ️ Add GEMINI_API_KEY (free tier) or OPENAI_API_KEY in Render Environment Variables for full pixel-level AI Vision. Currently using honest filename detection only.';
+          botBody.appendChild(warn);
+        }
+
+        if (!data.items || data.items.length === 0) {
+          const p = document.createElement('div');
+          p.className = 'bot-text';
+          p.textContent = data.needs_api_key
+            ? 'Could not detect the dish from this generic filename without an AI Vision API key. Add GEMINI_API_KEY or OPENAI_API_KEY on Render — or rename the photo (e.g. chicken_biryani.jpg) / type the dish name!'
+            : 'No food items were detected in the uploaded image(s). Please upload a clear photo of food.';
+          botBody.appendChild(p);
+          return;
+        }
+
+        const summary = document.createElement('div');
+        summary.className = 'bot-text';
+        summary.textContent = `Detected ${data.total_detected} item(s) from ${data.images_analyzed} image(s): ${data.available_count} available, ${data.unavailable_count} unavailable.`;
+        botBody.appendChild(summary);
+
+        const cardsWrap = document.createElement('div');
+        cardsWrap.className = 'cards';
+        for (const item of data.items) {
+          cardsWrap.appendChild(buildDetectedFoodCard(item));
+        }
+        botBody.appendChild(cardsWrap);
+
+        const foot = document.createElement('div');
+        foot.className = 'subtle';
+        foot.textContent = `Provider: ${(data.providers_used || []).join(', ')} • Real JSON menu prices only`;
+        botBody.appendChild(foot);
+      } catch (err) {
+        botBody.innerHTML = `<div class="bot-text err">Image analysis error: ${err.message}</div>`;
+      } finally {
+        sendBtn.disabled = false;
+        scrollBottom();
+      }
+    }
+
+    saveCart();
     loadSavedTheme();
     updateLocBar();
     renderWelcome();

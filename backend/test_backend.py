@@ -195,5 +195,47 @@ class TestStepByStepRecipe(unittest.TestCase):
         self.assertGreaterEqual(len(rec["steps"]), 3)
 
 
+class TestImageFoodSearch(unittest.TestCase):
+    def test_dish_svg_generation(self):
+        from image_search import build_dish_image_svg
+
+        svg = build_dish_image_svg("Chicken Biryani", "Biryani")
+        self.assertIn("<svg", svg)
+        self.assertIn("Chicken Biryani", svg)
+
+    def test_available_item_returns_real_price_and_desc(self):
+        from image_search import check_item_availability
+
+        res = check_item_availability("Jolada Rotti", check_time="23:55")
+        self.assertTrue(res["available"])
+        self.assertIsNotNone(res["best_option"])
+        self.assertIn("description", res["best_option"])
+        self.assertIn("/dish-image", res["best_option"]["image_url"])
+        self.assertGreater(res["best_option"]["total"], 0)
+
+    def test_unavailable_item_shows_exact_message_and_alternatives(self):
+        from image_search import check_item_availability
+
+        res = check_item_availability("Unicorn Burger", check_time="23:55")
+        self.assertFalse(res["available"])
+        self.assertEqual(res["message"], "Sorry, this food item is currently not available.")
+        self.assertGreaterEqual(len(res["alternatives"]), 1)
+
+    def test_multiple_images_filename_fallback_without_api_key(self):
+        from image_search import analyze_food_images
+
+        fake_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+        report = analyze_food_images(
+            [
+                ("chicken_biryani_and_pizza.png", "image/png", fake_png),
+                ("unicorn_sushi_cake.png", "image/png", fake_png),
+            ],
+            check_time="23:55",
+        )
+        self.assertEqual(report["images_analyzed"], 2)
+        self.assertGreaterEqual(report["total_detected"], 2)
+        self.assertGreaterEqual(report["available_count"], 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
