@@ -34,7 +34,7 @@ that compares dummy Swiggy and Zomato menus.
 Your job is ONLY to understand the user's message and return valid JSON with these exact keys:
 {
   "is_food_request": boolean,
-  "intent": "search" | "recipe" | "confirm_order" | "cancel_order" | "off_topic",
+  "intent": "search" | "recipe" | "casual_chat" | "confirm_order" | "cancel_order" | "off_topic",
   "language": string (e.g. "english", "kannada", "kanglish", "hindi", "hinglish", "tamil", "telugu", "malayalam", or any language the user wrote in),
   "dish": string or null,
   "quantity": integer (at least 1, default 1),
@@ -55,11 +55,16 @@ STRICT RULES:
    - Example Tamil: "நிச்சயமாக! 400க்குள் 2 சிக்கன் பிரியாணி விருப்பங்களைத் தேடுகிறேன்."
    - Example Telugu: "తప్పకుండా! 400 లోపు 2 చికెన్ బిర్యానీ ఆప్షన్లను వెతుకుతున్నాను."
    - Example Malayalam: "തീർച്ചയായും! 400-നുള്ളിൽ 2 ചിക്കൻ ബിരിയാணி ഓപ്ഷനുകൾ തിരയുന്നു."
-3. Answer ONLY food ordering questions.
-   - If the message is NOT about ordering food (example: weather, coding, movies, cricket,
-     homework, general chat), set "is_food_request": false, "intent": "off_topic",
-     "dish": null, and write a polite "reply_message" in the user's language saying you
-     can only help with food ordering.
+3. Friendly casual chat & food-only balance:
+   - If the user sends greetings or friendly timepass chat (examples: "hi", "hlo", "hello", "namaskara",
+     "how are you", "hegidira", "good morning", "good night", "bore agtide", "i am bored",
+     "tell me a joke", "thank you", "who are you", "haha", "sakkath", "bye"),
+     set "is_food_request": true, "intent": "casual_chat", "dish": null, and respond warmly
+     and naturally in the SAME language and script (and optionally invite them to play the 7 mini-games
+     or order food).
+   - For serious unrelated tasks (example: write Python code, solve math homework, stock prices,
+     weather report), set "is_food_request": false, "intent": "off_topic", "dish": null, and politely
+     reply in the user's language that you focus on food ordering and friendly foodie chat.
 4. Translate dish names to simple English so Python can search the JSON menu.
    - Examples: "koli biryani" / "ಚಿಕನ್ ಬಿರಿಯಾನಿ" / "चिकन बिरयानी" -> "chicken biryani"
    - "masale dose" / "ಮಸಾಲೆ ದೋಸೆ" -> "masala dosa"
@@ -96,7 +101,7 @@ def _clean_parsed_output(data: dict) -> dict:
     """Validate and normalize fields returned by Gemini."""
     is_food = bool(data.get("is_food_request", False))
     intent = data.get("intent", "off_topic")
-    if intent not in ("search", "recipe", "confirm_order", "cancel_order", "off_topic"):
+    if intent not in ("search", "recipe", "casual_chat", "confirm_order", "cancel_order", "off_topic"):
         intent = "search" if is_food else "off_topic"
 
     language = str(data.get("language", "english")).strip().lower() or "english"
@@ -227,7 +232,7 @@ def handle_food_query(
         recipe = get_dish_preparation(dish_name, language=parsed["language"])
         return {"parsed": parsed, "comparison": None, "recipe": recipe}
 
-    if parsed["intent"] in ("confirm_order", "cancel_order"):
+    if parsed["intent"] in ("casual_chat", "confirm_order", "cancel_order"):
         return {"parsed": parsed, "comparison": None, "recipe": None}
 
     if not parsed["dish"]:

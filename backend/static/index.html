@@ -811,9 +811,149 @@
       if (/[\u0C00-\u0C7F]/.test(text)) return 'telugu';
       if (/[\u0D00-\u0D7F]/.test(text)) return 'malayalam';
       const tokens = text.toLowerCase().split(/[\s,?.!]+/);
-      if (tokens.some(t => ['eradu','olage','olagade','beku','kodi','mooru','ondu','naalku','koli','motte','oota','nange','madbeku'].includes(t))) return 'kanglish';
-      if (tokens.some(t => ['chahiye','andar','bhai','yaar','khana','murgh','anda','do','teen','paanch','ek'].includes(t))) return 'hinglish';
+      if (tokens.some(t => ['eradu','olage','olagade','beku','kodi','mooru','ondu','naalku','koli','motte','oota','nange','madbeku','namaskara','hegidira','hegidiya','chennagidiya','agtide','hasivu','sakkath','superu','dhanyavada','hogtini','yaaru','neenu','maga','guru'].includes(t))) return 'kanglish';
+      if (tokens.some(t => ['chahiye','andar','bhai','yaar','khana','murgh','anda','do','teen','paanch','ek','kaise','kya','haal','bhookh','namaste','shukriya','alvida','kaun','mast','badhiya'].includes(t))) return 'hinglish';
       return 'english';
+    }
+
+    function getCasualChatReply(rawText, lang) {
+      const text = rawText.toLowerCase().trim();
+      const jokes = [
+        'Why did the dosa go to the doctor? Because it was feeling a bit crispy around the edges! 😄',
+        'Why did the biryani get promoted? Because it had amazing layers! 🍛😂',
+        'What did the cheese say when it looked in the mirror? "Hallou-mi!" 🧀',
+        'My diet plan is simple: I see food, I eat it! Especially Benne Masala Dosa! 😋',
+      ];
+      const pickJoke = () => jokes[Math.floor(Math.random() * jokes.length)];
+
+      const byLang = (en, kn, kg, hi, hl, ta, te, ml) => ({
+        english: en, kannada: kn, kanglish: kg, hindi: hi, hinglish: hl, tamil: ta, telugu: te, malayalam: ml
+      }[lang] || en);
+
+      // Greetings: hi, hlo, hello, hey, namaskara, namaste
+      if (/^(hi+|hlo+|helo+|hello+|hey+|hai+|hii+|yo+|sup|namaskara|namaskar|namaste|vanakkam|namaskaram|ನಮಸ್ಕಾರ|ಹಾಯ್|ಹಲೋ|नमस्ते|हेलो|हाय|வணக்கம்|నమస్కారం|നమസ്കാരം)[!.,\s]*$/.test(text) || /^(hi|hlo|hello|hey)\b/.test(text) && text.split(/\s+/).length <= 3) {
+        return byLang(
+          'Hey there! 👋 Ready to chat, play mini-games, or find the best food deal on Swiggy & Zomato?',
+          'ನಮಸ್ಕಾರ! 👋 ಹೇಗಿದ್ದೀರಾ? ಮಾತಾಡೋಣ, ಗೇಮ್ ಆಡೋಣ, ಅಥವಾ ನಿಮಗಿಷ್ಟದ ಊಟ ಹುಡುಕೋಣ!',
+          'Hey! Namaskara 👋 Hegidira? Time pass ge chat madona, game aadona, illa tasty food order madona!',
+          'नमस्ते! 👋 कैसे हैं आप? बात करें, मिनी-गेम्स खेलें, या बढ़िया खाना खोजें!',
+          'Hey buddy! 👋 Kaise ho? Chill chat karein, games khelein, ya tasty food compare karein?',
+          'வணக்கம்! 👋 எப்படி இருக்கிறீர்கள்? பேசலாம், கேம் விளையாடலாம், அல்லது சுவையான உணவு தேடலாம்!',
+          'నమస్కారం! 👋 ఎలా ఉన్నారు? మాట్లాడుదాం, గేమ్ ఆడుదాం, లేదా మంచి ఫుడ్ వెతుకుదాం!',
+          'നമസ്കാരം! 👋 സുഖമാണോ? സംസാരിക്കാം, ഗെയിം കളിക്കാം, അല്ലെങ്കിൽ ഇഷ്ടമുള്ള ഭക്ഷണം കണ്ടെത്താം!'
+        );
+      }
+
+      // How are you?
+      if (/(how are you|how r u|hru|hegid|hegidiya|chennagidiya|kaise ho|kya haal|ಹೇಗಿದ್ದ|कैसे हो)/.test(text)) {
+        return byLang(
+          'I am doing great and always hungry for good chats! 😄 How is your day going?',
+          'ನಾನು ಸೂಪರ್ ಆಗಿದ್ದೇನೆ! 😄 ನಿಮ್ಮ ದಿನ ಹೇಗಿದೆ? ಏನಾದರೂ ತಿನ್ನೋಣ್ವಾ?',
+          'Naanu full super agiddene! 😄 Ninna day hege naditide? Chat madona illa game aadona?',
+          'मैं बिल्कुल बढ़िया हूँ! 😄 आपका दिन कैसा चल रहा है?',
+          'Main ekdum mast hoon! 😄 Tumhara din kaisa chal raha hai?',
+          'நான் நலமாக இருக்கிறேன்! 😄 உங்கள் நாள் எப்படி போகிறது?',
+          'నేను చాలా బాగున్నాను! 😄 మీ రోజు ఎలా జరుగుతోంది?',
+          'ഞാൻ സുഖമായിരിക്കുന്നു! 😄 നിങ്ങളുടെ ദിവസം എങ്ങനെയുണ്ട്?'
+        );
+      }
+
+      // Good morning / afternoon / evening / night
+      if (/(good morning|\bgm\b|shubha belagge|ಶುಭೋದಯ|सुप्रभात)/.test(text)) {
+        return byLang(
+          'Good morning! ☀️ Start the day right — Filter Coffee or Benne Masala Dosa?',
+          'ಶುಭೋದಯ! ☀️ ಫಿಲ್ಟರ್ ಕಾಫಿ ಅಥವಾ ಬೆಣ್ಣೆ ಮಸಾಲೆ ದೋಸೆ ಬೇಕಾ?',
+          'Good morning! ☀️ Day start madoke Filter Coffee illa Benne Masala Dosa beka?',
+          'सुप्रभात! ☀️ आज की शुरुआत फ़िल्टर कॉफ़ी या मसाला डोसा से करें?'
+        );
+      }
+      if (/(good evening|\bge\b|good afternoon|\bga\b)/.test(text)) {
+        return byLang(
+          'Good evening! 🌆 Perfect time for Masala Chai, Girmit, or Maddur Vada!',
+          'ಶುಭ ಸಂಜೆ! 🌆 ಚಾಯ್, ಗಿರ್ಮಿಟ್ ಅಥವಾ ಮದ್ದೂರು ವಡೆಗೆ ಸೂಪರ್ ಟೈಮ್!',
+          'Good evening! 🌆 Masala Chai, Girmit illa Maddur Vada ge best time!',
+          'शुभ संध्या! 🌆 चाय और गरमागरम स्नैक्स का परफेक्ट टाइम!'
+        );
+      }
+      if (/(good night|\bgn\b|shubha ratri|ಶುಭ ರಾತ್ರಿ|शुभ रात्रि)/.test(text)) {
+        return byLang(
+          'Good night! Sweet dreams (dreaming of Biryani & Mysore Pak) 😴',
+          'ಶುಭ ರಾತ್ರಿ! ಸಿಹಿ ಕನಸುಗಳು 😴',
+          'Good night! Sweet dreams (Mysore Pak dreams!) 😴',
+          'शुभ रात्रि! मीठे सपने देखें 😴'
+        );
+      }
+
+      // Bored / timepass -> suggest games!
+      if (/(bore|bored|boring|time ?pass|play|game|ಬೋರ್|बोर)/.test(text)) {
+        return {
+          text: byLang(
+            'Bored? Let us fix that! 🎮 Tap below to play 7 fun food mini-games (Catch Food, Tic-Tac-Toe, Quiz, Spin Wheel & more)!',
+            'ಬೋರ್ ಆಗ್ತಿದೆಯಾ? 🎮 ಕೆಳಗಿನ ಬಟನ್ ಒತ್ತಿ 7 ಮಜವಾದ ಫುಡ್ ಗೇಮ್‌ಗಳನ್ನು ಆಡಿ!',
+            'Bore agtidya? Tension beda! 🎮 Kelage button otti 7 super mini-games aadu (Catch Food, Tic-Tac-Toe, Quiz, Spin Wheel)!',
+            'बोर हो रहे हैं? 🎮 नीचे बटन दबाएं और 7 मज़ेदार मिनी-गेम्स खेलें!',
+            'Bore ho rahe ho? 🎮 Neeche tap karke 7 mast food mini-games khelo!'
+          ),
+          offerGames: true,
+        };
+      }
+
+      // Joke / funny
+      if (/(joke|funny|hasya|chutkula|laugh|ಜೋಕ್|जोक)/.test(text)) {
+        return pickJoke();
+      }
+
+      // Hungry
+      if (/(hungry|hasivu|bhookh|starving|ಹಸಿವು|भूख)/.test(text)) {
+        return byLang(
+          'Ooh hungry alert! 😋 Tell me what you crave — Biryani, Ragi Mudde, Jolada Rotti, Pizza, or Dosa?',
+          'ಹಸಿವು ಆಗ್ತಿದೆಯಾ! 😋 ಏನು ತಿನ್ನಬೇಕು — ಬಿರಿಯಾನಿ, ರಾಗಿ ಮುದ್ದೆ, ಜೋಳದ ರೊಟ್ಟಿ, ಅಥವಾ ಪಿಜ್ಜಾ?',
+          'Hasivu agtidya! 😋 Enu tinnabeku helu — Biryani, Ragi Mudde, Jolada Rotti, Pizza, illa Gobi?',
+          'भूख लगी है! 😋 बताइए क्या खाएँगे — बिरयानी, पिज़्ज़ा, डोसा या पुलाव?'
+        );
+      }
+
+      // Who are you?
+      if (/(who are you|your name|neenu yaaru|nimma hesaru|tum kaun|aap kaun|ನೀನು ಯಾರು|तुम कौन)/.test(text)) {
+        return byLang(
+          'I am your AI Food Order buddy! 🤖 I chat in any language, compare Swiggy & Zomato deals, teach recipes, and bring 7 mini-games!',
+          'ನಾನು ನಿಮ್ಮ AI ಫುಡ್ ಆರ್ಡರ್ ಗೆಳೆಯ! 🤖 Swiggy & Zomato ಹೋಲಿಕೆ, ರೆಸಿಪಿಗಳು ಮತ್ತು 7 ಗೇಮ್‌ಗಳು ನನ್ನಲ್ಲಿವೆ!',
+          'Naanu ninna AI Food Order friend! 🤖 Swiggy & Zomato compare madtini, recipes heltini, mattu 7 games kooda ide!',
+          'मैं आपका AI फ़ूड ऑर्डर दोस्त हूँ! 🤖 मैं Swiggy और Zomato की तुलना, रेसिपी और 7 मिनी-गेम्स देता हूँ!'
+        );
+      }
+
+      // Thanks
+      if (/(thank|thnx|ty\b|dhanyavada|shukriya|ಧನ್ಯವಾದ|धन्यवाद|शुक्रिया)/.test(text)) {
+        return byLang(
+          'You are welcome! 😊 Anything else — food, recipe, games, or just a quick chat?',
+          'ಧನ್ಯವಾದಗಳು! 😊 ಇನ್ನೇನಾದರೂ ಸಹಾಯ ಬೇಕಾ?',
+          'Welcome maga! 😊 Matte chat madona, game aadona, illa food order madona!',
+          'आपका स्वागत है! 😊 कुछ और मदद चाहिए?'
+        );
+      }
+
+      // Bye
+      if (/^(bye+|goodbye|see ya|hogtini|alvida|tata|ಬೈ|बाय)[!.,\s]*$/.test(text)) {
+        return byLang(
+          'Bye! Take care and stay well-fed! 👋😊',
+          'ಬೈ! ಚೆನ್ನಾಗಿರಿ, ಮತ್ತೆ ಸಿಗೋಣ! 👋😊',
+          'Bye! Take care, matte sigona! 👋😊',
+          'बाय! अपना ख्याल रखना, फिर मिलते हैं! 👋😊'
+        );
+      }
+
+      // Short casual reactions (ok, nice, super, haha, lol, hmm, cool, wow, sakkath, mast)
+      if (/^(ok+|okay|nice|super+|superu|awesome|cool|wow|sakkath|mast|badhiya|haha+|hihi+|hehe+|lol+|hmm+|yes+|yep|yeah|no+|nope|love you|luv u|👍+|❤️+|😄+|😂+)[!.,\s]*$/.test(text)) {
+        return byLang(
+          'Haha nice! 😄 Wanna chat more, play a mini-game, or compare some tasty food?',
+          'ಸೂಪರ್! 😄 ಇನ್ನೂ ಮಾತಾಡೋಣ್ವಾ, ಗೇಮ್ ಆಡೋಣ್ವಾ, ಅಥವಾ ಊಟ ಆರ್ಡರ್ ಮಾಡೋಣ್ವಾ?',
+          'Sakkath! 😄 Innu chat madona, game aadona, illa tasty food search madona?',
+          'मस्त! 😄 और बात करें, गेम खेलें या कुछ स्वादिष्ट ऑर्डर करें?'
+        );
+      }
+
+      return null;
     }
 
     function t(key) {
@@ -1375,7 +1515,24 @@
           return;
         }
 
-        // 2. Offline fallback when GEMINI_API_KEY is not set yet: detect recipe questions right in chat!
+        // 2. Casual / timepass conversation ("hi", "hlo", "hegidira", "bore agtide", "joke", etc.)
+        const casual = getCasualChatReply(message, activeLang);
+        if (casual) {
+          const textOut = typeof casual === 'string' ? casual : casual.text;
+          renderComparisonInto(botBody, null, null, textOut);
+          if (typeof casual === 'object' && casual.offerGames) {
+            const gBtn = document.createElement('button');
+            gBtn.type = 'button';
+            gBtn.className = 'btn-select';
+            gBtn.style.cssText = 'align-self:flex-start;padding:9px 16px;';
+            gBtn.textContent = '🎮 Open 7 Mini-Games';
+            gBtn.onclick = () => openGameArcade(lastOrdered || 'Your Food');
+            botBody.appendChild(gBtn);
+          }
+          return;
+        }
+
+        // 3. Offline fallback when API key is not set yet: detect recipe questions right in chat!
         const lowerMsg = message.toLowerCase();
         const isRecipeAsk = /(how.*(made|make|prep|cook|ready)|recipe|preparation|ingredients|steps?\b|hege.*(ready|mad|maad|prepare)|heyge|madodu|maadodu|ready\s*mad|ಹೇಗೆ|ರೆಸಿಪಿ|ತಯಾರ|kaise\s*ban|banane\s*ka|विधि|எப்படி|ఎలా|എങ്ങനെ)/.test(lowerMsg);
         if (isRecipeAsk) {
