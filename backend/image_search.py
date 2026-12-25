@@ -259,6 +259,10 @@ def _filename_fallback(filename: str) -> dict:
         if len(t) >= 3 and not t.isdigit() and t not in {
             "img", "image", "photo", "pic", "picture", "screenshot", "whatsapp",
             "download", "file", "food", "dish", "copy", "final", "and", "with", "the",
+            "test", "scaled", "resized", "edited", "jpg", "jpeg", "png", "webp", "gif",
+            "media", "camera", "snap", "dcim", "chatgpt", "gemini", "pasted", "upload",
+            "temp", "cache", "saved", "crop", "cropped", "compressed", "new", "old",
+            "hd", "hq", "full", "size", "thumb", "thumbnail", "preview", "original",
         }
     ]
     if not tokens:
@@ -283,10 +287,20 @@ def _filename_fallback(filename: str) -> dict:
             if len(found) >= 5:
                 break
 
-    # If no full dish name matched, check single food keywords from menus
+    # If no full dish name matched, check whether any token is actually a real dish/keyword
     if not found:
         candidate = " ".join(tokens[:4])
-        found.append({"name": candidate, "confidence": "filename"})
+        probe = search_food(candidate, auto_learn=False)
+        if probe["results"]:
+            found.append({"name": candidate, "confidence": "filename"})
+        else:
+            return {
+                "is_food_image": None,
+                "detected_items": [],
+                "notes": "Could not identify a food dish from filename (configure a valid AIza... GEMINI_API_KEY or OPENAI_API_KEY for real photo AI Vision).",
+                "vision_provider": "none",
+                "needs_api_key": True,
+            }
 
     return {
         "is_food_image": True,
@@ -466,6 +480,7 @@ def analyze_food_images(
         "images_analyzed": len(files_data),
         "providers_used": sorted(providers_used),
         "needs_api_key": needs_api_key,
+        "vision_errors": [r["vision_error"] for r in image_reports if r.get("vision_error")],
         "total_detected": len(all_checked_items),
         "available_count": available_count,
         "unavailable_count": unavailable_count,

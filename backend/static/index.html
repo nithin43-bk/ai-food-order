@@ -2889,7 +2889,16 @@
 
         botBody.innerHTML = '';
 
-        if (data.needs_api_key) {
+        if (data.vision_errors && data.vision_errors.length > 0) {
+          const errBox = document.createElement('div');
+          errBox.className = 'note';
+          errBox.style.cssText = 'background:rgba(239,68,68,0.14);border-color:rgba(239,68,68,0.45);color:#fca5a5;';
+          const rawErr = data.vision_errors[0];
+          errBox.textContent = /API_KEY_INVALID|not valid|401|Incorrect API key/i.test(rawErr)
+            ? '⚠️ Your AI Vision API key on Render is invalid! Gemini keys start with "AIza..." (not "AQ."). Get a fresh free key at aistudio.google.com/apikey and update Render → Environment → GEMINI_API_KEY.'
+            : `⚠️ ${rawErr}`;
+          botBody.appendChild(errBox);
+        } else if (data.needs_api_key) {
           const warn = document.createElement('div');
           warn.className = 'note';
           warn.textContent = 'ℹ️ Add GEMINI_API_KEY (free tier) or OPENAI_API_KEY in Render Environment Variables for full pixel-level AI Vision. Currently using honest filename detection only.';
