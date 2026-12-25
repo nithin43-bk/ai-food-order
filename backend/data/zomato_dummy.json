@@ -1,0 +1,1762 @@
+[
+  {
+    "restaurant_name": "Empire Restaurant",
+    "app": "Zomato",
+    "location": "Koramangala",
+    "rating": 4.4,
+    "num_ratings": 15800,
+    "delivery_time_mins": 24,
+    "delivery_fee": 30,
+    "tax_percent": 5,
+    "open_time": "12:00",
+    "close_time": "03:00",
+    "opening_hours": "12:00 PM - 3:00 AM",
+    "menu": [
+      {
+        "item_name": "Chicken Biryani",
+        "category": "Biryani",
+        "veg": false,
+        "price": 175,
+        "discount": 35,
+        "keywords": [
+          "chicken biryani",
+          "biryani",
+          "koli biryani",
+          "empire biryani",
+          "biriyani"
+        ]
+      },
+      {
+        "item_name": "Ghee Rice",
+        "category": "Rice",
+        "veg": true,
+        "price": 135,
+        "discount": 20,
+        "keywords": [
+          "ghee rice",
+          "rice",
+          "tuppa anna"
+        ]
+      },
+      {
+        "item_name": "Chicken Kabab",
+        "category": "Starter",
+        "veg": false,
+        "price": 155,
+        "discount": 20,
+        "keywords": [
+          "kabab",
+          "chicken kabab",
+          "kebab",
+          "tandoori"
+        ]
+      },
+      {
+        "item_name": "Butter Chicken",
+        "category": "North Indian",
+        "veg": false,
+        "price": 230,
+        "discount": 40,
+        "keywords": [
+          "butter chicken",
+          "chicken curry",
+          "north indian",
+          "gravy"
+        ]
+      },
+      {
+        "item_name": "Chicken Shawarma",
+        "category": "Fast Food",
+        "veg": false,
+        "price": 130,
+        "discount": 15,
+        "keywords": [
+          "shawarma",
+          "chicken shawarma",
+          "roll",
+          "wrap"
+        ]
+      },
+      {
+        "item_name": "Tandoori Chicken",
+        "category": "Starter",
+        "veg": false,
+        "price": 260,
+        "discount": 35,
+        "keywords": [
+          "tandoori",
+          "tandoori chicken",
+          "grill",
+          "chicken"
+        ]
+      },
+      {
+        "item_name": "Gobi Manchurian",
+        "category": "Chinese",
+        "veg": true,
+        "price": 140,
+        "discount": 20,
+        "keywords": [
+          "gobi",
+          "gobi manchurian",
+          "manchurian",
+          "chinese"
+        ]
+      },
+      {
+        "item_name": "Gulab Jamun",
+        "category": "Desserts",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "keywords": [
+          "gulab jamun",
+          "jamun"
+        ]
+      },
+      {
+        "item_name": "Jalebi",
+        "category": "Desserts",
+        "veg": true,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "jalebi",
+          "jilebi"
+        ]
+      },
+      {
+        "item_name": "Kulfi",
+        "category": "Desserts",
+        "veg": true,
+        "price": 55,
+        "discount": 10,
+        "keywords": [
+          "kulfi",
+          "malai kulfi",
+          "matka kulfi"
+        ]
+      },
+      {
+        "item_name": "Rasmalai",
+        "category": "Desserts",
+        "veg": true,
+        "price": 90,
+        "discount": 15,
+        "keywords": [
+          "rasmalai",
+          "rasgulla"
+        ]
+      },
+      {
+        "item_name": "Kori Rotti",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 199,
+        "discount": 25,
+        "keywords": [
+          "kori rotti",
+          "kori roti",
+          "mangalore chicken"
+        ]
+      },
+      {
+        "item_name": "Chicken Sukka",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 215,
+        "discount": 25,
+        "keywords": [
+          "chicken sukka",
+          "kori sukka",
+          "kundapura chicken"
+        ]
+      },
+      {
+        "item_name": "Anjal Fish Fry",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 285,
+        "discount": 35,
+        "keywords": [
+          "anjal fish fry",
+          "anjal",
+          "bangude",
+          "fish fry"
+        ]
+      },
+      {
+        "item_name": "Chicken Tikka Masala",
+        "category": "North Indian",
+        "veg": false,
+        "price": 235,
+        "discount": 35,
+        "keywords": [
+          "chicken tikka masala",
+          "chicken tikka",
+          "kadai chicken",
+          "seekh kebab",
+          "chicken 65",
+          "pepper chicken",
+          "mutton curry",
+          "mutton sukka"
+        ]
+      },
+      {
+        "item_name": "Chilli Chicken",
+        "category": "Chinese",
+        "veg": false,
+        "price": 185,
+        "discount": 25,
+        "keywords": [
+          "chilli chicken",
+          "chicken manchurian",
+          "dragon chicken",
+          "chilli paneer",
+          "paneer manchurian",
+          "honey chilli potato",
+          "spring roll"
+        ]
+      },
+      {
+        "item_name": "Prawn Fry",
+        "category": "Seafood",
+        "veg": false,
+        "price": 270,
+        "discount": 35,
+        "keywords": [
+          "prawn",
+          "prawns",
+          "prawn fry",
+          "prawn biryani",
+          "fish curry",
+          "shrimp",
+          "seafood"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Hyderabadi Spice House",
+    "app": "Zomato",
+    "location": "Indiranagar",
+    "rating": 4.7,
+    "num_ratings": 8420,
+    "delivery_time_mins": 38,
+    "delivery_fee": 40,
+    "tax_percent": 5,
+    "open_time": "11:00",
+    "close_time": "02:00",
+    "opening_hours": "11:00 AM - 2:00 AM",
+    "menu": [
+      {
+        "item_name": "Chicken Biryani",
+        "category": "Biryani",
+        "veg": false,
+        "price": 220,
+        "discount": 45,
+        "keywords": [
+          "chicken biryani",
+          "hyderabadi biryani",
+          "dum biryani",
+          "biryani",
+          "biriyani"
+        ]
+      },
+      {
+        "item_name": "Mutton Biryani",
+        "category": "Biryani",
+        "veg": false,
+        "price": 320,
+        "discount": 50,
+        "keywords": [
+          "mutton biryani",
+          "hyderabadi mutton biryani",
+          "biryani",
+          "mutton"
+        ]
+      },
+      {
+        "item_name": "Veg Biryani",
+        "category": "Biryani",
+        "veg": true,
+        "price": 170,
+        "discount": 30,
+        "keywords": [
+          "veg biryani",
+          "biryani",
+          "biriyani"
+        ]
+      },
+      {
+        "item_name": "Jeera Rice",
+        "category": "Rice",
+        "veg": true,
+        "price": 140,
+        "discount": 20,
+        "keywords": [
+          "jeera rice",
+          "rice",
+          "north indian"
+        ]
+      },
+      {
+        "item_name": "Sweet Lassi",
+        "category": "Beverages",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "lassi",
+          "sweet lassi",
+          "juice",
+          "drink",
+          "milkshake"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Student Kitchen",
+    "app": "Zomato",
+    "location": "BTM Layout",
+    "rating": 3.9,
+    "num_ratings": 1950,
+    "delivery_time_mins": 21,
+    "delivery_fee": 15,
+    "tax_percent": 5,
+    "open_time": "00:00",
+    "close_time": "23:59",
+    "opening_hours": "Open 24 Hours",
+    "menu": [
+      {
+        "item_name": "Chicken Biryani",
+        "category": "Biryani",
+        "veg": false,
+        "price": 140,
+        "discount": 20,
+        "keywords": [
+          "chicken biryani",
+          "biryani",
+          "budget biryani",
+          "biriyani"
+        ]
+      },
+      {
+        "item_name": "Veg Fried Rice",
+        "category": "Chinese",
+        "veg": true,
+        "price": 100,
+        "discount": 10,
+        "keywords": [
+          "veg fried rice",
+          "fried rice",
+          "chinese",
+          "rice"
+        ]
+      },
+      {
+        "item_name": "Egg Roll",
+        "category": "Fast Food",
+        "veg": false,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "egg roll",
+          "roll",
+          "anda roll",
+          "egg"
+        ]
+      },
+      {
+        "item_name": "Maggi Masala",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "keywords": [
+          "maggi",
+          "noodles",
+          "maggi masala",
+          "snacks"
+        ]
+      },
+      {
+        "item_name": "Veg Pulao",
+        "category": "Rice",
+        "veg": true,
+        "price": 105,
+        "discount": 10,
+        "keywords": [
+          "veg pulao",
+          "pulao",
+          "pulav",
+          "palav",
+          "palaw",
+          "rice"
+        ]
+      },
+      {
+        "item_name": "Margherita Pizza",
+        "category": "Italian",
+        "veg": true,
+        "price": 159,
+        "discount": 20,
+        "keywords": [
+          "pizza",
+          "margherita",
+          "cheese pizza",
+          "italian",
+          "garlic bread"
+        ]
+      },
+      {
+        "item_name": "Veg Burger",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 95,
+        "discount": 10,
+        "keywords": [
+          "burger",
+          "veg burger",
+          "american",
+          "hot dog"
+        ]
+      },
+      {
+        "item_name": "Tomato Bath",
+        "category": "South Indian",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "keywords": [
+          "tomato bath",
+          "bath",
+          "rice",
+          "tiffin"
+        ]
+      },
+      {
+        "item_name": "Chapati with Curry",
+        "category": "North Indian",
+        "veg": true,
+        "price": 85,
+        "discount": 10,
+        "keywords": [
+          "chapati",
+          "roti",
+          "phulka",
+          "curry",
+          "dinner"
+        ]
+      },
+      {
+        "item_name": "Pav Bhaji",
+        "category": "Snacks",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "keywords": [
+          "pav bhaji",
+          "pav",
+          "snacks",
+          "chaat"
+        ]
+      },
+      {
+        "item_name": "Pani Puri",
+        "category": "Snacks",
+        "veg": true,
+        "price": 50,
+        "discount": 5,
+        "keywords": [
+          "pani puri",
+          "golgappa",
+          "chaat",
+          "snacks"
+        ]
+      },
+      {
+        "item_name": "Vanilla Ice Cream",
+        "category": "Desserts",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "ice cream",
+          "icecream",
+          "dessert",
+          "sweet"
+        ]
+      },
+      {
+        "item_name": "Mango Juice",
+        "category": "Beverages",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "keywords": [
+          "juice",
+          "mango juice",
+          "fresh juice",
+          "drink"
+        ]
+      },
+      {
+        "item_name": "Samosa (2 pcs)",
+        "category": "Snacks",
+        "veg": true,
+        "price": 45,
+        "discount": 5,
+        "keywords": [
+          "samosa",
+          "snacks",
+          "tea time"
+        ]
+      },
+      {
+        "item_name": "Aloo Paratha",
+        "category": "North Indian",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "aloo paratha",
+          "paratha",
+          "roti",
+          "breakfast",
+          "dinner"
+        ]
+      },
+      {
+        "item_name": "Ragi Mudde Meals",
+        "category": "Meals",
+        "veg": true,
+        "price": 115,
+        "discount": 10,
+        "keywords": [
+          "ragi mudde",
+          "mudde",
+          "ragi ball",
+          "karnataka meals",
+          "oota"
+        ]
+      },
+      {
+        "item_name": "Dal Tadka Rice",
+        "category": "North Indian",
+        "veg": true,
+        "price": 120,
+        "discount": 15,
+        "keywords": [
+          "dal",
+          "dal tadka",
+          "dal fry",
+          "dal makhani",
+          "dal khichdi",
+          "khichdi",
+          "rajma",
+          "chole",
+          "chana masala",
+          "chole bhature",
+          "rice"
+        ]
+      },
+      {
+        "item_name": "Veg Soup",
+        "category": "Chinese",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "soup",
+          "veg soup",
+          "manchow soup",
+          "hot and sour soup",
+          "sweet corn soup",
+          "chicken soup"
+        ]
+      },
+      {
+        "item_name": "Egg Omelette",
+        "category": "Breakfast",
+        "veg": false,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "omelette",
+          "omlet",
+          "boiled egg",
+          "egg bhurji",
+          "egg curry",
+          "egg",
+          "motte",
+          "anda"
+        ]
+      },
+      {
+        "item_name": "Bhel & Sev Puri",
+        "category": "Snacks",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "bhel puri",
+          "bhel",
+          "sev puri",
+          "dahi puri",
+          "chaat",
+          "kachori",
+          "bajji",
+          "bonda",
+          "pakoda",
+          "mirchi"
+        ]
+      },
+      {
+        "item_name": "Veg Sandwich",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "keywords": [
+          "sandwich",
+          "club sandwich",
+          "grilled sandwich",
+          "veg sandwich",
+          "cheese sandwich",
+          "frankie",
+          "kathi roll"
+        ]
+      },
+      {
+        "item_name": "French Fries",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 79,
+        "discount": 10,
+        "keywords": [
+          "fries",
+          "french fries",
+          "peri peri fries",
+          "chips",
+          "snacks"
+        ]
+      },
+      {
+        "item_name": "Fresh Lime Soda",
+        "category": "Beverages",
+        "veg": true,
+        "price": 45,
+        "discount": 5,
+        "keywords": [
+          "lime soda",
+          "lemon juice",
+          "lemon tea",
+          "green tea",
+          "buttermilk",
+          "majjige",
+          "chaas",
+          "orange juice",
+          "watermelon juice",
+          "sundae"
+        ]
+      },
+      {
+        "item_name": "Vada Pav",
+        "category": "Snacks",
+        "veg": true,
+        "price": 45,
+        "discount": 5,
+        "keywords": [
+          "vada pav",
+          "wada pav",
+          "pav",
+          "snacks"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Vidyarthi Tiffin Room",
+    "app": "Zomato",
+    "location": "Basavanagudi",
+    "rating": 4.8,
+    "num_ratings": 14300,
+    "delivery_time_mins": 28,
+    "delivery_fee": 25,
+    "tax_percent": 5,
+    "open_time": "06:30",
+    "close_time": "20:30",
+    "opening_hours": "6:30 AM - 8:30 PM",
+    "menu": [
+      {
+        "item_name": "Masala Dosa",
+        "category": "South Indian",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "keywords": [
+          "masala dosa",
+          "dosa",
+          "dose",
+          "benne dosa"
+        ]
+      },
+      {
+        "item_name": "Rava Idli",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 72,
+        "discount": 10,
+        "keywords": [
+          "rava idli",
+          "rave idli",
+          "suji idli"
+        ]
+      },
+      {
+        "item_name": "Bisibele Bath",
+        "category": "South Indian",
+        "veg": true,
+        "price": 95,
+        "discount": 15,
+        "keywords": [
+          "bisibele bath",
+          "bisi bele bath",
+          "bath",
+          "karnataka",
+          "rice"
+        ]
+      },
+      {
+        "item_name": "Pongal",
+        "category": "South Indian",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "pongal",
+          "khara pongal",
+          "tiffin",
+          "breakfast"
+        ]
+      },
+      {
+        "item_name": "Mysore Masala Dosa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 100,
+        "discount": 15,
+        "keywords": [
+          "mysore masala dosa",
+          "mysuru masala dosa",
+          "mysore dose"
+        ]
+      },
+      {
+        "item_name": "Benne Masala Dosa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 110,
+        "discount": 15,
+        "keywords": [
+          "benne masala dosa",
+          "davangere benne dosa",
+          "benne dose",
+          "butter masala dosa"
+        ]
+      },
+      {
+        "item_name": "Thatte Idli",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "thatte idli",
+          "bidadi thatte idli",
+          "plate idli"
+        ]
+      },
+      {
+        "item_name": "Mangalore Buns",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "mangalore buns",
+          "mangalore bun",
+          "banana buns"
+        ]
+      },
+      {
+        "item_name": "Neer Dosa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "neer dosa",
+          "neer dose",
+          "coastal dosa"
+        ]
+      },
+      {
+        "item_name": "Set Dosa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "set dosa",
+          "set dose",
+          "sponge dosa"
+        ]
+      },
+      {
+        "item_name": "Khara Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "khara bath",
+          "uppittu",
+          "upma",
+          "rava bath"
+        ]
+      },
+      {
+        "item_name": "Kesari Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "kesari bath",
+          "rava kesari",
+          "sheera"
+        ]
+      },
+      {
+        "item_name": "Chow Chow Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "chow chow bath",
+          "chowchow bath"
+        ]
+      },
+      {
+        "item_name": "Medu Vada",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "medu vada",
+          "uddina vada",
+          "uddina vade"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Midnight Cravings",
+    "app": "Zomato",
+    "location": "HSR Layout",
+    "rating": 4.3,
+    "num_ratings": 4120,
+    "delivery_time_mins": 19,
+    "delivery_fee": 20,
+    "tax_percent": 5,
+    "open_time": "18:00",
+    "close_time": "04:00",
+    "opening_hours": "6:00 PM - 4:00 AM",
+    "menu": [
+      {
+        "item_name": "Chicken Burger",
+        "category": "Fast Food",
+        "veg": false,
+        "price": 129,
+        "discount": 25,
+        "keywords": [
+          "burger",
+          "chicken burger"
+        ]
+      },
+      {
+        "item_name": "Margherita Pizza",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 169,
+        "discount": 30,
+        "keywords": [
+          "pizza",
+          "margherita",
+          "cheese pizza",
+          "pepperoni pizza",
+          "farmhouse pizza",
+          "paneer pizza",
+          "bbq chicken pizza",
+          "garlic bread"
+        ]
+      },
+      {
+        "item_name": "Paneer Butter Masala",
+        "category": "North Indian",
+        "veg": true,
+        "price": 195,
+        "discount": 30,
+        "keywords": [
+          "paneer",
+          "paneer butter masala",
+          "pbm",
+          "kadai paneer",
+          "palak paneer",
+          "paneer tikka masala",
+          "malai kofta",
+          "curry"
+        ]
+      },
+      {
+        "item_name": "Garlic Naan",
+        "category": "North Indian",
+        "veg": true,
+        "price": 45,
+        "discount": 5,
+        "keywords": [
+          "naan",
+          "garlic naan",
+          "roti",
+          "bread"
+        ]
+      },
+      {
+        "item_name": "Veg Noodles",
+        "category": "Chinese",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "keywords": [
+          "noodles",
+          "veg noodles",
+          "hakka noodles",
+          "schezwan noodles",
+          "egg noodles",
+          "schezwan rice",
+          "chinese"
+        ]
+      },
+      {
+        "item_name": "Chicken Momos",
+        "category": "Fast Food",
+        "veg": false,
+        "price": 135,
+        "discount": 20,
+        "keywords": [
+          "momos",
+          "chicken momos",
+          "momo",
+          "dumplings"
+        ]
+      },
+      {
+        "item_name": "Cold Coffee",
+        "category": "Beverages",
+        "veg": true,
+        "price": 95,
+        "discount": 15,
+        "keywords": [
+          "coffee",
+          "cold coffee",
+          "shake",
+          "drink",
+          "milkshake"
+        ]
+      },
+      {
+        "item_name": "Red Sauce Pasta",
+        "category": "Fast Food",
+        "veg": true,
+        "price": 155,
+        "discount": 20,
+        "keywords": [
+          "pasta",
+          "red sauce pasta",
+          "macaroni",
+          "spaghetti",
+          "italian"
+        ]
+      },
+      {
+        "item_name": "Chicken Wings",
+        "category": "Starter",
+        "veg": false,
+        "price": 185,
+        "discount": 25,
+        "keywords": [
+          "chicken wings",
+          "wings",
+          "chicken lollipop",
+          "lollipop",
+          "kfc",
+          "starter"
+        ]
+      },
+      {
+        "item_name": "Fish Fry",
+        "category": "Starter",
+        "veg": false,
+        "price": 210,
+        "discount": 30,
+        "keywords": [
+          "fish",
+          "fish fry",
+          "seafood",
+          "starter"
+        ]
+      },
+      {
+        "item_name": "Chocolate Milkshake",
+        "category": "Beverages",
+        "veg": true,
+        "price": 110,
+        "discount": 15,
+        "keywords": [
+          "milkshake",
+          "shake",
+          "chocolate shake",
+          "drink",
+          "smoothie",
+          "boba",
+          "bubble tea",
+          "mojito"
+        ]
+      },
+      {
+        "item_name": "Chicken Burrito Bowl",
+        "category": "Mexican",
+        "veg": false,
+        "price": 179,
+        "discount": 25,
+        "keywords": [
+          "burrito",
+          "tacos",
+          "taco",
+          "quesadilla",
+          "nachos",
+          "mexican"
+        ]
+      },
+      {
+        "item_name": "Spicy Ramen Bowl",
+        "category": "Japanese",
+        "veg": true,
+        "price": 215,
+        "discount": 30,
+        "keywords": [
+          "ramen",
+          "japanese",
+          "korean",
+          "kimchi",
+          "noodles",
+          "soup",
+          "udon"
+        ]
+      },
+      {
+        "item_name": "Veg Sushi Platter",
+        "category": "Japanese",
+        "veg": true,
+        "price": 260,
+        "discount": 35,
+        "keywords": [
+          "sushi",
+          "sushi roll",
+          "maki",
+          "japanese",
+          "kimbap"
+        ]
+      },
+      {
+        "item_name": "Hummus & Pita Plate",
+        "category": "Middle Eastern",
+        "veg": true,
+        "price": 145,
+        "discount": 20,
+        "keywords": [
+          "hummus",
+          "falafel",
+          "pita",
+          "arabic",
+          "middle eastern",
+          "shawarma"
+        ]
+      },
+      {
+        "item_name": "Thai Green Curry Rice",
+        "category": "Thai",
+        "veg": true,
+        "price": 225,
+        "discount": 35,
+        "keywords": [
+          "thai",
+          "pad thai",
+          "thai curry",
+          "green curry",
+          "dim sum",
+          "asian"
+        ]
+      },
+      {
+        "item_name": "Belgian Waffles",
+        "category": "Desserts",
+        "veg": true,
+        "price": 135,
+        "discount": 20,
+        "keywords": [
+          "waffle",
+          "waffles",
+          "pancake",
+          "pancakes",
+          "donut",
+          "cheesecake",
+          "tiramisu",
+          "dessert",
+          "sweet",
+          "cake"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Royal Darbar",
+    "app": "Zomato",
+    "location": "Jayanagar",
+    "rating": 4.2,
+    "num_ratings": 3100,
+    "delivery_time_mins": 30,
+    "delivery_fee": 25,
+    "tax_percent": 5,
+    "open_time": "11:30",
+    "close_time": "23:00",
+    "opening_hours": "11:30 AM - 11:00 PM",
+    "menu": [
+      {
+        "item_name": "Chicken Biryani",
+        "category": "Biryani",
+        "veg": false,
+        "price": 185,
+        "discount": 25,
+        "keywords": [
+          "chicken biryani",
+          "biryani",
+          "biriyani"
+        ]
+      },
+      {
+        "item_name": "Paneer Tikka",
+        "category": "Starter",
+        "veg": true,
+        "price": 190,
+        "discount": 20,
+        "keywords": [
+          "paneer tikka",
+          "paneer",
+          "starter"
+        ]
+      }
+    ]
+  },
+  {
+    "restaurant_name": "Namma Karnataka Kitchen",
+    "app": "Zomato",
+    "location": "Koramangala",
+    "rating": 4.5,
+    "num_ratings": 6890,
+    "delivery_time_mins": 20,
+    "delivery_fee": 15,
+    "tax_percent": 5,
+    "open_time": "00:00",
+    "close_time": "23:59",
+    "opening_hours": "Open 24 Hours",
+    "menu": [
+      {
+        "item_name": "Jolada Rotti Oota",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "keywords": [
+          "jolada rotti",
+          "jolada roti",
+          "jowar roti",
+          "ennegayi",
+          "north karnataka meals",
+          "uttar karnataka"
+        ]
+      },
+      {
+        "item_name": "Ragi Mudde Meals",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 115,
+        "discount": 10,
+        "keywords": [
+          "ragi mudde",
+          "mudde",
+          "ragi ball",
+          "karnataka meals",
+          "oota",
+          "soppu saaru"
+        ]
+      },
+      {
+        "item_name": "Bisi Bele Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 92,
+        "discount": 10,
+        "keywords": [
+          "bisi bele bath",
+          "bisibele bath",
+          "bisibelebath"
+        ]
+      },
+      {
+        "item_name": "Akki Rotti",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "akki rotti",
+          "akki roti",
+          "rice rotti"
+        ]
+      },
+      {
+        "item_name": "Ragi Rotti",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "keywords": [
+          "ragi rotti",
+          "ragi roti",
+          "finger millet rotti"
+        ]
+      },
+      {
+        "item_name": "Maddur Vada",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 50,
+        "discount": 5,
+        "keywords": [
+          "maddur vada",
+          "maddur vade",
+          "crispy maddur vada"
+        ]
+      },
+      {
+        "item_name": "Goli Baje",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "goli baje",
+          "mangalore bajji"
+        ]
+      },
+      {
+        "item_name": "Girmit & Mirchi Bajji",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 65,
+        "discount": 10,
+        "keywords": [
+          "girmit",
+          "mirchi bajji",
+          "masala mandakki",
+          "mandakki"
+        ]
+      },
+      {
+        "item_name": "Vangi Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 85,
+        "discount": 10,
+        "keywords": [
+          "vangi bath",
+          "vangibath",
+          "brinjal rice"
+        ]
+      },
+      {
+        "item_name": "Holige (Obbattu)",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "holige",
+          "obbattu",
+          "bele holige",
+          "puran poli",
+          "bobbatlu"
+        ]
+      },
+      {
+        "item_name": "Mysore Pak",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "mysore pak",
+          "mysuru pak"
+        ]
+      },
+      {
+        "item_name": "Dharwad Peda",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 115,
+        "discount": 15,
+        "keywords": [
+          "dharwad peda",
+          "dharwad pedha",
+          "peda"
+        ]
+      },
+      {
+        "item_name": "Jalebi",
+        "category": "Desserts",
+        "veg": true,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "jalebi",
+          "jilebi"
+        ]
+      },
+      {
+        "item_name": "Kulfi",
+        "category": "Desserts",
+        "veg": true,
+        "price": 55,
+        "discount": 10,
+        "keywords": [
+          "kulfi",
+          "malai kulfi",
+          "matka kulfi"
+        ]
+      },
+      {
+        "item_name": "Donne Biryani",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 165,
+        "discount": 20,
+        "keywords": [
+          "donne biryani",
+          "nati style biryani",
+          "hoskote biryani",
+          "military hotel biryani"
+        ]
+      },
+      {
+        "item_name": "Ragi Mudde",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 105,
+        "discount": 10,
+        "keywords": [
+          "ragi mudde",
+          "mudde",
+          "ragi ball",
+          "karnataka ragi mudde"
+        ]
+      },
+      {
+        "item_name": "Bassaru",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 115,
+        "discount": 15,
+        "keywords": [
+          "bassaru",
+          "bassaaru",
+          "soppu bassaru",
+          "greens sambar"
+        ]
+      },
+      {
+        "item_name": "Jolada Rotti",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 120,
+        "discount": 15,
+        "keywords": [
+          "jolada rotti",
+          "jolada roti",
+          "jowar roti",
+          "north karnataka rotti"
+        ]
+      },
+      {
+        "item_name": "Sajje Rotti",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 118,
+        "discount": 15,
+        "keywords": [
+          "sajje rotti",
+          "sajje roti",
+          "bajra roti",
+          "millet rotti"
+        ]
+      },
+      {
+        "item_name": "Ennegayi",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 98,
+        "discount": 10,
+        "keywords": [
+          "ennegayi",
+          "yennagai",
+          "stuffed brinjal",
+          "badanekayi ennegayi"
+        ]
+      },
+      {
+        "item_name": "Peanut Chutney",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 50,
+        "discount": 5,
+        "keywords": [
+          "peanut chutney",
+          "shenga chutney",
+          "shenga pudi",
+          "groundnut chutney"
+        ]
+      },
+      {
+        "item_name": "Spicy Mandakki",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "spicy mandakki",
+          "mandakki",
+          "masala mandakki",
+          "churmuri"
+        ]
+      },
+      {
+        "item_name": "Girmit",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 60,
+        "discount": 10,
+        "keywords": [
+          "girmit",
+          "hubli girmit",
+          "dharwad girmit"
+        ]
+      },
+      {
+        "item_name": "Kori Rotti",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 199,
+        "discount": 25,
+        "keywords": [
+          "kori rotti",
+          "kori roti",
+          "mangalore chicken rotti"
+        ]
+      },
+      {
+        "item_name": "Kundapura Chicken Ghee Roast",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 245,
+        "discount": 30,
+        "keywords": [
+          "kundapura chicken ghee roast",
+          "chicken ghee roast",
+          "ghee roast",
+          "kundapura chicken"
+        ]
+      },
+      {
+        "item_name": "Fish Curry",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 225,
+        "discount": 25,
+        "keywords": [
+          "fish curry",
+          "meenu saaru",
+          "coastal fish curry",
+          "mangalore fish curry"
+        ]
+      },
+      {
+        "item_name": "Puliyogare",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "puliyogare",
+          "puliogare",
+          "tamarind rice"
+        ]
+      },
+      {
+        "item_name": "Tomato Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "keywords": [
+          "tomato bath",
+          "tomatobath"
+        ]
+      },
+      {
+        "item_name": "Avalakki Bath",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 65,
+        "discount": 10,
+        "keywords": [
+          "avalakki bath",
+          "avalakki",
+          "gojjavalakki",
+          "poha"
+        ]
+      },
+      {
+        "item_name": "Pathrode",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "keywords": [
+          "pathrode",
+          "patrode",
+          "colocasia leaf roll"
+        ]
+      },
+      {
+        "item_name": "Akki Kadubu",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "akki kadubu",
+          "kadubu",
+          "steamed rice dumpling"
+        ]
+      },
+      {
+        "item_name": "Jackfruit Idli",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 85,
+        "discount": 10,
+        "keywords": [
+          "jackfruit idli",
+          "halasina hannu idli",
+          "kotte kadubu"
+        ]
+      },
+      {
+        "item_name": "Bamboo Shoot Curry",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 150,
+        "discount": 20,
+        "keywords": [
+          "bamboo shoot curry",
+          "baimbale",
+          "kanile curry",
+          "coorg bamboo curry"
+        ]
+      },
+      {
+        "item_name": "Tambuli",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "tambuli",
+          "thambli",
+          "malnad tambuli"
+        ]
+      },
+      {
+        "item_name": "Belgaum Kunda",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "keywords": [
+          "belgaum kunda",
+          "belagavi kunda",
+          "kunda"
+        ]
+      },
+      {
+        "item_name": "Coconut Holige",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "keywords": [
+          "coconut holige",
+          "kai holige",
+          "kobbari holige",
+          "kayobbattu"
+        ]
+      },
+      {
+        "item_name": "Chiroti",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "chiroti",
+          "chiroti sweet"
+        ]
+      },
+      {
+        "item_name": "Karanji",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "keywords": [
+          "karanji",
+          "karjikayi",
+          "kajjikayi",
+          "gujiya"
+        ]
+      },
+      {
+        "item_name": "Poppy Seed Payasa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "keywords": [
+          "poppy seed payasa",
+          "gasagase payasa",
+          "khus khus payasam"
+        ]
+      },
+      {
+        "item_name": "Shavige Payasa",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "keywords": [
+          "shavige payasa",
+          "semiya payasam",
+          "vermicelli payasa"
+        ]
+      },
+      {
+        "item_name": "Rava Laddu",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 65,
+        "discount": 5,
+        "keywords": [
+          "rava laddu",
+          "rave unde",
+          "rava unde",
+          "laddu"
+        ]
+      },
+      {
+        "item_name": "Kodubale",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "keywords": [
+          "kodubale",
+          "kodubalae",
+          "karnataka ring snack"
+        ]
+      },
+      {
+        "item_name": "Chakli",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "keywords": [
+          "chakli",
+          "chakkuli",
+          "murukku"
+        ]
+      },
+      {
+        "item_name": "Masala Puri",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "keywords": [
+          "masala puri",
+          "bangalore masala puri",
+          "chaat"
+        ]
+      },
+      {
+        "item_name": "Pani Puri",
+        "category": "Karnataka",
+        "veg": true,
+        "price": 50,
+        "discount": 5,
+        "keywords": [
+          "pani puri",
+          "golgappa",
+          "gupchup"
+        ]
+      },
+      {
+        "item_name": "Coorg Pandi Curry",
+        "category": "Karnataka",
+        "veg": false,
+        "price": 240,
+        "discount": 25,
+        "keywords": [
+          "coorg pandi curry",
+          "pandi curry",
+          "kodagu pandi curry"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,183 @@
+"""
+Step 6: Automated unit tests for the AI Food Ordering backend.
+Uses Python's built-in unittest module (no extra packages needed).
+
+Run from project root:
+    py backend/test_backend.py
+"""
+
+import sys
+import unittest
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from pricing import calculate_price, compare_food_options  # noqa: E402
+from search import (  # noqa: E402
+    forget_alias,
+    is_restaurant_open,
+    learn_alias,
+    load_learned_aliases,
+    load_restaurants,
+    search_food,
+)
+
+
+class TestStep1SearchAndData(unittest.TestCase):
+    def test_loads_both_swiggy_and_zomato(self):
+        restaurants = load_restaurants()
+        apps = {r["app"] for r in restaurants}
+        self.assertEqual(apps, {"Swiggy", "Zomato"})
+        self.assertGreaterEqual(len(restaurants), 10)
+
+    def test_required_fields_present_in_json(self):
+        for r in load_restaurants():
+            for field in (
+                "restaurant_name",
+                "app",
+                "rating",
+                "num_ratings",
+                "delivery_time_mins",
+                "delivery_fee",
+                "tax_percent",
+                "open_time",
+                "close_time",
+                "opening_hours",
+                "menu",
+            ):
+                self.assertIn(field, r)
+            for item in r["menu"]:
+                for field in ("item_name", "price", "discount", "veg"):
+                    self.assertIn(field, item)
+
+    def test_open_closed_hours_logic(self):
+        # Normal daytime restaurant (06:30 - 22:30)
+        self.assertTrue(is_restaurant_open("06:30", "22:30", "09:00"))
+        self.assertFalse(is_restaurant_open("06:30", "22:30", "23:55"))
+
+        # Overnight restaurant (12:00 - 03:00)
+        self.assertTrue(is_restaurant_open("12:00", "03:00", "23:55"))
+        self.assertTrue(is_restaurant_open("12:00", "03:00", "01:30"))
+        self.assertFalse(is_restaurant_open("12:00", "03:00", "09:00"))
+
+        # 24-hour restaurant
+        self.assertTrue(is_restaurant_open("00:00", "23:59", "04:15"))
+
+    def test_search_skips_closed_restaurants(self):
+        morning = search_food("masala dosa", check_time="09:00")
+        midnight = search_food("masala dosa", check_time="23:55")
+        self.assertTrue(morning["exact_match"])
+        self.assertGreaterEqual(len(morning["results"]), 1)
+        self.assertFalse(midnight["exact_match"])
+
+    def test_search_typo_returns_close_alternatives(self):
+        res = search_food("chckn biryni", check_time="23:55", auto_learn=False)
+        self.assertFalse(res["exact_match"])
+        self.assertGreaterEqual(len(res["results"]), 1)
+        self.assertEqual(res["results"][0]["item_name"], "Chicken Biryani")
+
+    def test_non_food_word_returns_empty(self):
+        res = search_food("laptop", check_time="13:00", auto_learn=False)
+        self.assertFalse(res["exact_match"])
+        self.assertEqual(res["results"], [])
+
+
+class TestSelfLearningAliases(unittest.TestCase):
+    def tearDown(self):
+        forget_alias("zz_test_koli_rice")
+        forget_alias("chicken biryaani")
+
+    def test_manual_learn_and_reuse(self):
+        saved = learn_alias("zz_test_koli_rice", "Chicken Biryani")
+        self.assertEqual(saved["target_dish"], "Chicken Biryani")
+        res = search_food("zz_test_koli_rice", check_time="23:55")
+        self.assertTrue(res["exact_match"])
+        self.assertTrue(res["learned_match"])
+        self.assertEqual(res["resolved_query"], "chicken biryani")
+        self.assertGreaterEqual(len(res["results"]), 2)
+
+    def test_rejects_fake_target_dish(self):
+        with self.assertRaises(ValueError):
+            learn_alias("zz_test_koli_rice", "Flying Car Dish")
+
+    def test_auto_learn_high_confidence_typo(self):
+        first = search_food("chicken biryaani", check_time="23:55", auto_learn=True)
+        self.assertTrue(first["auto_learned"])
+        self.assertIn("chicken biryaani", load_learned_aliases())
+        second = search_food("chicken biryaani", check_time="23:55")
+        self.assertTrue(second["exact_match"])
+        self.assertTrue(second["learned_match"])
+
+    def test_closed_real_dish_is_never_auto_overwritten(self):
+        search_food("masala dosa", check_time="23:55", auto_learn=True)
+        self.assertNotIn("masala dosa", load_learned_aliases())
+
+
+class TestStep2PricingAndOptions(unittest.TestCase):
+    def test_exact_price_formula(self):
+        sample = {
+            "restaurant_name": "Test Kitchen",
+            "app": "Swiggy",
+            "item_name": "Chicken Biryani",
+            "price": 190,
+            "delivery_fee": 35,
+            "tax_percent": 5,
+            "discount": 40,
+            "rating": 4.5,
+            "num_ratings": 1000,
+            "delivery_time_mins": 25,
+            "opening_hours": "Open 24 Hours",
+        }
+        # Total = (190 * 2) + 35 + 19.0 - 40 = 394.0
+        priced = calculate_price(sample, quantity=2)
+        self.assertEqual(priced["subtotal"], 380)
+        self.assertEqual(priced["tax"], 19.0)
+        self.assertEqual(priced["total"], 394.0)
+
+    def test_eradu_chicken_biryani_under_400(self):
+        res = compare_food_options("chicken biryani", quantity=2, budget=400, check_time="23:55")
+        self.assertTrue(res["exact_match"])
+        self.assertTrue(res["budget_met"])
+        self.assertEqual(
+            set(res["options"].keys()),
+            {"cheapest", "best_rated", "fastest", "best_value"},
+        )
+        for option in res["options"].values():
+            self.assertLessEqual(option["total"], 400)
+
+    def test_over_budget_fallback(self):
+        res = compare_food_options("chicken biryani", quantity=2, budget=250, check_time="23:55")
+        self.assertFalse(res["budget_met"])
+        self.assertEqual(len(res["options"]), 4)
+        self.assertGreater(res["options"]["cheapest"]["total"], 250)
+
+
+class TestStep3ParserValidationOptional(unittest.TestCase):
+    def test_parser_cleanup_if_dependencies_installed(self):
+        try:
+            from ai_parser import _clean_parsed_output
+        except ImportError:
+            self.skipTest("google-genai / python-dotenv not installed yet.")
+
+        cleaned = _clean_parsed_output(
+            {
+                "is_food_request": False,
+                "intent": "search",
+                "language": "kanglish",
+                "dish": "chicken biryani",
+                "quantity": 0,
+                "budget": "-50",
+                "reply_message": "Naanu bari food order questions-ge help madtini.",
+            }
+        )
+        self.assertFalse(cleaned["is_food_request"])
+        self.assertEqual(cleaned["intent"], "off_topic")
+        self.assertIsNone(cleaned["dish"])
+        self.assertEqual(cleaned["quantity"], 1)
+        self.assertIsNone(cleaned["budget"])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

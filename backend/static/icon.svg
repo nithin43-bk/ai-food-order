@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="108" fill="#e65100"/>
+  <circle cx="256" cy="276" r="136" fill="#fff3e0"/>
+  <path d="M132 268h248c0 72-56 124-124 124s-124-52-124-124z" fill="#fc8019"/>
+  <rect x="120" y="252" width="272" height="22" rx="11" fill="#ffffff"/>
+  <path d="M210 156c0 24-22 28-22 52M256 144c0 28-22 32-22 60M302 156c0 24-22 28-22 52"
+        stroke="#fff3e0" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <text x="256" y="458" font-family="Arial, sans-serif" font-size="60" font-weight="bold"
+        text-anchor="middle" fill="#ffffff">AI FOOD</text>
+</svg>

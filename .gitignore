@@ -1,0 +1,13 @@
+# Secrets / environment files
+.env
+backend/.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Flutter / Dart (for later steps)
+frontend/build/
+frontend/.dart_tool/

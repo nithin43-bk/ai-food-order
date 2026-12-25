@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#0d0f14" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/icon-192.png" />
+  <link rel="apple-touch-icon" href="/static/icon-192.png" />
+  <title>AI Food Order</title>
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --bg-sidebar: #090b0f;
+      --surface: rgba(255, 255, 255, 0.065);
+      --surface-soft: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --swiggy: #ff7a00;
+      --zomato: #e23744;
+      --price: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #06070a;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    .app {
+      height: 100dvh;
+      max-width: 720px;
+      margin: 0 auto;
+      background:
+        radial-gradient(ellipse 80% 40% at 15% 0%, rgba(245, 158, 11, 0.15), transparent 65%),
+        radial-gradient(ellipse 70% 35% at 90% 12%, rgba(226, 55, 68, 0.13), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 50% 100%, rgba(16, 185, 129, 0.10), transparent 70%),
+        var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border-left: 1px solid rgba(255,255,255,0.06);
+      border-right: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Frosted-glass Header */
+    header {
+      height: 58px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 15, 20, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: var(--surface); border-color: var(--border); }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .brand-grad {
+      background: linear-gradient(90deg, #fbbf24, #fb923c, #f43f5e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .header-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    /* Scrollable conversation area */
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Unique Obsidian Saffron Welcome Screen */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 6px;
+      gap: 14px;
+    }
+
+    .welcome-logo {
+      width: 62px;
+      height: 62px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c, #e23744);
+      display: grid;
+      place-items: center;
+      font-size: 29px;
+      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.28);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .welcome h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .welcome p {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 360px;
+      line-height: 1.5;
+    }
+
+    .starter-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .starter {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      padding: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .starter:hover {
+      background: rgba(245, 158, 11, 0.10);
+      border-color: rgba(245, 158, 11, 0.45);
+      transform: translateY(-1px);
+    }
+    .starter strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
+    .starter span { font-size: 11px; color: var(--muted); }
+
+    /* Message rows */
+    .user-wrap {
+      align-self: flex-end;
+      max-width: 85%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .user-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .edit-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .edit-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+    .edit-box {
+      width: 100%;
+      min-width: 240px;
+      background: #171a22;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .edit-box textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14.5px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 44px;
+      outline: none;
+    }
+    .edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .edit-actions button {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .msg-user {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.18));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fff;
+      padding: 10px 15px;
+      border-radius: 18px;
+      border-bottom-right-radius: 5px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .msg-bot {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #e23744);
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+    }
+
+    .bot-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.5;
+    }
+
+    .bot-text { white-space: pre-wrap; }
+    .bot-text.err { color: #fca5a5; }
+
+    .note {
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 11px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      color: #fde68a;
+    }
+
+    .subtle { font-size: 11.5px; color: var(--muted); }
+
+    /* Thinking dots */
+    .dots { display: inline-flex; gap: 5px; padding: 8px 2px; }
+    .dots span {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #fbbf24;
+      animation: blink 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+
+    /* Glass food comparison cards */
+    .cards { display: flex; flex-direction: column; gap: 11px; margin-top: 2px; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .app-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      color: #fff;
+    }
+    .app-pill.swiggy { background: linear-gradient(90deg, #ff7a00, #ea580c); }
+    .app-pill.zomato { background: linear-gradient(90deg, #e23744, #be123c); }
+
+    .rest-name { font-size: 15.5px; font-weight: 700; color: #fff; }
+    .dish-line { font-size: 13px; color: #e5e7eb; margin-top: 2px; }
+    .breakdown { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .stats {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      font-size: 12px; color: #d1d5db; margin-top: 7px;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .price { font-size: 18px; font-weight: 800; color: var(--price); }
+
+    .btn-select {
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #111;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-select:hover { filter: brightness(1.08); }
+
+    /* Receipt card */
+    .receipt {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.25));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .receipt strong { color: #6ee7b7; }
+
+    /* Frosted bottom Composer */
+    .composer-wrap {
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(13, 15, 20, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+
+    .filter-panel {
+      display: none; gap: 8px; margin-bottom: 8px;
+      padding: 8px 10px;
+      background: #171a22;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      align-items: center; flex-wrap: wrap;
+    }
+    .filter-panel.show { display: flex; }
+    .filter-panel label { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .filter-panel input {
+      width: 68px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 5px 7px; font-size: 12.5px;
+    }
+
+    .composer {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 28px;
+      padding: 6px 8px 6px 10px;
+    }
+
+    .composer-tool {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 16px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .composer-tool:hover { background: var(--surface); color: var(--text); }
+
+    .composer input {
+      flex: 1; border: none; background: transparent; color: var(--text);
+      font-size: 15px; outline: none; min-width: 0; padding: 6px 2px;
+    }
+    .composer input::placeholder { color: #9ca3af; }
+
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #111;
+      font-size: 17px; font-weight: 800;
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+    }
+    .send-btn:disabled { opacity: 0.35; }
+
+    .disclaimer { text-align: center; font-size: 10.5px; color: #71717a; margin-top: 6px; }
+
+    /* Slide-out Drawer */
+    .drawer-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.62); z-index: 30;
+    }
+    .drawer-backdrop.show { display: flex; }
+
+    .drawer {
+      width: 278px; max-width: 84vw; height: 100%;
+      background: #0c0e13;
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .drawer h2 { font-size: 16px; font-weight: 700; }
+    .drawer-btn {
+      width: 100%; text-align: left; padding: 10px 12px;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--text);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .drawer-section {
+      font-size: 11px; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.6px; margin-top: 6px;
+    }
+    .orders-list {
+      flex: 1; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+      font-size: 12px; color: #d1d5db;
+    }
+    .order-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px;
+    }
+
+    /* Bottom Confirmation Sheet */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      align-items: flex-end; justify-content: center; z-index: 40;
+    }
+    .overlay.show { display: flex; }
+
+    .sheet {
+      background: #14171f;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      width: 100%; max-width: 720px;
+      border-top-left-radius: 22px; border-top-right-radius: 22px;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    .sheet h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .warn {
+      font-size: 12px; color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      padding: 7px 10px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .sheet input {
+      width: 100%; margin-top: 12px; padding: 11px 13px;
+      background: #0b0d12; color: var(--text);
+      border: 1px solid var(--border); border-radius: 12px;
+      font-size: 14px; outline: none;
+    }
+    .sheet input:focus { border-color: var(--accent); }
+    .sheet .err { color: #fca5a5; font-size: 12px; margin-top: 6px; }
+    .sheet-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .sheet-actions button {
+      flex: 1; padding: 11px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-yes { background: linear-gradient(90deg, #f59e0b, #ea580c); border: none; color: #111; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
+      <div class="header-title">
+        <span class="brand-grad">AI Food Order</span>
+        <span class="header-pill">● Live</span>
+      </div>
+      <button class="icon-btn" onclick="newChat()" aria-label="New chat">＋</button>
+    </header>
+    <div id="locBar" onclick="openLocPicker()" style="display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#1a1a1a;border-bottom:1px solid #2e2e2e;font-size:12px;color:#d4d4d4;cursor:pointer;flex-shrink:0;">
+      <span>📍 <span id="activeLocText">All Areas (tap to set location)</span></span>
+      <span style="color:#a3a3a3;font-size:11px;">Change ▾</span>
+    </div>
+
+    <main id="chat"></main>
+
+    <div class="composer-wrap">
+      <div id="filterPanel" class="filter-panel">
+        <label>Qty <input id="fQty" type="number" min="1" placeholder="Auto" /></label>
+        <label>Max ₹ <input id="fBudget" type="number" min="1" placeholder="Any" /></label>
+        <label>Time <input id="fTime" type="text" placeholder="HH:MM" /></label>
+      </div>
+
+      <form class="composer" onsubmit="handleSend(event)">
+        <button type="button" class="composer-tool" onclick="toggleFilters()" title="Qty / Budget / Test Time">⚙</button>
+        <input
+          id="msgInput"
+          autocomplete="off"
+          placeholder="Message AI Food Order..."
+        />
+        <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">↑</button>
+      </form>
+      <div class="disclaimer">Dummy Swiggy &amp; Zomato data only • No real orders or payments</div>
+    </div>
+  </div>
+
+  <!-- Sidebar drawer -->
+  <div id="drawerBg" class="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
+    <aside class="drawer">
+      <h2>AI Food Order</h2>
+      <button class="drawer-btn" onclick="newChat(); closeDrawer();">＋ New Food Search</button>
+      <div class="drawer-section">Quick Dishes</div>
+      <button class="drawer-btn" onclick="quickSend('2 chicken biryani under 400'); closeDrawer();">Chicken Biryani (2 ≤ ₹400)</button>
+      <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
+      <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
+      <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <div class="drawer-section">Dummy Orders</div>
+      <div id="ordersList" class="orders-list" style="max-height:160px;">
+        <div class="subtle">No dummy orders yet.</div>
+      </div>
+      <div class="drawer-section">Learned Food Names</div>
+      <div id="learnedList" class="orders-list">
+        <div class="subtle">Loading...</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Confirm dummy order sheet -->
+  <div id="overlay" class="overlay" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet">
+      <h2 id="sheetTitle">Confirm Dummy Order</h2>
+      <div class="warn" id="sheetWarn">Demo mode: No real order, no real payment.</div>
+      <div id="sheetDetails"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">
+        <span id="locLabel" style="font-size:12px;color:#a3a3a3;">Delivery Location</span>
+        <button type="button" id="gpsBtn" onclick="detectLocation(true)" style="background:#2f2f2f;color:#ececec;border:1px solid #3d3d3d;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">📍 Auto Detect</button>
+      </div>
+      <input id="locInput" style="margin-top:6px;" placeholder="Auto-detecting location..." />
+      <div id="locStatus" class="subtle" style="margin-top:5px;"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+        <button type="button" onclick="pickArea('BTM Layout, Bengaluru')" class="tag" style="cursor:pointer;">BTM Layout</button>
+        <button type="button" onclick="pickArea('Koramangala, Bengaluru')" class="tag" style="cursor:pointer;">Koramangala</button>
+        <button type="button" onclick="pickArea('Indiranagar, Bengaluru')" class="tag" style="cursor:pointer;">Indiranagar</button>
+        <button type="button" onclick="pickArea('Jayanagar, Bengaluru')" class="tag" style="cursor:pointer;">Jayanagar</button>
+        <button type="button" onclick="pickArea('HSR Layout, Bengaluru')" class="tag" style="cursor:pointer;">HSR Layout</button>
+        <button type="button" onclick="pickArea('Malleshwaram, Bengaluru')" class="tag" style="cursor:pointer;">Malleshwaram</button>
+      </div>
+      <div id="sheetErr" class="err"></div>
+      <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:#d4d4d4;">Do you confirm placing this dummy order?</p>
+      <div class="sheet-actions">
+        <button id="cancelBtn" class="btn-cancel" onclick="closeSheet()">No, Cancel</button>
+        <button id="confirmBtn" class="btn-yes" onclick="confirmOrder()">Yes, Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chatEl = document.getElementById('chat');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    let selectedOption = null;
+    let selectedCheckTime = null;
+    let hasMessages = false;
+
+    const NUMBER_WORDS = {
+      ondu: 1, one: 1, ek: 1, onru: 1, okati: 1, onnu: 1, 'ಒಂದು': 1, 'एक': 1, 'ஒன்று': 1, 'ఒకటి': 1, 'ഒന്ന്': 1,
+      eradu: 2, two: 2, do: 2, irandu: 2, rendu: 2, randu: 2, 'ಎರಡು': 2, 'दो': 2, 'இரண்டு': 2, 'రెండు': 2, 'രണ്ട്': 2,
+      mooru: 3, moodu: 3, three: 3, teen: 3, moondru: 3, 'ಮೂರು': 3, 'तीन': 3, 'மூன்று': 3, 'మూడు': 3, 'മൂന്ന്': 3,
+      naalku: 4, four: 4, char: 4, naangu: 4, naalugu: 4, naalu: 4, 'ನಾಲ್ಕು': 4, 'चार': 4, 'நான்கு': 4, 'నాలుగు': 4, 'നാല്': 4,
+      aidu: 5, five: 5, paanch: 5, aindhu: 5, anju: 5, 'ಐದು': 5, 'पांच': 5, 'ஐந்து': 5, 'ఐదు': 5, 'അഞ്ച്': 5,
+    };
+
+    const LOCALE = {
+      english: {
+        comparing: (q, d, b) => `Sure! Comparing ${q} × ${d}${b ? ` under Rs.${b}` : ''} across Swiggy & Zomato:`,
+        offTopic: 'Sorry! I can only help with food ordering questions. Try: "2 chicken biryani under 400".',
+        notFound: (d) => `No open restaurants found for "${d}" right now. If this is a food name, teach me once below so everyone gets instant results!`,
+        orderBtn: 'Select & Order',
+        confirmTitle: 'Confirm Dummy Order',
+        confirmWarn: 'Demo mode: No real order, no real payment.',
+        locLabel: 'Delivery Location',
+        askConfirm: 'Do you confirm placing this dummy order?',
+        cancelBtn: 'No, Cancel',
+        yesBtn: 'Yes, Order',
+        confirmed: 'Dummy order confirmed!',
+        deliverTo: 'Deliver to',
+        total: 'Total',
+      },
+      kannada: {
+        comparing: (q, d, b) => `ಖಂಡಿತ! Swiggy ಮತ್ತು Zomato ನಲ್ಲಿ ${q} × ${d}${b ? ` (Rs.${b} ಒಳಗೆ)` : ''} ಹೋಲಿಕೆ ಮಾಡುತ್ತಿದ್ದೇನೆ:`,
+        offTopic: 'ಕ್ಷಮಿಸಿ! ನಾನು ಕೇವಲ ಆಹಾರ ಆರ್ಡರ್ ಪ್ರಶ್ನೆಗಳಿಗೆ ಮಾತ್ರ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
+        notFound: (d) => `"${d}" ಈಗ ತೆರೆದಿರುವ ಹೋಟೆಲ್‌ಗಳಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. ಕೆಳಗೆ ಈ ಆಹಾರವನ್ನು ಒಮ್ಮೆ ಕಲಿಸಿ!`,
+        orderBtn: 'ಆಯ್ಕೆ ಮಾಡಿ & ಆರ್ಡರ್',
+        confirmTitle: 'ಡಮ್ಮಿ ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ',
+        confirmWarn: 'ಡೆಮೋ ಮೋಡ್: ನಿಜವಾದ ಆರ್ಡರ್ ಅಥವಾ ಪೇಮೆಂಟ್ ಇಲ್ಲ.',
+        locLabel: 'ಡೆಲಿವರಿ ಸ್ಥಳ',
+        askConfirm: 'ಈ ಡಮ್ಮಿ ಆರ್ಡರ್ ಮಾಡಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುತ್ತೀರಾ?',
+        cancelBtn: 'ಇಲ್ಲ, ರದ್ದು',
+        yesBtn: 'ಹೌದು, ಆರ್ಡರ್',
+        confirmed: 'ಡಮ್ಮಿ ಆರ್ಡರ್ ದೃಢಪಟ್ಟಿದೆ!',
+        deliverTo: 'ಡೆಲಿವರಿ ಸ್ಥಳ',
+        total: 'ಒಟ್ಟು',
+      },
+      kanglish: {
+        comparing: (q, d, b) => `Sari! Swiggy & Zomato alli ${q} × ${d}${b ? ` (Rs.${b} olage)` : ''} compare maduttiddene:`,
+        offTopic: 'Sorry! Naanu bari food ordering questions-ge matra help madtini.',
+        notFound: (d) => `Eega open iruva hotels alli "${d}" sigalilla. Kelage ondu sari AI-ge kalisi!`,
+        orderBtn: 'Select & Order',
+        confirmTitle: 'Dummy Order Confirm Madi',
+        confirmWarn: 'Demo mode: Real order illa, real payment illa.',
+        locLabel: 'Delivery Location',
+        askConfirm: 'Ee dummy order place madoke confirm madtira?',
+        cancelBtn: 'Beda, Cancel',
+        yesBtn: 'Yes, Order',
+        confirmed: 'Dummy order confirm aagide!',
+        deliverTo: 'Deliver to',
+        total: 'Total',
+      },
+      hindi: {
+        comparing: (q, d, b) => `ज़रूर! Swiggy और Zomato पर ${q} × ${d}${b ? ` (Rs.${b} के अंदर)` : ''} की तुलना कर रहा हूँ:`,
+        offTopic: 'क्षमा करें! मैं केवल फूड ऑर्डरिंग के सवालों में मदद कर सकता हूँ।',
+        notFound: (d) => `"${d}" अभी खुले रेस्तरां में नहीं मिला। नीचे इस डिश का नाम सिखाएँ!`,
+        orderBtn: 'चुनें और ऑर्डर करें',
+        confirmTitle: 'डमी ऑर्डर कन्फर्म करें',
+        confirmWarn: 'डेमो मोड: कोई असली ऑर्डर या पेमेंट नहीं।',
+        locLabel: 'डिलीवरी लोकेशन',
+        askConfirm: 'क्या आप यह डमी ऑर्डर प्लेस करने की पुष्टि करते हैं?',
+        cancelBtn: 'नहीं, रद्द करें',
+        yesBtn: 'हाँ, ऑर्डर करें',
+        confirmed: 'डमी ऑर्डर कन्फर्म हो गया!',
+        deliverTo: 'डिलीवरी पता',
+        total: 'कुल',
+      },
+      hinglish: {
+        comparing: (q, d, b) => `Zaroor! Swiggy aur Zomato par ${q} × ${d}${b ? ` (Rs.${b} ke andar)` : ''} compare kar raha hoon:`,
+        offTopic: 'Sorry! Main sirf food ordering ke sawaalon mein madad karta hoon.',
+        notFound: (d) => `"${d}" abhi open restaurants mein nahi mila. Neeche is food ka naam sikhao!`,
+        orderBtn: 'Select & Order',
+        confirmTitle: 'Dummy Order Confirm Karein',
+        confirmWarn: 'Demo mode: Koi real order ya payment nahi.',
+        locLabel: 'Delivery Location',
+        askConfirm: 'Kya aap yeh dummy order confirm karte hain?',
+        cancelBtn: 'Nahi, Cancel',
+        yesBtn: 'Yes, Order',
+        confirmed: 'Dummy order confirm ho gaya!',
+        deliverTo: 'Deliver to',
+        total: 'Total',
+      },
+      tamil: {
+        comparing: (q, d, b) => `நிச்சயமாக! Swiggy & Zomato-இல் ${q} × ${d}${b ? ` (Rs.${b}க்குள்)` : ''} ஒப்பிடுகிறேன்:`,
+        offTopic: 'மன்னிக்கவும்! உணவு ஆர்டர் கேள்விகளுக்கு மட்டுமே என்னால் உதவ முடியும்.',
+        notFound: (d) => `"${d}" தற்போது திறந்துள்ள உணவகங்களில் இல்லை. கீழே கற்பிக்கவும்!`,
+        orderBtn: 'தேர்வு & ஆர்டர்',
+        confirmTitle: 'டம்மி ஆர்டரை உறுதிப்படுத்தவும்',
+        confirmWarn: 'டெமோ முறை: உண்மையான ஆர்டர் அல்லது கட்டணம் இல்லை.',
+        locLabel: 'டெலிவரி இடம்',
+        askConfirm: 'இந்த டம்மி ஆர்டரை உறுதிப்படுத்துகிறீர்களா?',
+        cancelBtn: 'வேண்டாம்',
+        yesBtn: 'ஆம், ஆர்டர்',
+        confirmed: 'டம்மி ஆர்டர் உறுதிப்படுத்தப்பட்டது!',
+        deliverTo: 'டெலிவரி',
+        total: 'மொத்தம்',
+      },
+      telugu: {
+        comparing: (q, d, b) => `తప్పకుండా! Swiggy & Zomato లో ${q} × ${d}${b ? ` (Rs.${b} లోపు)` : ''} పోల్చుతున్నాను:`,
+        offTopic: 'క్షమించండి! నేను కేవలం ఫుడ్ ఆర్డరింగ్ ప్రశ్నలకు మాత్రమే సహాయం చేయగలను.',
+        notFound: (d) => `"${d}" ప్రస్తుతం తెరిచి ఉన్న రెస్టారెంట్లలో దొరకలేదు. క్రింద నేర్పండి!`,
+        orderBtn: 'ఎంచుకొని ఆర్డర్',
+        confirmTitle: 'డమ్మీ ఆర్డర్ నిర్ధారించండి',
+        confirmWarn: 'డెమో మోడ్: నిజమైన ఆర్డర్ లేదా చెల్లింపు లేదు.',
+        locLabel: 'డెలివరీ స్థలం',
+        askConfirm: 'ఈ డమ్మీ ఆర్డర్‌ను నిర్ధారిస్తున్నారా?',
+        cancelBtn: 'వద్దు',
+        yesBtn: 'అవును, ఆర్డర్',
+        confirmed: 'డమ్మీ ఆర్డర్ నిర్ధారించబడింది!',
+        deliverTo: 'డెలివరీ',
+        total: 'మొత్తం',
+      },
+      malayalam: {
+        comparing: (q, d, b) => `തീർച്ചയായും! Swiggy & Zomato-ൽ ${q} × ${d}${b ? ` (Rs.${b}-നുള്ളിൽ)` : ''} താരതമ്യം ചെയ്യുന്നു:`,
+        offTopic: 'ക്ഷമിക്കണം! ഭക്ഷണം ഓർഡർ ചെയ്യുന്ന ചോദ്യങ്ങൾക്ക് മാത്രമേ സഹായിക്കാനാകൂ.',
+        notFound: (d) => `"${d}" ഇപ്പോൾ തുറന്ന ഹോട്ടലുകളിൽ ലഭ്യമല്ല. താഴെ പഠിപ്പിക്കുക!`,
+        orderBtn: 'തിരഞ്ഞെടുത്ത് ഓർഡർ',
+        confirmTitle: 'ഡമ്മി ഓർഡർ സ്ഥിരീകരിക്കുക',
+        confirmWarn: 'ഡെമോ മോഡ്: യഥാർത്ഥ ഓർഡറോ പേയ്‌മെന്റോ ഇല്ല.',
+        locLabel: 'ഡെലിവറി സ്ഥലം',
+        askConfirm: 'ഈ ഡമ്മി ഓർഡർ സ്ഥിരീകരിക്കുന്നുണ്ടോ?',
+        cancelBtn: 'വേണ്ട',
+        yesBtn: 'അതെ, ഓർഡർ',
+        confirmed: 'ഡമ്മി ഓർഡർ സ്ഥിരീകരിച്ചു!',
+        deliverTo: 'ഡെലിവറി',
+        total: 'ആകെ',
+      },
+    };
+
+    let activeLang = 'english';
+
+    function detectLanguage(text) {
+      if (/[\u0C80-\u0CFF]/.test(text)) return 'kannada';
+      if (/[\u0900-\u097F]/.test(text)) return 'hindi';
+      if (/[\u0B80-\u0BFF]/.test(text)) return 'tamil';
+      if (/[\u0C00-\u0C7F]/.test(text)) return 'telugu';
+      if (/[\u0D00-\u0D7F]/.test(text)) return 'malayalam';
+      const tokens = text.toLowerCase().split(/[\s,?.!]+/);
+      if (tokens.some(t => ['eradu','olage','olagade','beku','kodi','mooru','ondu','naalku','koli','motte','oota','nange','madbeku'].includes(t))) return 'kanglish';
+      if (tokens.some(t => ['chahiye','andar','bhai','yaar','khana','murgh','anda','do','teen','paanch','ek'].includes(t))) return 'hinglish';
+      return 'english';
+    }
+
+    function t(key) {
+      return (LOCALE[activeLang] && LOCALE[activeLang][key]) || LOCALE.english[key];
+    }
+
+    const OFF_TOPIC_HINTS = [
+      'weather', 'rain', 'code', 'python', 'java', 'movie', 'cricket', 'score',
+      'news', 'math', 'homework', 'laptop', 'phone', 'joke', 'song', 'who is',
+    ];
+
+    function renderWelcome() {
+      hasMessages = false;
+      activeLang = 'english';
+      chatEl.innerHTML = `
+        <div class="welcome">
+          <div class="welcome-logo">🍽</div>
+          <h1>What would you like to eat?</h1>
+          <p>Type in any language — English, Kannada, Hindi, Tamil, Telugu, Malayalam, or Kanglish. I compare Swiggy &amp; Zomato and reply in your language.</p>
+          <div class="starter-grid">
+            <button class="starter" onclick="quickSend('2 donne biryani under 400')">
+              <strong>Donne Biryani</strong>
+              <span>Karnataka nati style</span>
+            </button>
+            <button class="starter" onclick="quickSend('jolada rotti')">
+              <strong>Jolada Rotti Oota</strong>
+              <span>North Karnataka classic</span>
+            </button>
+            <button class="starter" onclick="quickSend('ragi mudde')">
+              <strong>Ragi Mudde Meals</strong>
+              <span>Traditional Karnataka</span>
+            </button>
+            <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
+              <strong>Chicken Biryani</strong>
+              <span>Swiggy vs Zomato duel</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function clearWelcome() {
+      if (!hasMessages) {
+        chatEl.innerHTML = '';
+        hasMessages = true;
+      }
+    }
+
+    function newChat() {
+      updateLocBar();
+    renderWelcome();
+      msgInput.value = '';
+    }
+
+    function toggleFilters() {
+      document.getElementById('filterPanel').classList.toggle('show');
+    }
+
+    function openDrawer() {
+      document.getElementById('drawerBg').classList.add('show');
+      loadOrders();
+      loadLearned();
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBg').classList.remove('show');
+    }
+
+    function scrollBottom() {
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function addUserMessage(text) {
+      clearWelcome();
+      const wrap = document.createElement('div');
+      wrap.className = 'user-wrap';
+      wrap.dataset.text = text;
+
+      const row = document.createElement('div');
+      row.className = 'user-row';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'edit-btn';
+      editBtn.title = 'Edit message';
+      editBtn.textContent = '✎';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-user';
+      bubble.textContent = text;
+
+      row.appendChild(editBtn);
+      row.appendChild(bubble);
+      wrap.appendChild(row);
+      chatEl.appendChild(wrap);
+      scrollBottom();
+
+      editBtn.onclick = () => startEditMessage(wrap);
+      return wrap;
+    }
+
+    function startEditMessage(wrap) {
+      const original = wrap.dataset.text || '';
+      wrap.innerHTML = '';
+
+      const box = document.createElement('div');
+      box.className = 'edit-box';
+      box.innerHTML = `
+        <textarea></textarea>
+        <div class="edit-actions">
+          <button type="button" class="btn-cancel">Cancel</button>
+          <button type="button" class="btn-yes">Save &amp; Send</button>
+        </div>
+      `;
+      const ta = box.querySelector('textarea');
+      ta.value = original;
+      box.querySelector('.btn-cancel').onclick = () => restoreUserBubble(wrap, original);
+      box.querySelector('.btn-yes').onclick = async () => {
+        const updated = ta.value.trim();
+        if (!updated) return;
+        // Remove the old assistant reply (and everything after this edited prompt) just like ChatGPT
+        while (wrap.nextSibling) wrap.nextSibling.remove();
+        wrap.dataset.text = updated;
+        restoreUserBubble(wrap, updated);
+        await sendQueryText(updated);
+      };
+      wrap.appendChild(box);
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+
+    function restoreUserBubble(wrap, text) {
+      wrap.innerHTML = '';
+      wrap.dataset.text = text;
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'edit-btn';
+      editBtn.title = 'Edit message';
+      editBtn.textContent = '✎';
+      editBtn.onclick = () => startEditMessage(wrap);
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-user';
+      bubble.textContent = text;
+      row.appendChild(editBtn);
+      row.appendChild(bubble);
+      wrap.appendChild(row);
+    }
+
+    function createBotRow() {
+      clearWelcome();
+      const row = document.createElement('div');
+      row.className = 'msg-bot';
+      row.innerHTML = `<div class="avatar">🍽</div><div class="bot-body"></div>`;
+      chatEl.appendChild(row);
+      scrollBottom();
+      return row.querySelector('.bot-body');
+    }
+
+    function showThinking() {
+      const body = createBotRow();
+      body.innerHTML = `<div class="dots"><span></span><span></span><span></span></div>`;
+      return body;
+    }
+
+    function quickSend(text) {
+      msgInput.value = text;
+      handleSend(new Event('submit'));
+    }
+
+    // Simple offline parser ONLY used when GEMINI_API_KEY is not set in backend/.env.
+    // Never invents prices or discounts — all prices come from backend JSON files.
+    function simpleParse(raw) {
+      const lower = raw.toLowerCase().trim();
+      const isOffTopic = OFF_TOPIC_HINTS.some(w => lower.includes(w));
+      if (isOffTopic) {
+        return { offTopic: true };
+      }
+
+      let qty = parseInt(document.getElementById('fQty').value || '0', 10) || 1;
+      let budget = document.getElementById('fBudget').value ? Number(document.getElementById('fBudget').value) : null;
+
+      // Extract budget like "400 olage", "under 300", "500 ke andar", "₹250"
+      const budgetMatch = lower.match(/(?:under|below|within|less than|₹|rs\.?)\s*(\d+)/) ||
+                          lower.match(/(\d+)\s*(?:olage|olagade|ke andar|andar|rs|rupees|ಒಳಗೆ|अंदर|க்குள்|లోపు|നുള്ളിൽ)/);
+      if (budgetMatch) budget = Number(budgetMatch[1]);
+
+      // Extract quantity from number words or leading digit
+      for (const [word, num] of Object.entries(NUMBER_WORDS)) {
+        if (lower.split(/[\s,]+/).includes(word)) {
+          qty = num;
+          break;
+        }
+      }
+      const leadQty = lower.match(/^(\d+)\s+(?!olage|rs)/);
+      if (leadQty && Number(leadQty[1]) <= 20) qty = Number(leadQty[1]);
+
+      // Clean filler words to leave the dish name
+      let dish = lower
+        .replace(/(?:under|below|within|less than|₹|rs\.?)\s*\d+/g, '')
+        .replace(/\d+\s*(?:olage|olagade|ke andar|andar|rs|rupees|ಒಳಗೆ|अंदर|க்குள்|లోపు|നുള്ളിൽ)/g, '')
+        .replace(/^\d+\s+/, '')
+        .replace(/[,?.!]/g, ' ')
+        .split(/\s+/)
+        .filter(w => w && !NUMBER_WORDS[w] && !['i','want','need','order','give','me','show','please','beku','kodi','chahiye','do','for','max','budget','within','ke','வேண்டும்','కావాలి','വേണം'].includes(w))
+        .join(' ')
+        .trim();
+
+      return { offTopic: false, dish: dish || lower, qty, budget };
+    }
+
+    function getActiveLocation() {
+      return (localStorage.getItem('saved_location') || '').trim();
+    }
+
+    function updateLocBar() {
+      const loc = getActiveLocation();
+      document.getElementById('activeLocText').textContent = loc || 'All Areas (tap to set location)';
+    }
+
+    function openLocPicker() {
+      const current = getActiveLocation();
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet">
+          <h2>Set Your Location</h2>
+          <div class="subtle" style="margin-bottom:10px;">Restaurants in your area get a 📍 Nearby tag and small priority in Best Value.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            ${['BTM Layout, Bengaluru','Koramangala, Bengaluru','Indiranagar, Bengaluru','Jayanagar, Bengaluru','HSR Layout, Bengaluru','Malleshwaram, Bengaluru','Basavanagudi, Bengaluru'].map(a =>
+              `<button type="button" class="tag" style="cursor:pointer;padding:6px 10px;" data-area="${a}">${a.split(',')[0]}</button>`
+            ).join('')}
+            <button type="button" class="tag" style="cursor:pointer;padding:6px 10px;background:#2f2f2f;color:#ececec;border-color:#444;" data-area="">All Areas</button>
+          </div>
+          <input id="pickerCustomLoc" placeholder="Or type your area/address..." value="${current}" />
+          <div class="sheet-actions">
+            <button class="btn-cancel" id="pickerClose">Cancel</button>
+            <button class="btn-yes" id="pickerSave">Save Location</button>
+          </div>
+        </div>
+      `;
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+        const area = e.target.getAttribute('data-area');
+        if (area !== null) {
+          if (area) localStorage.setItem('saved_location', area);
+          else localStorage.removeItem('saved_location');
+          updateLocBar();
+          overlay.remove();
+        }
+      });
+      overlay.querySelector('#pickerClose').onclick = () => overlay.remove();
+      overlay.querySelector('#pickerSave').onclick = () => {
+        const val = overlay.querySelector('#pickerCustomLoc').value.trim();
+        if (val) localStorage.setItem('saved_location', val);
+        else localStorage.removeItem('saved_location');
+        updateLocBar();
+        overlay.remove();
+      };
+      document.body.appendChild(overlay);
+    }
+
+    function renderComparisonInto(body, comp, checkTime, replyText, modeNote) {
+      body.innerHTML = '';
+      if (replyText) {
+        const p = document.createElement('div');
+        p.className = 'bot-text';
+        p.textContent = replyText;
+        body.appendChild(p);
+      }
+
+      selectedCheckTime = checkTime || null;
+      if (!comp) return;
+
+      const labels = [
+        ['cheapest', 'Cheapest'],
+        ['best_rated', 'Best Rated'],
+        ['fastest', 'Fastest'],
+        ['best_value', 'Best Value'],
+      ];
+      const options = comp.options || {};
+      const keysPresent = labels.filter(([k]) => options[k]);
+
+      if (keysPresent.length === 0) {
+        const p = document.createElement('div');
+        p.className = 'bot-text';
+        p.textContent = t('notFound')(comp.query);
+        body.appendChild(p);
+        body.appendChild(buildTeachBox(comp.query, comp.quantity, comp.budget, checkTime));
+        if (comp.skipped_closed > 0) {
+          const s = document.createElement('div');
+          s.className = 'subtle';
+          s.textContent = `Skipped ${comp.skipped_closed} closed restaurant(s).`;
+          body.appendChild(s);
+        }
+        return;
+      }
+
+      if (comp.learned_match) {
+        const l = document.createElement('div');
+        l.className = 'note';
+        l.style.cssText = 'background:#1c2b36;border-color:#2f5570;color:#93c5fd;';
+        l.textContent = `🧠 Already learned: "${comp.query}" → "${comp.resolved_query}" (instant match for all users!)`;
+        body.appendChild(l);
+      } else if (comp.auto_learned) {
+        const l = document.createElement('div');
+        l.className = 'note';
+        l.style.cssText = 'background:#1b3830;border-color:#285e4e;color:#6ee7b7;';
+        l.textContent = `🧠 Auto-learned "${comp.query}" for future users! Next time anyone types it, it matches instantly.`;
+        body.appendChild(l);
+      }
+
+      if (comp.platform_counts) {
+        const pc = comp.platform_counts;
+        const bar = document.createElement('div');
+        bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#262626;border:1px solid #3a3a3a;border-radius:10px;font-size:12px;';
+        bar.innerHTML = `
+          <span style="color:#a3a3a3;font-weight:600;">Compared:</span>
+          <span class="app-pill swiggy">Swiggy: ${pc.Swiggy || 0}</span>
+          <span class="app-pill zomato">Zomato: ${pc.Zomato || 0}</span>
+          ${comp.user_location ? `<span style="color:#6ee7b7;font-size:11px;">📍 ${comp.user_location.split(',')[0]}</span>` : ''}
+        `;
+        body.appendChild(bar);
+      }
+
+      if (!comp.exact_match) {
+        const n = document.createElement('div');
+        n.className = 'note';
+        n.textContent = 'Exact item not found — showing closest open alternatives.';
+        body.appendChild(n);
+      }
+      if (comp.budget !== null && !comp.budget_met) {
+        const n = document.createElement('div');
+        n.className = 'note';
+        n.textContent = `Nothing fits within Rs.${comp.budget} — showing closest options above budget.`;
+        body.appendChild(n);
+      }
+
+      const cards = document.createElement('div');
+      cards.className = 'cards';
+      for (const [key, label] of keysPresent) {
+        const opt = options[key];
+        const card = document.createElement('div');
+        card.className = 'card';
+        const appCls = opt.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+        const score = opt.value_score !== undefined ? ` • ${opt.value_score}` : '';
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="tag">${label}${score}</span>
+            <span class="app-pill ${appCls}">${opt.app}</span>
+          </div>
+          <div class="rest-name">${opt.item_name} × ${opt.quantity}</div>
+          <div class="dish-line">${opt.restaurant_name} ${opt.is_nearby ? '<span style="font-size:10.5px;color:#6ee7b7;font-weight:600;">• 📍 Nearby</span>' : ''} • ${opt.veg ? 'VEG' : 'NON-VEG'}${opt.location ? ` • ${opt.location}` : ''}</div>
+          <div class="breakdown">
+            Rs.${opt.price} × ${opt.quantity} = Rs.${opt.subtotal}
+            + Fee Rs.${opt.delivery_fee}
+            + Tax (${opt.tax_percent}%) Rs.${opt.tax}
+            - Discount Rs.${opt.discount}
+          </div>
+          <div class="stats">
+            <span>★ ${opt.rating} (${opt.num_ratings})</span>
+            <span>⏱ ${opt.delivery_time_mins} mins</span>
+            <span>🕒 ${opt.opening_hours}</span>
+          </div>
+          <div class="card-bottom">
+            <span class="price">Rs.${Number(opt.total).toFixed(2)}</span>
+            <button class="btn-select">${t('orderBtn')}</button>
+          </div>
+        `;
+        card.querySelector('.btn-select').onclick = () => openSheet(opt);
+        cards.appendChild(card);
+      }
+      body.appendChild(cards);
+
+      if (Array.isArray(comp.all_options) && comp.all_options.length > 0) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.style.cssText = 'align-self:flex-start;background:transparent;border:1px solid #3d3d3d;color:#d4d4d4;border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;';
+        toggleBtn.textContent = `View all ${comp.all_options.length} Swiggy & Zomato options ▾`;
+        const allWrap = document.createElement('div');
+        allWrap.style.cssText = 'display:none;flex-direction:column;gap:6px;';
+        for (const item of comp.all_options) {
+          const row = document.createElement('div');
+          const appCls = item.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#262626;border:1px solid #363636;border-radius:10px;font-size:12px;';
+          row.innerHTML = `
+            <div style="min-width:0;flex:1;">
+              <span class="app-pill ${appCls}" style="font-size:10px;padding:2px 6px;margin-right:5px;">${item.app}</span>
+              <strong>${item.restaurant_name}</strong>${item.is_nearby ? ' 📍' : ''}
+              <div style="color:#a3a3a3;font-size:11px;margin-top:2px;">${item.item_name} • ★ ${item.rating} • ${item.delivery_time_mins} mins</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+              <span style="color:#ffb74d;font-weight:700;">Rs.${Number(item.total).toFixed(2)}</span>
+              <button class="btn-select" style="padding:5px 10px;font-size:11px;">Order</button>
+            </div>
+          `;
+          row.querySelector('.btn-select').onclick = () => openSheet(item);
+          allWrap.appendChild(row);
+        }
+        toggleBtn.onclick = () => {
+          const open = allWrap.style.display === 'flex';
+          allWrap.style.display = open ? 'none' : 'flex';
+          toggleBtn.textContent = open
+            ? `View all ${comp.all_options.length} Swiggy & Zomato options ▾`
+            : `Hide all options ▴`;
+        };
+        body.appendChild(toggleBtn);
+        body.appendChild(allWrap);
+      }
+
+      const foot = document.createElement('div');
+      foot.className = 'subtle';
+      foot.textContent = [
+        comp.skipped_closed > 0 ? `Skipped ${comp.skipped_closed} closed hotel(s)` : null,
+        modeNote || null,
+      ].filter(Boolean).join(' • ');
+      if (foot.textContent) body.appendChild(foot);
+      scrollBottom();
+    }
+
+    async function handleSend(e) {
+      e.preventDefault();
+      const message = msgInput.value.trim();
+      if (!message) return;
+
+      msgInput.value = '';
+      addUserMessage(message);
+      await sendQueryText(message);
+    }
+
+    async function sendQueryText(message) {
+      const checkTime = document.getElementById('fTime').value.trim() || null;
+      const userLocation = getActiveLocation() || null;
+      activeLang = detectLanguage(message);
+      sendBtn.disabled = true;
+      const botBody = showThinking();
+
+      try {
+        // 1. Try full Gemini AI endpoint first
+        const aiRes = await fetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message, check_time: checkTime, user_location: userLocation }),
+        });
+
+        if (aiRes.ok) {
+          const data = await aiRes.json();
+          if (data.parsed && data.parsed.language && LOCALE[data.parsed.language]) {
+            activeLang = data.parsed.language;
+          }
+          renderComparisonInto(botBody, data.comparison, checkTime, data.reply_message, 'Powered by Gemini AI');
+          return;
+        }
+
+        // 2. If Gemini API key isn't configured yet, seamlessly use local direct search parser
+        const errData = await aiRes.json().catch(() => ({}));
+        const parsed = simpleParse(message);
+        if (parsed.offTopic) {
+          renderComparisonInto(botBody, null, null, t('offTopic'));
+          return;
+        }
+
+        const directRes = await fetch('/search-direct', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: parsed.dish,
+            quantity: parsed.qty,
+            budget: parsed.budget,
+            check_time: checkTime,
+            user_location: userLocation,
+          }),
+        });
+        const comp = await directRes.json();
+        if (!directRes.ok) throw new Error(comp.detail || errData.detail || 'Search failed');
+
+        const intro = t('comparing')(parsed.qty, parsed.dish, parsed.budget);
+        renderComparisonInto(botBody, comp, checkTime, intro, `Language: ${activeLang} • Add GEMINI_API_KEY in backend/.env for all world languages`);
+      } catch (err) {
+        botBody.innerHTML = `<div class="bot-text err">Error: ${err.message}</div>`;
+      } finally {
+        sendBtn.disabled = false;
+        scrollBottom();
+      }
+    }
+
+    function pickArea(area) {
+      document.getElementById('locInput').value = area;
+      localStorage.setItem('saved_location', area);
+      document.getElementById('locStatus').textContent = '✓ Location saved for future orders.';
+      document.getElementById('sheetErr').textContent = '';
+    }
+
+    async function fallbackNetworkLocation(locInput, statusEl, gpsBtn) {
+      statusEl.textContent = 'Detecting live location via network...';
+      gpsBtn.textContent = 'Detecting...';
+      try {
+        const res = await fetch('/detect-location');
+        const data = await res.json();
+        if (!res.ok || !data.location) throw new Error(data.detail || 'Unavailable');
+        locInput.value = data.location;
+        localStorage.setItem('saved_location', data.location);
+        updateLocBar();
+        statusEl.textContent = `✓ Live area detected (${data.location}) — approximate via network. Edit anytime for exact street.`;
+      } catch (err) {
+        const saved = localStorage.getItem('saved_location');
+        if (saved && !locInput.value) locInput.value = saved;
+        statusEl.textContent = err.message || 'Could not detect location — tap an area chip below.';
+      } finally {
+        gpsBtn.textContent = '📍 Auto Detect';
+      }
+    }
+
+    async function detectLocation(userClicked = false) {
+      const locInput = document.getElementById('locInput');
+      const statusEl = document.getElementById('locStatus');
+      const gpsBtn = document.getElementById('gpsBtn');
+
+      const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!navigator.geolocation || !isSecure) {
+        if (userClicked || !localStorage.getItem('saved_location')) {
+          await fallbackNetworkLocation(locInput, statusEl, gpsBtn);
+        } else {
+          statusEl.textContent = '✓ Auto-filled saved location (tap 📍 Auto Detect to refresh).';
+        }
+        return;
+      }
+
+      gpsBtn.textContent = 'Detecting...';
+      statusEl.textContent = 'Detecting GPS location...';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          let label = `Lat ${lat}, Lng ${lon}`;
+          try {
+            const res = await fetch(`/reverse-geocode?lat=${lat}&lon=${lon}`);
+            if (res.ok) {
+              const data = await res.json();
+              if (data.location) label = data.location;
+            }
+          } catch {}
+          locInput.value = label;
+          localStorage.setItem('saved_location', label);
+          updateLocBar();
+          statusEl.textContent = '✓ Exact live GPS location detected!';
+          gpsBtn.textContent = '📍 Auto Detect';
+        },
+        async (err) => {
+          statusEl.textContent = err && err.code === 1
+            ? 'GPS permission denied — please allow Location in Chrome settings.'
+            : 'GPS signal weak — trying network location...';
+          await fallbackNetworkLocation(locInput, statusEl, gpsBtn);
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+      );
+    }
+
+    function openSheet(opt) {
+      selectedOption = opt;
+      document.getElementById('sheetTitle').textContent = t('confirmTitle');
+      document.getElementById('sheetWarn').textContent = t('confirmWarn');
+      document.getElementById('locLabel').textContent = t('locLabel');
+      document.getElementById('sheetAsk').textContent = t('askConfirm');
+      document.getElementById('cancelBtn').textContent = t('cancelBtn');
+      document.getElementById('confirmBtn').textContent = t('yesBtn');
+      document.getElementById('sheetErr').textContent = '';
+      const savedLoc = localStorage.getItem('saved_location') || '';
+      document.getElementById('locInput').value = savedLoc;
+      document.getElementById('locStatus').textContent = savedLoc ? '✓ Auto-filled saved location.' : '';
+      document.getElementById('sheetDetails').innerHTML = `
+        <div style="font-weight:600;font-size:15px;">${opt.item_name} × ${opt.quantity}</div>
+        <div style="font-size:13px;color:#d4d4d4;">${opt.restaurant_name} • ${opt.app}</div>
+        <div style="font-size:12px;color:#a3a3a3;margin-top:4px;">
+          Subtotal Rs.${opt.subtotal} + Fee Rs.${opt.delivery_fee} + Tax Rs.${opt.tax} - Discount Rs.${opt.discount}
+        </div>
+        <div style="font-size:18px;font-weight:700;color:#ffb74d;margin-top:6px;">${t('total')}: Rs.${Number(opt.total).toFixed(2)}</div>
+      `;
+      document.getElementById('overlay').classList.add('show');
+      detectLocation(false);
+    }
+
+    function closeSheet() {
+      document.getElementById('overlay').classList.remove('show');
+    }
+
+    async function confirmOrder() {
+      const loc = document.getElementById('locInput').value.trim();
+      const errEl = document.getElementById('sheetErr');
+      const btn = document.getElementById('confirmBtn');
+      if (!loc) {
+        errEl.textContent = 'Please enter or select delivery location.';
+        return;
+      }
+      localStorage.setItem('saved_location', loc);
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Placing...';
+
+      try {
+        const res = await fetch('/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            restaurant_name: selectedOption.restaurant_name,
+            app: selectedOption.app,
+            item_name: selectedOption.item_name,
+            quantity: selectedOption.quantity,
+            location: loc,
+            confirmation: 'Yes',
+            check_time: selectedCheckTime,
+          }),
+        });
+        const receipt = await res.json();
+        if (!res.ok) throw new Error(receipt.detail || 'Order failed');
+        closeSheet();
+
+        const body = createBotRow();
+        body.innerHTML = `
+          <div class="bot-text">${t('confirmed')}</div>
+          <div class="receipt">
+            <div><strong>✓ ${receipt.order_id}</strong></div>
+            <div>${receipt.item.item_name} × ${receipt.item.quantity}</div>
+            <div>${receipt.item.restaurant_name} [${receipt.item.app}]</div>
+            <div>${t('deliverTo')}: ${receipt.location}</div>
+            <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
+            <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+          </div>
+        `;
+        scrollBottom();
+      } catch (err) {
+        errEl.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = t('yesBtn');
+      }
+    }
+
+    let cachedMenuItems = [];
+    async function getMenuItems() {
+      if (cachedMenuItems.length > 0) return cachedMenuItems;
+      try {
+        const res = await fetch('/menu-items');
+        const data = await res.json();
+        cachedMenuItems = data.items || [];
+      } catch {}
+      return cachedMenuItems;
+    }
+
+    function buildTeachBox(alias, qty, budget, checkTime) {
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#262626;border:1px solid #3d3d3d;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;';
+      box.innerHTML = `
+        <div style="font-weight:600;color:#93c5fd;">🧠 Teach AI "${alias}"</div>
+        <div style="color:#a3a3a3;font-size:11px;">Map this name to a real menu dish (no fake prices). Everyone gets this match next time!</div>
+        <div style="display:flex;gap:6px;">
+          <select style="flex:1;background:#1a1a1a;color:#ececec;border:1px solid #3d3d3d;border-radius:8px;padding:7px;font-size:12px;">
+            <option value="">Loading dishes...</option>
+          </select>
+          <button type="button" class="btn-select" style="white-space:nowrap;">Save &amp; Compare</button>
+        </div>
+        <div class="teach-status" style="font-size:11px;color:#6ee7b7;"></div>
+      `;
+      const sel = box.querySelector('select');
+      const btn = box.querySelector('button');
+      const status = box.querySelector('.teach-status');
+      getMenuItems().then(items => {
+        sel.innerHTML = items.map(it => `<option value="${it}">${it}</option>`).join('');
+      });
+      btn.onclick = async () => {
+        if (!sel.value) return;
+        btn.disabled = true;
+        try {
+          const res = await fetch('/learn', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ alias, target_dish: sel.value }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Could not save');
+          status.textContent = `✓ Saved "${data.alias}" → "${data.target_dish}" for all users!`;
+          // Immediately re-search with the newly learned alias
+          const sr = await fetch('/search-direct', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              query: alias,
+              quantity: qty || 1,
+              budget: budget || null,
+              check_time: checkTime || null,
+              user_location: getActiveLocation() || null,
+            }),
+          });
+          const comp = await sr.json();
+          const body = createBotRow();
+          renderComparisonInto(body, comp, checkTime, `Learned "${alias}"! Showing Swiggy & Zomato results:`, 'Saved in shared learned memory');
+        } catch (err) {
+          status.style.color = '#fca5a5';
+          status.textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      };
+      return box;
+    }
+
+    async function loadLearned() {
+      const el = document.getElementById('learnedList');
+      try {
+        const res = await fetch('/learned');
+        const data = await res.json();
+        const entries = Object.entries(data.aliases || {});
+        if (entries.length === 0) {
+          el.innerHTML = '<div class="subtle">No learned names yet.</div>';
+          return;
+        }
+        el.innerHTML = entries.map(([k, v]) => `
+          <div class="order-item" style="padding:7px 9px;">
+            <span style="color:#93c5fd;font-weight:600;">${k}</span>
+            <span style="color:#7d7d7d;"> → </span>
+            <span>${v}</span>
+          </div>
+        `).join('');
+      } catch {
+        el.innerHTML = '<div class="subtle">Could not load learned list.</div>';
+      }
+    }
+
+    async function loadOrders() {
+      const el = document.getElementById('ordersList');
+      try {
+        const res = await fetch('/orders');
+        const data = await res.json();
+        if (!data.orders || data.orders.length === 0) {
+          el.innerHTML = '<div class="subtle">No dummy orders yet.</div>';
+          return;
+        }
+        el.innerHTML = data.orders.slice().reverse().map(o => `
+          <div class="order-item">
+            <div style="color:#6ee7b7;font-weight:600;">${o.order_id}</div>
+            <div>${o.item.item_name} × ${o.item.quantity}</div>
+            <div style="color:#a3a3a3;">${o.item.restaurant_name} • Rs.${Number(o.item.total).toFixed(2)}</div>
+            <div style="color:#a3a3a3;font-size:11px;">${o.location}</div>
+          </div>
+        `).join('');
+      } catch {
+        el.innerHTML = '<div class="subtle">Could not load orders.</div>';
+      }
+    }
+
+    updateLocBar();
+    renderWelcome();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

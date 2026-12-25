@@ -1,0 +1,310 @@
+"""
+Step 4: FastAPI backend connecting Gemini understanding (Step 3),
+exact price calculation + 4 options (Step 2), and dummy JSON search (Step 1).
+
+Run from project root:
+    py -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
+Open interactive docs:
+    http://127.0.0.1:8000/docs
+"""
+
+import sys
+import uuid
+from datetime import datetime
+from pathlib import Path
+from typing import Optional
+
+import requests
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+# Ensure sibling modules (search.py, pricing.py, ai_parser.py) import cleanly
+# whether uvicorn is launched from the project root or inside backend/.
+BACKEND_DIR = Path(__file__).parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from ai_parser import handle_food_query  # noqa: E402
+from pricing import calculate_price, compare_food_options  # noqa: E402
+from search import (  # noqa: E402
+    _build_result,
+    get_all_menu_item_names,
+    is_restaurant_open,
+    learn_alias,
+    load_learned_aliases,
+    load_restaurants,
+)
+
+STATIC_DIR = BACKEND_DIR / "static"
+STATIC_INDEX = STATIC_DIR / "index.html"
+
+app = FastAPI(
+    title="AI Food Ordering API (Dummy College Project)",
+    description="Compares dummy Swiggy & Zomato menus using Gemini API + FastAPI. No real orders or payments.",
+    version="1.0.0",
+)
+
+# Allow Flutter app (web / emulator / mobile on local Wi-Fi) to call this backend
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Serve app icons, manifest.json, and service worker for phone home-screen install
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+# Stores dummy orders in memory for this server session
+DUMMY_ORDERS: list[dict] = []
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, description="User message in Kannada, English, Hindi, or Kanglish")
+    check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time (e.g. '23:55')")
+    user_location: Optional[str] = Field(default=None, description="Optional user area (e.g. 'BTM Layout')")
+
+
+class DirectSearchRequest(BaseModel):
+    query: str = Field(..., min_length=1, description="Dish name in English")
+    quantity: int = Field(default=1, ge=1)
+    budget: Optional[float] = Field(default=None, gt=0)
+    veg_only: bool = False
+    check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time (e.g. '23:55')")
+    user_location: Optional[str] = Field(default=None, description="Optional user area (e.g. 'BTM Layout')")
+
+
+class OrderRequest(BaseModel):
+    restaurant_name: str = Field(..., min_length=1)
+    app: str = Field(..., description="Swiggy or Zomato")
+    item_name: str = Field(..., min_length=1)
+    quantity: int = Field(default=1, ge=1)
+    location: str = Field(..., min_length=1, description="Delivery location or address")
+    confirmation: str = Field(..., description="Must be 'Yes' to place the dummy order")
+    check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time")
+
+
+def _find_exact_open_item(restaurant_name: str, app_name: str, item_name: str, check_time: Optional[str]) -> dict:
+    """
+    Re-lookup the item directly from the dummy JSON files.
+    This guarantees we never trust prices or discounts sent by the client.
+    """
+    for restaurant in load_restaurants():
+        if (
+            restaurant["restaurant_name"].strip().lower() == restaurant_name.strip().lower()
+            and restaurant["app"].strip().lower() == app_name.strip().lower()
+        ):
+            if not is_restaurant_open(restaurant["open_time"], restaurant["close_time"], check_time):
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"{restaurant['restaurant_name']} ({restaurant['app']}) is currently closed.",
+                )
+            for item in restaurant["menu"]:
+                if item["item_name"].strip().lower() == item_name.strip().lower():
+                    return _build_result(restaurant, item)
+            raise HTTPException(
+                status_code=404,
+                detail=f"Item '{item_name}' not found at {restaurant['restaurant_name']}.",
+            )
+    raise HTTPException(
+        status_code=404,
+        detail=f"Restaurant '{restaurant_name}' on {app_name} was not found.",
+    )
+
+
+class LearnRequest(BaseModel):
+    alias: str = Field(..., min_length=2, description="New food name/spelling/Kanglish word to remember")
+    target_dish: str = Field(..., min_length=2, description="Existing dish name from dummy Swiggy/Zomato JSON")
+
+
+@app.get("/")
+def serve_mobile_ui() -> FileResponse:
+    """Serve the mobile-friendly phone preview UI."""
+    return FileResponse(STATIC_INDEX)
+
+
+@app.get("/health")
+def health_check() -> dict:
+    """Simple check to confirm the backend server is running."""
+    return {
+        "status": "ok",
+        "dummy_mode": True,
+        "message": "AI Food Ordering backend is running (Swiggy & Zomato dummy data only).",
+    }
+
+
+@app.get("/reverse-geocode")
+def reverse_geocode_endpoint(lat: float, lon: float) -> dict:
+    """
+    Convert exact phone GPS coordinates (lat, lon) into a readable street/area/city address.
+    """
+    try:
+        resp = requests.get(
+            "https://nominatim.openstreetmap.org/reverse",
+            params={"format": "jsonv2", "lat": lat, "lon": lon, "zoom": 18, "addressdetails": 1},
+            headers={"User-Agent": "AIFoodOrderCollegeProject/1.0"},
+            timeout=6,
+        )
+        resp.raise_for_status()
+        data = resp.json()
+        addr = data.get("address") or {}
+        parts = []
+        for key in ("road", "neighbourhood", "suburb", "village", "town", "city", "state_district", "postcode"):
+            val = (addr.get(key) or "").strip()
+            if val and val not in parts:
+                parts.append(val)
+        label = ", ".join(parts[:5]) if parts else (data.get("display_name") or f"{lat:.5f}, {lon:.5f}")
+        return {"success": True, "location": label, "lat": lat, "lon": lon}
+    except Exception:
+        return {"success": True, "location": f"Lat {lat:.5f}, Lng {lon:.5f}", "lat": lat, "lon": lon}
+
+
+@app.get("/detect-location")
+def detect_location_endpoint() -> dict:
+    """
+    Approximate live location lookup via public IP (works even when the phone
+    opens the app over plain http:// where Android Chrome blocks GPS).
+    """
+    for url in ("https://ipwho.is/", "https://ipapi.co/json/"):
+        try:
+            resp = requests.get(url, timeout=5)
+            if resp.status_code != 200:
+                continue
+            data = resp.json()
+            if url.endswith("ipwho.is/") and data.get("success") is False:
+                continue
+            city = (data.get("city") or "").strip()
+            region = (data.get("region") or data.get("region_name") or "").strip()
+            country = (data.get("country") or data.get("country_name") or "").strip()
+            parts = [p for p in (city, region) if p]
+            if not parts and country:
+                parts = [country]
+            if parts:
+                return {
+                    "success": True,
+                    "location": ", ".join(parts),
+                    "source": "network",
+                    "lat": data.get("latitude"),
+                    "lon": data.get("longitude"),
+                }
+        except Exception:
+            continue
+
+    raise HTTPException(
+        status_code=503,
+        detail="Could not auto-detect network location right now. Please tap an area chip or type your location.",
+    )
+
+
+@app.post("/search-direct")
+def direct_search_endpoint(payload: DirectSearchRequest) -> dict:
+    """Direct dish comparison without Gemini (useful for phone preview before adding API key)."""
+    return compare_food_options(
+        query=payload.query,
+        quantity=payload.quantity,
+        budget=payload.budget,
+        veg_only=payload.veg_only,
+        check_time=payload.check_time,
+        user_location=payload.user_location,
+    )
+
+
+@app.post("/chat")
+def chat_endpoint(payload: ChatRequest) -> dict:
+    """
+    Accepts a user message, understands it via Gemini, and returns:
+    - parsed Gemini output (with reply_message in user's language)
+    - comparison with 4 exact-priced options (or null if off-topic / confirm / cancel)
+    """
+    try:
+        result = handle_food_query(
+            payload.message,
+            check_time=payload.check_time,
+            user_location=payload.user_location,
+        )
+    except RuntimeError as err:
+        raise HTTPException(status_code=500, detail=str(err))
+    except Exception as err:
+        raise HTTPException(status_code=502, detail=f"Gemini parsing error: {err}")
+
+    parsed = result["parsed"]
+    comparison = result["comparison"]
+
+    return {
+        "reply_message": parsed["reply_message"],
+        "parsed": parsed,
+        "comparison": comparison,
+    }
+
+
+@app.post("/order")
+def place_dummy_order(payload: OrderRequest) -> dict:
+    """
+    Places a DUMMY order only when confirmation is explicitly 'Yes'.
+    Prices and discounts are always recalculated from the dummy JSON files.
+    """
+    if payload.confirmation.strip().lower() != "yes":
+        raise HTTPException(
+            status_code=400,
+            detail="Order NOT placed. Explicit 'Yes' confirmation is required.",
+        )
+
+    location = payload.location.strip()
+    if not location:
+        raise HTTPException(status_code=400, detail="Delivery location is required.")
+
+    raw_item = _find_exact_open_item(
+        restaurant_name=payload.restaurant_name,
+        app_name=payload.app,
+        item_name=payload.item_name,
+        check_time=payload.check_time,
+    )
+    priced_item = calculate_price(raw_item, quantity=payload.quantity)
+
+    order = {
+        "order_id": f"DUMMY-{uuid.uuid4().hex[:6].upper()}",
+        "status": "CONFIRMED (DUMMY ORDER)",
+        "is_dummy_order": True,
+        "payment_status": "NO REAL PAYMENT",
+        "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "location": location,
+        "item": priced_item,
+    }
+    DUMMY_ORDERS.append(order)
+    return order
+
+
+@app.get("/menu-items")
+def menu_items_endpoint() -> dict:
+    """Return all unique real dish names available in the dummy Swiggy & Zomato JSON files."""
+    items = get_all_menu_item_names()
+    return {"count": len(items), "items": items}
+
+
+@app.get("/learned")
+def list_learned_endpoint() -> dict:
+    """Return all persistently learned food aliases shared by every user."""
+    aliases = load_learned_aliases()
+    return {"count": len(aliases), "aliases": aliases}
+
+
+@app.post("/learn")
+def learn_alias_endpoint(payload: LearnRequest) -> dict:
+    """
+    Teach the backend a new food name/spelling mapped to a real JSON menu dish.
+    Saved permanently in backend/data/learned_aliases.json for all users.
+    """
+    try:
+        return learn_alias(payload.alias, payload.target_dish)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/orders")
+def list_dummy_orders() -> dict:
+    """Return all dummy orders placed during this server session."""
+    return {"count": len(DUMMY_ORDERS), "orders": DUMMY_ORDERS}
