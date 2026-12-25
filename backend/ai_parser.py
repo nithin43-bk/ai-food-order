@@ -18,6 +18,7 @@ from google import genai
 from google.genai import types
 
 from pricing import compare_food_options, print_comparison
+from recipes import get_dish_preparation
 
 # Load environment variables from backend/.env
 ENV_PATH = Path(__file__).parent / ".env"
@@ -32,7 +33,7 @@ that compares dummy Swiggy and Zomato menus.
 Your job is ONLY to understand the user's message and return valid JSON with these exact keys:
 {
   "is_food_request": boolean,
-  "intent": "search" | "confirm_order" | "cancel_order" | "off_topic",
+  "intent": "search" | "recipe" | "confirm_order" | "cancel_order" | "off_topic",
   "language": string (e.g. "english", "kannada", "kanglish", "hindi", "hinglish", "tamil", "telugu", "malayalam", or any language the user wrote in),
   "dish": string or null,
   "quantity": integer (at least 1, default 1),
@@ -67,7 +68,10 @@ STRICT RULES:
    - Understand budget phrases like "400 olage", "400 ಒಳಗೆ", "400 ke andar", "under 400".
 6. NEVER invent or mention any price, discount, rating, restaurant name, or delivery time
    in "reply_message". Python will fetch exact data from JSON files.
-7. Confirmation words:
+7. Confirmation / Recipe intents:
+   - If user asks how a dish (or their ordered food) is prepared, cooked, made, its recipe, or ingredients
+     (example: "how is ragi mudde made?", "hege ready madide?", "ಮುದ್ದೆ ಹೇಗೆ ಮಾಡುವುದು?", "kaise banate hain?"),
+     set "intent": "recipe", "is_food_request": true, and put the dish name in "dish" (or null if they mean their last order).
    - If user clearly says "Yes" / "Confirm" / "Haudo Yes" / "Haan order karo", set
      "intent": "confirm_order" and "is_food_request": true.
    - If user says "No" / "Cancel" / "Beda" / "Nahi", set
@@ -91,7 +95,7 @@ def _clean_parsed_output(data: dict) -> dict:
     """Validate and normalize fields returned by Gemini."""
     is_food = bool(data.get("is_food_request", False))
     intent = data.get("intent", "off_topic")
-    if intent not in ("search", "confirm_order", "cancel_order", "off_topic"):
+    if intent not in ("search", "recipe", "confirm_order", "cancel_order", "off_topic"):
         intent = "search" if is_food else "off_topic"
 
     language = str(data.get("language", "english")).strip().lower() or "english"
@@ -167,23 +171,32 @@ def handle_food_query(
     message: str,
     check_time: str | None = None,
     user_location: str | None = None,
+    last_ordered_dish: str | None = None,
 ) -> dict:
     """
-    Full Step 3 flow:
-    1. Understand message using Gemini.
+    Full chat flow:
+    1. Understand message using Gemini (any language).
     2. Reject non-food questions politely in user's language.
-    3. For food searches, fetch exact prices & 4 options from pricing.py.
+    3. For recipe / preparation questions, return step-by-step recipe in user's language.
+    4. For food searches, fetch exact prices & 4 options from pricing.py.
     """
     parsed = parse_user_message(message)
 
     if not parsed["is_food_request"] or parsed["intent"] == "off_topic":
-        return {"parsed": parsed, "comparison": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None}
+
+    if parsed["intent"] == "recipe":
+        dish_name = parsed["dish"] or (last_ordered_dish.strip() if last_ordered_dish else "")
+        if not dish_name:
+            return {"parsed": parsed, "comparison": None, "recipe": None}
+        recipe = get_dish_preparation(dish_name, language=parsed["language"])
+        return {"parsed": parsed, "comparison": None, "recipe": recipe}
 
     if parsed["intent"] in ("confirm_order", "cancel_order"):
-        return {"parsed": parsed, "comparison": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None}
 
     if not parsed["dish"]:
-        return {"parsed": parsed, "comparison": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None}
 
     comparison = compare_food_options(
         query=parsed["dish"],
@@ -193,7 +206,7 @@ def handle_food_query(
         check_time=check_time,
         user_location=user_location,
     )
-    return {"parsed": parsed, "comparison": comparison}
+    return {"parsed": parsed, "comparison": comparison, "recipe": None}
 
 
 if __name__ == "__main__":

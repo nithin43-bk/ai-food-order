@@ -398,8 +398,16 @@ def get_dish_preparation(dish: str, language: str = "english") -> dict:
     if gemini_data:
         return gemini_data
 
-    # 2. Match built-in detailed authentic recipes
+    # 2. Resolve Kannada/Hindi/Tamil/Telugu/Malayalam/Kanglish aliases so authentic recipe matches!
     key = clean_dish.lower()
+    try:
+        from search import load_learned_aliases
+        aliases = load_learned_aliases()
+        if key in aliases:
+            key = aliases[key]
+    except Exception:
+        pass
+
     recipe = BUILTIN_RECIPES.get(key)
     if not recipe:
         for name, data in BUILTIN_RECIPES.items():

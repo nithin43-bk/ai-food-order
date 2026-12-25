@@ -641,6 +641,10 @@
         confirmed: 'Dummy order confirmed!',
         deliverTo: 'Deliver to',
         total: 'Total',
+        recipeIntro: (d) => `Here is how ${d} is prepared step by step:`,
+        ingredientsLbl: 'Key Ingredients',
+        stepsLbl: 'Preparation Steps',
+        noOrderYet: 'You have not ordered yet — type any dish name like "how is ragi mudde prepared?" or place a dummy order first!',
       },
       kannada: {
         comparing: (q, d, b) => `ಖಂಡಿತ! Swiggy ಮತ್ತು Zomato ನಲ್ಲಿ ${q} × ${d}${b ? ` (Rs.${b} ಒಳಗೆ)` : ''} ಹೋಲಿಕೆ ಮಾಡುತ್ತಿದ್ದೇನೆ:`,
@@ -656,6 +660,10 @@
         confirmed: 'ಡಮ್ಮಿ ಆರ್ಡರ್ ದೃಢಪಟ್ಟಿದೆ!',
         deliverTo: 'ಡೆಲಿವರಿ ಸ್ಥಳ',
         total: 'ಒಟ್ಟು',
+        recipeIntro: (d) => `${d} ಹಂತ-ಹಂತವಾಗಿ ತಯಾರಿಸುವ ವಿಧಾನ ಇಲ್ಲಿದೆ:`,
+        ingredientsLbl: 'ಮುಖ್ಯ ಸಾಮಗ್ರಿಗಳು',
+        stepsLbl: 'ತಯಾರಿಸುವ ಹಂತಗಳು',
+        noOrderYet: 'ಇನ್ನೂ ಆರ್ಡರ್ ಮಾಡಿಲ್ಲ — ಉದಾ: "ರಾಗಿ ಮುದ್ದೆ ಹೇಗೆ ಮಾಡುವುದು?" ಎಂದು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೊದಲು ಆರ್ಡರ್ ಮಾಡಿ!',
       },
       kanglish: {
         comparing: (q, d, b) => `Sari! Swiggy & Zomato alli ${q} × ${d}${b ? ` (Rs.${b} olage)` : ''} compare maduttiddene:`,
@@ -671,6 +679,10 @@
         confirmed: 'Dummy order confirm aagide!',
         deliverTo: 'Deliver to',
         total: 'Total',
+        recipeIntro: (d) => `${d} step-by-step hege ready madtare antha nodi:`,
+        ingredientsLbl: 'Mukhya Ingredients',
+        stepsLbl: 'Ready Mado Steps',
+        noOrderYet: 'Innu order madilla — example: "ragi mudde hege madodu?" type madi athava modalu order madi!',
       },
       hindi: {
         comparing: (q, d, b) => `ज़रूर! Swiggy और Zomato पर ${q} × ${d}${b ? ` (Rs.${b} के अंदर)` : ''} की तुलना कर रहा हूँ:`,
@@ -686,6 +698,10 @@
         confirmed: 'डमी ऑर्डर कन्फर्म हो गया!',
         deliverTo: 'डिलीवरी पता',
         total: 'कुल',
+        recipeIntro: (d) => `${d} बनाने की स्टेप-बाय-स्टेप विधि यहाँ है:`,
+        ingredientsLbl: 'मुख्य सामग्री',
+        stepsLbl: 'बनाने के स्टेप्स',
+        noOrderYet: 'अभी ऑर्डर नहीं किया — किसी डिश का नाम लिखें जैसे "बिरयानी कैसे बनाते हैं?" या पहले ऑर्डर करें!',
       },
       hinglish: {
         comparing: (q, d, b) => `Zaroor! Swiggy aur Zomato par ${q} × ${d}${b ? ` (Rs.${b} ke andar)` : ''} compare kar raha hoon:`,
@@ -701,6 +717,10 @@
         confirmed: 'Dummy order confirm ho gaya!',
         deliverTo: 'Deliver to',
         total: 'Total',
+        recipeIntro: (d) => `${d} step-by-step kaise banate hain dekhiye:`,
+        ingredientsLbl: 'Main Ingredients',
+        stepsLbl: 'Banane ke Steps',
+        noOrderYet: 'Abhi order nahi kiya — jaise "biryani kaise banate hain?" likhein ya pehle order karein!',
       },
       tamil: {
         comparing: (q, d, b) => `நிச்சயமாக! Swiggy & Zomato-இல் ${q} × ${d}${b ? ` (Rs.${b}க்குள்)` : ''} ஒப்பிடுகிறேன்:`,
@@ -716,6 +736,10 @@
         confirmed: 'டம்மி ஆர்டர் உறுதிப்படுத்தப்பட்டது!',
         deliverTo: 'டெலிவரி',
         total: 'மொத்தம்',
+        recipeIntro: (d) => `${d} செய்முறை படிப்படியாக:`,
+        ingredientsLbl: 'தேவையான பொருட்கள்',
+        stepsLbl: 'செய்முறை படிகள்',
+        noOrderYet: 'இன்னும் ஆர்டர் செய்யவில்லை — முதலில் ஆர்டர் செய்யவும் அல்லது உணவின் பெயரை எழுதுங்கள்!',
       },
       telugu: {
         comparing: (q, d, b) => `తప్పకుండా! Swiggy & Zomato లో ${q} × ${d}${b ? ` (Rs.${b} లోపు)` : ''} పోల్చుతున్నాను:`,
@@ -731,6 +755,10 @@
         confirmed: 'డమ్మీ ఆర్డర్ నిర్ధారించబడింది!',
         deliverTo: 'డెలివరీ',
         total: 'మొత్తం',
+        recipeIntro: (d) => `${d} తయారుచేసే విధానం దశలవారీగా:`,
+        ingredientsLbl: 'ముఖ్య పదార్థాలు',
+        stepsLbl: 'తయారీ దశలు',
+        noOrderYet: 'ఇంకా ఆర్డర్ చేయలేదు — ముందుగా ఆర్డర్ చేయండి లేదా వంటకం పేరు టైప్ చేయండి!',
       },
       malayalam: {
         comparing: (q, d, b) => `തീർച്ചയായും! Swiggy & Zomato-ൽ ${q} × ${d}${b ? ` (Rs.${b}-നുള്ളിൽ)` : ''} താരതമ്യം ചെയ്യുന്നു:`,
@@ -746,6 +774,10 @@
         confirmed: 'ഡമ്മി ഓർഡർ സ്ഥിരീകരിച്ചു!',
         deliverTo: 'ഡെലിവറി',
         total: 'ആകെ',
+        recipeIntro: (d) => `${d} തയ്യാറാക്കുന്ന വിധം ഘട്ടം ഘട്ടമായി:`,
+        ingredientsLbl: 'ആവശ്യമായ സാധനങ്ങൾ',
+        stepsLbl: 'തയ്യാറാക്കുന്ന ഘട്ടങ്ങൾ',
+        noOrderYet: 'ഇതുവരെ ഓർഡർ ചെയ്തിട്ടില്ല — ആദ്യം ഓർഡർ ചെയ്യുക അല്ലെങ്കിൽ വിഭവത്തിന്റെ പേര് ടൈപ്പ് ചെയ്യുക!',
       },
     };
 
@@ -1198,32 +1230,20 @@
       activeLang = detectLanguage(message);
       sendBtn.disabled = true;
 
-      // Detect "how is my ordered food prepared?" questions in English, Kanglish, Kannada, Hindi, etc.
-      const lowerMsg = message.toLowerCase();
-      const isRecipeAsk = /(how.*(made|make|prep|cook|ready)|recipe|preparation|steps to|hege.*(ready|mad|maad|prepare)|heyge|madodu|maadodu|ಹೇಗೆ|ರೆಸಿಪಿ|kaise ban|banane ka|विधि|எப்படி|ఎలా|എങ്ങനെ)/.test(lowerMsg);
-      if (isRecipeAsk) {
-        const botBody = showThinking();
-        const dishToExplain = (localStorage.getItem('last_ordered_dish') || '').trim();
-        if (!dishToExplain) {
-          botBody.innerHTML = `<div class="bot-text">You haven't placed a dummy order yet! Order any dish first, then tap <strong>"How is it prepared?"</strong> or ask me here.</div>`;
-          sendBtn.disabled = false;
-          scrollBottom();
-          return;
-        }
-        await showRecipeCard(botBody, dishToExplain);
-        sendBtn.disabled = false;
-        scrollBottom();
-        return;
-      }
-
+      const lastOrdered = (localStorage.getItem('last_ordered_dish') || '').trim() || null;
       const botBody = showThinking();
 
       try {
-        // 1. Try full Gemini AI endpoint first
+        // 1. Try full Gemini AI endpoint first (understands ANY language + search + recipe!)
         const aiRes = await fetch('/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, check_time: checkTime, user_location: userLocation }),
+          body: JSON.stringify({
+            message,
+            check_time: checkTime,
+            user_location: userLocation,
+            last_ordered_dish: lastOrdered,
+          }),
         });
 
         if (aiRes.ok) {
@@ -1231,11 +1251,34 @@
           if (data.parsed && data.parsed.language && LOCALE[data.parsed.language]) {
             activeLang = data.parsed.language;
           }
+          if (data.recipe) {
+            renderRecipeDataInto(botBody, data.recipe, data.reply_message);
+            return;
+          }
           renderComparisonInto(botBody, data.comparison, checkTime, data.reply_message, 'Powered by Gemini AI');
           return;
         }
 
-        // 2. If Gemini API key isn't configured yet, seamlessly use local direct search parser
+        // 2. Offline fallback when GEMINI_API_KEY is not set yet: detect recipe questions right in chat!
+        const lowerMsg = message.toLowerCase();
+        const isRecipeAsk = /(how.*(made|make|prep|cook|ready)|recipe|preparation|ingredients|steps?\b|hege.*(ready|mad|maad|prepare)|heyge|madodu|maadodu|ready\s*mad|ಹೇಗೆ|ರೆಸಿಪಿ|ತಯಾರ|kaise\s*ban|banane\s*ka|विधि|எப்படி|ఎలా|എങ്ങനെ)/.test(lowerMsg);
+        if (isRecipeAsk) {
+          // Extract specific dish if mentioned inside the question, otherwise use last ordered dish
+          const cleanedDish = lowerMsg
+            .replace(/(how|is|are|to|make|made|prepare|prepared|cook|cooked|ready|recipe|of|for|my|order|ordered|food|the|steps?|ingredients|tell|me|explain|step|by|in|kannada|english|hindi|please|hege|heyge|madodu|maadodu|madide|madidre|madbeku|idanna|idu|nann|nanna|antha|helu|kodu|ಹೇಗೆ|ಮಾಡುವುದು|ರೆಸಿಪಿ|ತಯಾರಿಸುವುದು|ನನ್ನ|ಆರ್ಡರ್|kaise|banate|hain|banaye|banane|ka|tarika|mera|meri|எப்படி|ఎలా|എങ്ങനെ)/g, ' ')
+            .replace(/[,?.!]+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          const dishToExplain = cleanedDish.length >= 3 ? cleanedDish : lastOrdered;
+          if (!dishToExplain) {
+            botBody.innerHTML = `<div class="bot-text">${t('noOrderYet')}</div>`;
+            return;
+          }
+          await showRecipeCard(botBody, dishToExplain);
+          return;
+        }
+
+        // 3. Offline food search comparison fallback
         const errData = await aiRes.json().catch(() => ({}));
         const parsed = simpleParse(message);
         if (parsed.offTopic) {
@@ -1556,6 +1599,42 @@
       }
     }
 
+    function renderRecipeDataInto(body, data, introText) {
+      const ingredientsHtml = (data.ingredients || [])
+        .map(ing => `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;">${ing}</span>`)
+        .join('');
+      const stepsHtml = (data.steps || [])
+        .map((step, i) => `
+          <div style="display:flex;gap:9px;align-items:flex-start;">
+            <span style="min-width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex-shrink:0;margin-top:1px;">${i + 1}</span>
+            <span style="font-size:13px;color:#e5e7eb;line-height:1.45;">${step}</span>
+          </div>
+        `)
+        .join('');
+      const srcLabel = data.source === 'gemini'
+        ? 'Powered by Gemini AI'
+        : data.source === 'builtin'
+          ? `Traditional recipe • Language: ${activeLang}`
+          : `General preparation guide • Add GEMINI_API_KEY in Render for full ${activeLang} steps`;
+
+      body.innerHTML = `
+        <div class="bot-text">${introText || t('recipeIntro')(data.dish)}</div>
+        <div style="background:linear-gradient(180deg,rgba(245,158,11,0.10),rgba(255,255,255,0.03));border:1px solid rgba(245,158,11,0.32);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <strong style="font-size:15.5px;color:#fff;">👨‍🍳 ${data.dish}</strong>
+            <span class="tag">⏱ ${data.prep_time}</span>
+          </div>
+          ${ingredientsHtml ? `<div><div style="font-size:11px;color:#9ca3af;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">${t('ingredientsLbl')}</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${ingredientsHtml}</div></div>` : ''}
+          <div>
+            <div style="font-size:11px;color:#9ca3af;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;">${t('stepsLbl')}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}</div>
+          </div>
+          <div class="subtle">${srcLabel}</div>
+        </div>
+      `;
+      scrollBottom();
+    }
+
     async function showRecipeCard(body, dish) {
       try {
         const res = await fetch('/recipe', {
@@ -1565,39 +1644,7 @@
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Could not load preparation steps');
-
-        const ingredientsHtml = (data.ingredients || [])
-          .map(ing => `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;">${ing}</span>`)
-          .join('');
-        const stepsHtml = (data.steps || [])
-          .map((step, i) => `
-            <div style="display:flex;gap:9px;align-items:flex-start;">
-              <span style="min-width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex-shrink:0;margin-top:1px;">${i + 1}</span>
-              <span style="font-size:13px;color:#e5e7eb;line-height:1.45;">${step}</span>
-            </div>
-          `)
-          .join('');
-        const srcLabel = data.source === 'gemini'
-          ? 'Powered by Gemini AI'
-          : data.source === 'builtin'
-            ? 'Traditional step-by-step recipe'
-            : 'General preparation guide (add GEMINI_API_KEY for full language recipe)';
-
-        body.innerHTML = `
-          <div class="bot-text">Here is how <strong>${data.dish}</strong> is prepared step by step:</div>
-          <div style="background:linear-gradient(180deg,rgba(245,158,11,0.10),rgba(255,255,255,0.03));border:1px solid rgba(245,158,11,0.32);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <strong style="font-size:15.5px;color:#fff;">👨‍🍳 ${data.dish}</strong>
-              <span class="tag">⏱ ${data.prep_time}</span>
-            </div>
-            ${ingredientsHtml ? `<div><div style="font-size:11px;color:#9ca3af;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">Key Ingredients</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${ingredientsHtml}</div></div>` : ''}
-            <div>
-              <div style="font-size:11px;color:#9ca3af;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;">Preparation Steps</div>
-              <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}</div>
-            </div>
-            <div class="subtle">${srcLabel}</div>
-          </div>
-        `;
+        renderRecipeDataInto(body, data, t('recipeIntro')(data.dish));
       } catch (err) {
         body.innerHTML = `<div class="bot-text err">Error: ${err.message}</div>`;
       }

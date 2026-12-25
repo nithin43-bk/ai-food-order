@@ -65,9 +65,10 @@ DUMMY_ORDERS: list[dict] = []
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(..., min_length=1, description="User message in Kannada, English, Hindi, or Kanglish")
+    message: str = Field(..., min_length=1, description="User message in any language")
     check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time (e.g. '23:55')")
     user_location: Optional[str] = Field(default=None, description="Optional user area (e.g. 'BTM Layout')")
+    last_ordered_dish: Optional[str] = Field(default=None, description="Optional last ordered dish for recipe follow-ups")
 
 
 class DirectSearchRequest(BaseModel):
@@ -292,6 +293,7 @@ def chat_endpoint(payload: ChatRequest) -> dict:
             payload.message,
             check_time=payload.check_time,
             user_location=payload.user_location,
+            last_ordered_dish=payload.last_ordered_dish,
         )
     except RuntimeError as err:
         raise HTTPException(status_code=500, detail=str(err))
@@ -300,11 +302,13 @@ def chat_endpoint(payload: ChatRequest) -> dict:
 
     parsed = result["parsed"]
     comparison = result["comparison"]
+    recipe = result.get("recipe")
 
     return {
         "reply_message": parsed["reply_message"],
         "parsed": parsed,
         "comparison": comparison,
+        "recipe": recipe,
     }
 
 
