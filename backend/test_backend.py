@@ -449,5 +449,43 @@ class TestMultilingualVoiceOrdering(unittest.TestCase):
         self.assertEqual(process_voice_command("clear my cart", cart_items=cart)["action"], "clear_cart")
 
 
+class TestFoodDigitalTwin(unittest.TestCase):
+    def test_build_food_digital_twin_respects_veg_and_returns_top_matches(self):
+        from digital_twin import build_food_digital_twin
+
+        twin = build_food_digital_twin(
+            veg_preference="veg",
+            spice_level="spicy",
+            budget_max=220,
+            daily_calorie_goal=1800,
+            favorite_cuisines=["Karnataka"],
+            history_items=[{"item_name": "Jolada Rotti", "category": "Karnataka", "veg": True, "discount": 15}],
+            check_time="13:00",
+        )
+        self.assertIn("persona", twin)
+        self.assertGreater(len(twin["top_matches"]), 0)
+        self.assertTrue(all(it["veg"] for it in twin["top_matches"]))
+        self.assertIn("health_balance_score", twin["metrics"])
+
+    def test_simulate_meal_twin_returns_current_and_better_swap(self):
+        from digital_twin import simulate_meal_twin
+
+        sim = simulate_meal_twin(
+            dish="Chicken Biryani",
+            quantity=1,
+            veg_preference="any",
+            spice_level="medium",
+            budget_max=250,
+            daily_calorie_goal=2000,
+            check_time="13:00",
+        )
+        self.assertTrue(sim["found"])
+        self.assertEqual(sim["current"]["item_name"], "Chicken Biryani")
+        self.assertIn("nutrition", sim["current"])
+        self.assertIn("burn", sim["current"])
+        self.assertIn("eco", sim["current"])
+        self.assertIsNotNone(sim["better_swap"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -663,6 +663,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
       <button class="drawer-btn" onclick="openMealTwinLab(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🧬 MealTwin Lab (Unique!)</button>
       <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
       <button class="drawer-btn" onclick="openSurpriseSheet(); closeDrawer();">🎲 Surprise Me! (Mood Picker)</button>
@@ -1065,6 +1066,10 @@
             <button class="starter" onclick="openSurpriseSheet()">
               <strong>🎲 Surprise Me!</strong>
               <span>Mood-based food picker</span>
+            </button>
+            <button class="starter" onclick="openDigitalTwin('profile')">
+              <strong>🪞 AI Digital Twin</strong>
+              <span>My Twin • What-If Sim</span>
             </button>
             <button class="starter" onclick="openMealTwinLab()">
               <strong>🧬 MealTwin Lab</strong>
@@ -4319,6 +4324,234 @@
 
       tabs.forEach(b => { b.onclick = () => setTab(b.dataset.mt); });
       setTab(initialTab);
+    }
+
+    // ==================== AI FOOD DIGITAL TWIN (PROFILE + WHAT-IF SIMULATOR) ====================
+    function getSavedTwinProfile() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('food_digital_twin') || 'null');
+        if (raw) return raw;
+      } catch {}
+      return {
+        veg_preference: 'any',
+        spice_level: 'medium',
+        budget_max: 250,
+        daily_calorie_goal: 2000,
+        favorite_cuisines: ['Karnataka', 'South Indian', 'Biryani'],
+      };
+    }
+
+    function openDigitalTwin(initialTab = 'profile', defaultDish = 'Chicken Biryani', defaultQty = 1) {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-height:90dvh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">🪞 AI Food Digital Twin</h2>
+            <button type="button" class="icon-btn" id="dtClose">✕</button>
+          </div>
+          <div class="subtle" style="margin-top:4px;">Your live virtual food profile &amp; "What-If" simulator before you order.</div>
+          <div id="dtTabs" style="display:flex;gap:8px;margin:10px 0;">
+            <button type="button" data-dt="profile" class="btn-yes" style="flex:1;padding:8px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">🪞 My Digital Twin</button>
+            <button type="button" data-dt="simulate" class="btn-cancel" style="flex:1;padding:8px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">🧪 What-If Simulator</button>
+          </div>
+          <div id="dtBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.querySelector('#dtClose').onclick = () => overlay.remove();
+
+      const bodyEl = overlay.querySelector('#dtBody');
+      const tabs = Array.from(overlay.querySelectorAll('#dtTabs button'));
+
+      function switchDtTab(which) {
+        tabs.forEach(b => { b.className = b.dataset.dt === which ? 'btn-yes' : 'btn-cancel'; });
+        if (which === 'profile') loadTwinProfile();
+        else loadTwinSimulator(defaultDish, defaultQty);
+      }
+
+      async function loadTwinProfile() {
+        const prof = getSavedTwinProfile();
+        bodyEl.innerHTML = '<div class="subtle">Syncing your AI Food Digital Twin...</div>';
+        let histItems = [...getFavorites(), ...cartItems];
+        try {
+          const or = await fetch('/orders');
+          const od = await or.json();
+          (od.orders || []).forEach(o => {
+            if (Array.isArray(o.items)) histItems.push(...o.items);
+            else if (o.item) histItems.push(o.item);
+          });
+        } catch {}
+
+        const res = await fetch('/digital-twin/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...prof,
+            history_items: histItems,
+            check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
+          }),
+        });
+        const data = await res.json();
+        const m = data.metrics;
+        bodyEl.innerHTML = `
+          <div class="order-item" style="border-color:var(--accent-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:17px;font-weight:800;color:var(--price);">🪞 ${data.persona}</div>
+                <div class="subtle">${data.summary}</div>
+              </div>
+              <span class="tag">${m.history_analyzed} items learned</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;text-align:center;">
+              <div class="order-item"><div style="font-size:17px;font-weight:800;color:#6ee7b7;">${m.health_balance_score}%</div><div class="subtle">Health</div></div>
+              <div class="order-item"><div style="font-size:17px;font-weight:800;color:#60a5fa;">${m.eco_score}%</div><div class="subtle">Eco</div></div>
+              <div class="order-item"><div style="font-size:17px;font-weight:800;color:var(--price);">${m.budget_efficiency_score}%</div><div class="subtle">Savings</div></div>
+            </div>
+          </div>
+
+          <div class="order-item" style="display:grid;gap:7px;">
+            <div style="font-size:12px;font-weight:700;">Customize Your Digital Twin</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <select id="dtVeg" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px;font-size:12px;">
+                <option value="any" ${prof.veg_preference==='any'?'selected':''}>Veg &amp; Non-Veg</option>
+                <option value="veg" ${prof.veg_preference==='veg'?'selected':''}>Vegetarian Only</option>
+                <option value="nonveg" ${prof.veg_preference==='nonveg'?'selected':''}>Non-Veg Preferred</option>
+              </select>
+              <select id="dtSpice" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px;font-size:12px;">
+                <option value="mild" ${prof.spice_level==='mild'?'selected':''}>Mild Spice</option>
+                <option value="medium" ${prof.spice_level==='medium'?'selected':''}>Medium Spice</option>
+                <option value="spicy" ${prof.spice_level==='spicy'?'selected':''}>Spicy Lover</option>
+              </select>
+              <input id="dtBudget" type="number" min="50" value="${prof.budget_max}" placeholder="Max ₹/meal" style="margin:0;padding:7px;font-size:12px;" />
+              <input id="dtKcal" type="number" min="1200" max="4500" value="${prof.daily_calorie_goal}" placeholder="Daily kcal goal" style="margin:0;padding:7px;font-size:12px;" />
+            </div>
+            <input id="dtFavs" value="${(prof.favorite_cuisines || []).join(', ')}" placeholder="Favorite cuisines (comma separated)" style="margin:0;padding:7px;font-size:12px;" />
+            <button type="button" id="dtSave" class="btn-yes" style="padding:8px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">Update My Digital Twin</button>
+          </div>
+
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Top Twin-Matched Open Dishes</div>
+          ${(data.top_matches || []).map((it, idx) => `
+            <div class="card" style="padding:10px;">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <img src="${it.image_url}" alt="${it.item_name}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <strong style="font-size:13.5px;">${it.item_name}</strong>
+                    <span class="tag">${it.twin_score}% Twin</span>
+                  </div>
+                  <div class="subtle">${it.restaurant_name} [${it.app}] • Rs.${Number(it.total).toFixed(2)} • ~${it.calories_kcal} kcal • Eco ${it.eco_grade}</div>
+                  <div class="subtle" style="color:#6ee7b7;margin-top:2px;">${(it.twin_reasons || []).join(' • ')}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:7px;">
+                <button type="button" class="btn-cancel" data-dtsim="${idx}" style="padding:5px 10px;border-radius:999px;font-size:11px;cursor:pointer;">🧪 Simulate</button>
+                <button type="button" class="btn-cancel" data-dtcart="${idx}" style="padding:5px 10px;border-radius:999px;font-size:11px;cursor:pointer;">+ Cart</button>
+                <button type="button" class="btn-select" data-dtord="${idx}" style="padding:5px 12px;font-size:11px;">Order</button>
+              </div>
+            </div>
+          `).join('')}
+          <div class="subtle">ℹ️ ${data.note}</div>
+        `;
+
+        bodyEl.querySelector('#dtSave').onclick = () => {
+          const updated = {
+            veg_preference: bodyEl.querySelector('#dtVeg').value,
+            spice_level: bodyEl.querySelector('#dtSpice').value,
+            budget_max: Math.max(50, Number(bodyEl.querySelector('#dtBudget').value || 250)),
+            daily_calorie_goal: Math.max(1200, Math.min(4500, Number(bodyEl.querySelector('#dtKcal').value || 2000))),
+            favorite_cuisines: bodyEl.querySelector('#dtFavs').value.split(',').map(s => s.trim()).filter(Boolean),
+          };
+          localStorage.setItem('food_digital_twin', JSON.stringify(updated));
+          showToast('🪞 Digital Twin updated!');
+          loadTwinProfile();
+        };
+        bodyEl.querySelectorAll('[data-dtsim]').forEach(b => b.onclick = () => {
+          const it = data.top_matches[Number(b.dataset.dtsim)];
+          defaultDish = it.item_name;
+          switchDtTab('simulate');
+        });
+        bodyEl.querySelectorAll('[data-dtcart]').forEach(b => b.onclick = () => addToCart(data.top_matches[Number(b.dataset.dtcart)]));
+        bodyEl.querySelectorAll('[data-dtord]').forEach(b => b.onclick = () => { overlay.remove(); openSheet(data.top_matches[Number(b.dataset.dtord)]); });
+      }
+
+      async function loadTwinSimulator(dish, qty) {
+        const prof = getSavedTwinProfile();
+        bodyEl.innerHTML = '<div class="subtle">Running "What-If" Digital Twin simulation...</div>';
+        const res = await fetch('/digital-twin/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            dish,
+            quantity: qty,
+            ...prof,
+            check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
+          }),
+        });
+        const sim = await res.json();
+        const searchRow = `
+          <div style="display:flex;gap:6px;">
+            <input id="simDish" value="${dish}" placeholder="Enter any dish..." style="flex:1;margin:0;padding:8px 10px;font-size:13px;" />
+            <input id="simQty" type="number" min="1" max="10" value="${qty}" style="width:62px;margin:0;padding:8px;font-size:13px;" />
+            <button type="button" id="simGo" class="btn-select" style="padding:8px 14px;">Simulate</button>
+          </div>
+        `;
+        if (!sim.found) {
+          bodyEl.innerHTML = `${searchRow}<div class="note">${sim.message}</div>`;
+          bodyEl.querySelector('#simGo').onclick = () => loadTwinSimulator(bodyEl.querySelector('#simDish').value.trim() || 'Chicken Biryani', Number(bodyEl.querySelector('#simQty').value || 1));
+          return;
+        }
+        const cur = sim.current;
+        const sw = sim.better_swap;
+        bodyEl.innerHTML = `
+          ${searchRow}
+          <div class="card" style="border-color:${cur.fits_budget ? 'var(--accent-border)' : 'rgba(248,113,113,0.45)'};">
+            <div class="card-top">
+              <span class="tag">Current Choice • ${cur.twin_score}% Twin</span>
+              <span class="app-pill ${String(cur.app).toLowerCase()}">${cur.app}</span>
+            </div>
+            <div style="font-size:15px;font-weight:800;">${cur.item_name} × ${cur.quantity}</div>
+            <div class="subtle">${cur.restaurant_name} • ${cur.location}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center;">
+              <div class="order-item"><div style="font-size:14px;font-weight:800;color:var(--price);">Rs.${Number(cur.total).toFixed(2)}</div><div class="subtle">${cur.fits_budget ? `Under by ₹${cur.budget_delta}` : `Over by ₹${Math.abs(cur.budget_delta)}`}</div></div>
+              <div class="order-item"><div style="font-size:14px;font-weight:800;">${cur.nutrition.calories_kcal} kcal</div><div class="subtle">${cur.nutrition.daily_goal_pct}% daily</div></div>
+              <div class="order-item"><div style="font-size:14px;font-weight:800;">Eco ${cur.eco.grade}</div><div class="subtle">${cur.eco.co2e_kg} kg CO₂e</div></div>
+            </div>
+            <div class="subtle" style="margin-top:6px;">Burn est.: 🚶 ${cur.burn.walk_mins}m walk • 🏃 ${cur.burn.jog_mins}m jog • 🚴 ${cur.burn.cycle_mins}m cycle</div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;">
+              <button type="button" class="btn-select" id="simOrderCur" style="padding:6px 12px;font-size:11.5px;">Order Original</button>
+            </div>
+          </div>
+          ${sw ? `
+            <div class="card" style="border-color:rgba(16,185,129,0.5);">
+              <div class="card-top">
+                <span class="tag" style="color:#6ee7b7;">🌱 Better Twin Swap • ${sw.twin_score}% Twin</span>
+                <span class="app-pill ${String(sw.app).toLowerCase()}">${sw.app}</span>
+              </div>
+              <div style="font-size:15px;font-weight:800;">${sw.item_name} × ${sw.quantity}</div>
+              <div class="subtle">${sw.restaurant_name} • Rs.${Number(sw.total).toFixed(2)} • ${sw.nutrition.calories_kcal} kcal • Eco ${sw.eco.grade}</div>
+              <div style="margin-top:6px;font-size:12px;color:#6ee7b7;font-weight:600;">
+                Saves: ${sw.savings.money_saved > 0 ? `₹${sw.savings.money_saved} ` : ''}${sw.savings.kcal_saved > 0 ? `• ${sw.savings.kcal_saved} kcal ` : ''}${sw.savings.co2e_saved_kg > 0 ? `• ${sw.savings.co2e_saved_kg} kg CO₂e` : ''}
+              </div>
+              <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;">
+                <button type="button" class="btn-cancel" id="simCartSwap" style="padding:6px 12px;border-radius:999px;font-size:11.5px;cursor:pointer;">+ Cart</button>
+                <button type="button" class="btn-select" id="simOrderSwap" style="padding:6px 12px;font-size:11.5px;">Order Swap</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="subtle">ℹ️ ${sim.note}</div>
+        `;
+        bodyEl.querySelector('#simGo').onclick = () => loadTwinSimulator(bodyEl.querySelector('#simDish').value.trim() || 'Chicken Biryani', Math.max(1, Number(bodyEl.querySelector('#simQty').value || 1)));
+        bodyEl.querySelector('#simOrderCur').onclick = () => { overlay.remove(); openSheet(cur); };
+        if (sw) {
+          bodyEl.querySelector('#simCartSwap').onclick = () => addToCart(sw);
+          bodyEl.querySelector('#simOrderSwap').onclick = () => { overlay.remove(); openSheet(sw); };
+        }
+      }
+
+      tabs.forEach(b => { b.onclick = () => switchDtTab(b.dataset.dt); });
+      switchDtTab(initialTab);
     }
 
     saveCart();

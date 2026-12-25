@@ -29,6 +29,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from ai_parser import handle_food_query  # noqa: E402
+from digital_twin import build_food_digital_twin, simulate_meal_twin  # noqa: E402
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from local_ai import add_training_example, get_ai_status  # noqa: E402
 from mealtwin import compute_taste_dna, get_meal_impact, get_timing_advisor  # noqa: E402
@@ -793,5 +794,55 @@ def voice_command_endpoint(payload: VoiceCommandRequest) -> dict:
         cart_items=payload.cart_items,
         last_item=payload.last_item,
         awaiting_add_confirm=payload.awaiting_add_confirm,
+        check_time=payload.check_time,
+    )
+
+
+class DigitalTwinProfileRequest(BaseModel):
+    veg_preference: str = Field(default="any", description="any | veg | nonveg")
+    spice_level: str = Field(default="medium", description="mild | medium | spicy")
+    budget_max: float = Field(default=250.0, gt=0)
+    daily_calorie_goal: int = Field(default=2000, ge=1200, le=4500)
+    favorite_cuisines: list[str] = Field(default_factory=lambda: ["Karnataka", "South Indian", "Biryani"])
+    history_items: list[dict] = Field(default_factory=list)
+    check_time: Optional[str] = Field(default=None)
+
+
+class DigitalTwinSimulateRequest(BaseModel):
+    dish: str = Field(..., min_length=1)
+    quantity: int = Field(default=1, ge=1, le=10)
+    veg_preference: str = Field(default="any")
+    spice_level: str = Field(default="medium")
+    budget_max: float = Field(default=250.0, gt=0)
+    daily_calorie_goal: int = Field(default=2000, ge=1200, le=4500)
+    favorite_cuisines: list[str] = Field(default_factory=lambda: ["Karnataka", "South Indian", "Biryani"])
+    check_time: Optional[str] = Field(default=None)
+
+
+@app.post("/digital-twin/profile")
+def digital_twin_profile_endpoint(payload: DigitalTwinProfileRequest) -> dict:
+    """Build the customer's AI Food Digital Twin and return Top 5 compatible real open dishes."""
+    return build_food_digital_twin(
+        veg_preference=payload.veg_preference,
+        spice_level=payload.spice_level,
+        budget_max=payload.budget_max,
+        daily_calorie_goal=payload.daily_calorie_goal,
+        favorite_cuisines=payload.favorite_cuisines,
+        history_items=payload.history_items,
+        check_time=payload.check_time,
+    )
+
+
+@app.post("/digital-twin/simulate")
+def digital_twin_simulate_endpoint(payload: DigitalTwinSimulateRequest) -> dict:
+    """Simulate ordering a dish before checkout + suggest a real Better Twin Swap."""
+    return simulate_meal_twin(
+        dish=payload.dish,
+        quantity=payload.quantity,
+        veg_preference=payload.veg_preference,
+        spice_level=payload.spice_level,
+        budget_max=payload.budget_max,
+        daily_calorie_goal=payload.daily_calorie_goal,
+        favorite_cuisines=payload.favorite_cuisines,
         check_time=payload.check_time,
     )
