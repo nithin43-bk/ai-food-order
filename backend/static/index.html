@@ -558,7 +558,8 @@
         <span class="brand-grad">AI Food Order</span>
         <span class="header-pill">● Live</span>
       </div>
-      <div style="display:flex;align-items:center;gap:2px;">
+      <div style="display:flex;align-items:center;gap:1px;">
+        <button class="icon-btn" onclick="openMenuBrowser()" aria-label="Menu Browser" title="Browse All Menu Categories">🍽</button>
         <button class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
           🛒
           <span id="cartBadge" style="display:none;position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e23744;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;">0</span>
@@ -593,7 +594,13 @@
         />
         <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">↑</button>
       </form>
-      <div class="disclaimer">Dummy Swiggy &amp; Zomato data only • No real orders or payments</div>
+      <div class="disclaimer">
+        Independent demo project • References:
+        <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer" style="color:var(--swiggy);text-decoration:none;font-weight:600;">Swiggy</a>
+        &amp;
+        <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer" style="color:var(--zomato);text-decoration:none;font-weight:600;">Zomato</a>
+        • No real orders or payments
+      </div>
     </div>
   </div>
 
@@ -607,6 +614,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
       <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play Mini-Games</button>
       <div class="drawer-section">Dummy Orders</div>
       <div id="ordersList" class="orders-list" style="max-height:160px;">
@@ -2913,6 +2921,131 @@
         sendBtn.disabled = false;
         scrollBottom();
       }
+    }
+
+    // ==================== FULL CATEGORIZED MENU BROWSER ====================
+    async function openMenuBrowser(initialCategory = 'All') {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '8px';
+
+      let activeCat = initialCategory;
+      let searchText = '';
+      let allCats = [];
+
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:700px;height:92dvh;border-radius:22px;border:1px solid var(--border);display:flex;flex-direction:column;gap:10px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:17px;">🍽 Full Food &amp; Drinks Menu</h2>
+              <div class="subtle" id="menuCountLbl">Loading categories...</div>
+            </div>
+            <button type="button" class="icon-btn" id="menuClose">✕</button>
+          </div>
+          <input id="menuSearchInput" placeholder="Search pizza, dosa, burger, mojito, cake, biryani..." style="margin:0;padding:9px 12px;" />
+          <div id="menuCatChips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;flex-shrink:0;scrollbar-width:none;"></div>
+          <div id="menuGrid" style="flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-content:start;"></div>
+          <div class="subtle" style="text-align:center;border-top:1px solid var(--border);padding-top:7px;font-size:11px;">
+            Category references:
+            <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer" style="color:var(--swiggy);font-weight:700;text-decoration:none;">Swiggy ↗</a>
+            •
+            <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer" style="color:var(--zomato);font-weight:700;text-decoration:none;">Zomato ↗</a>
+            • Independent dummy menu (no scraped assets or private data).
+          </div>
+        </div>
+      `;
+
+      overlay.querySelector('#menuClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      const gridEl = overlay.querySelector('#menuGrid');
+      const chipsEl = overlay.querySelector('#menuCatChips');
+      const countLbl = overlay.querySelector('#menuCountLbl');
+      const searchEl = overlay.querySelector('#menuSearchInput');
+
+      function renderChips() {
+        const list = [{ name: 'All' }, { name: 'Vegetarian' }, { name: 'Non-Vegetarian' }, ...allCats];
+        chipsEl.innerHTML = '';
+        list.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = activeCat === c.name ? 'btn-yes' : 'btn-cancel';
+          btn.style.cssText = 'flex:0 0 auto;padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;';
+          btn.textContent = c.count ? `${c.name} (${c.count})` : c.name;
+          btn.onclick = () => {
+            activeCat = c.name;
+            renderChips();
+            loadMenu();
+          };
+          chipsEl.appendChild(btn);
+        });
+      }
+
+      async function loadMenu() {
+        gridEl.innerHTML = '<div class="subtle" style="padding:20px;">Loading menu items...</div>';
+        const params = new URLSearchParams();
+        if (activeCat && activeCat !== 'All') params.set('category', activeCat);
+        if (searchText.trim()) params.set('q', searchText.trim());
+        const ct = document.getElementById('fTime').value.trim();
+        if (ct) params.set('check_time', ct);
+
+        try {
+          const res = await fetch(`/menu?${params.toString()}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Could not load menu');
+          if (!allCats.length) {
+            allCats = data.categories || [];
+            renderChips();
+          }
+          countLbl.textContent = `${data.filtered_count} shown of ${data.total_items} menu entries • ${data.categories.length} categories`;
+          if (!data.items.length) {
+            gridEl.innerHTML = '<div class="subtle" style="padding:20px;">No matching dishes found in this category.</div>';
+            return;
+          }
+          gridEl.innerHTML = '';
+          data.items.forEach(opt => {
+            const appCls = opt.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.cssText = 'padding:10px;display:flex;flex-direction:column;gap:6px;';
+            card.innerHTML = `
+              <img src="${opt.image_url}" alt="${opt.item_name}" style="width:100%;height:110px;object-fit:cover;border-radius:11px;border:1px solid var(--border);" loading="lazy" />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                <span class="tag" style="font-size:10px;padding:2px 7px;">${opt.veg ? 'VEG' : 'NON-VEG'} • ${opt.category}</span>
+                <span class="app-pill ${appCls}" style="font-size:10px;padding:2px 7px;">${opt.app}</span>
+              </div>
+              <div class="rest-name" style="font-size:14.5px;">${opt.item_name}</div>
+              <div class="subtle" style="font-size:11.5px;line-height:1.35;">${opt.description}</div>
+              <div class="subtle" style="font-size:11px;">${opt.restaurant_name} • ★ ${opt.rating} • ${opt.is_open ? '<span style="color:#6ee7b7;font-weight:700;">Open Now</span>' : '<span style="color:#fca5a5;font-weight:700;">Closed</span>'}</div>
+              <div class="card-bottom" style="margin-top:auto;padding-top:6px;">
+                <span class="price" style="font-size:15.5px;">Rs.${Number(opt.total).toFixed(2)}</span>
+                <div style="display:flex;gap:5px;">
+                  <button type="button" class="btn-m-cart" ${opt.is_open ? '' : 'disabled'} style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;${opt.is_open ? '' : 'opacity:0.4;'}">+ Cart</button>
+                  <button type="button" class="btn-select" ${opt.is_open ? '' : 'disabled'} style="padding:5px 10px;font-size:11px;${opt.is_open ? '' : 'opacity:0.4;'}">${opt.is_open ? 'Order' : 'Closed'}</button>
+                </div>
+              </div>
+            `;
+            if (opt.is_open) {
+              card.querySelector('.btn-m-cart').onclick = () => addToCart(opt);
+              card.querySelector('.btn-select').onclick = () => { overlay.remove(); openSheet(opt); };
+            }
+            gridEl.appendChild(card);
+          });
+        } catch (err) {
+          gridEl.innerHTML = `<div class="bot-text err">Error: ${err.message}</div>`;
+        }
+      }
+
+      let searchTimer = null;
+      searchEl.oninput = () => {
+        searchText = searchEl.value;
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadMenu, 180);
+      };
+
+      await loadMenu();
     }
 
     saveCart();

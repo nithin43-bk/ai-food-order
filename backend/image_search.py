@@ -79,6 +79,19 @@ CATEGORY_NOTES = {
     "Breakfast": "Freshly prepared breakfast favorite.",
     "Desserts": "Sweet dessert treat to finish your meal.",
     "Beverages": "Refreshing beverage prepared fresh.",
+    "Pizza": "Oven-baked pizza with melted cheese and savory toppings.",
+    "Burgers": "Freshly assembled burger served in a toasted bun.",
+    "Sandwiches": "Toasted sandwich packed with flavorful fillings.",
+    "Rolls & Wraps": "Soft flatbread rolled around spicy, savory fillings.",
+    "Street Food": "Popular Indian street-style snack bursting with tangy chutneys.",
+    "Bakery": "Freshly baked savory puff, bun, or flaky pastry.",
+    "Cakes & Desserts": "Indulgent freshly baked cake, pastry, or sweet dessert.",
+    "Ice Cream": "Rich, chilled ice cream or frozen treat.",
+    "Juices": "Freshly pressed fruit juice served chilled.",
+    "Milkshakes": "Thick, creamy milkshake blended to order.",
+    "Tea & Coffee": "Freshly brewed aromatic tea or coffee.",
+    "Soft Drinks": "Chilled fizzy refreshment to pair with any meal.",
+    "Mocktails": "Sparkling non-alcoholic cooler muddled with fresh mint and citrus.",
 }
 
 # Category visual styles for reliable crisp SVG dish artwork (never breaks/404s)
@@ -88,7 +101,7 @@ CATEGORY_VISUALS = {
     "South Indian": ("#f97316", "#c2410c", "🥞"),
     "North Indian": ("#dc2626", "#991b1b", "🥘"),
     "Chinese": ("#ef4444", "#7f1d1d", "🍜"),
-    "Fast Food": ("#eab308", "#a16207", "🍕"),
+    "Fast Food": ("#eab308", "#a16207", "🍟"),
     "Italian": ("#e11d48", "#881337", "🍝"),
     "Mexican": ("#65a30d", "#3f6212", "🌮"),
     "Japanese": ("#ec4899", "#9d174d", "🍣"),
@@ -101,7 +114,20 @@ CATEGORY_VISUALS = {
     "Seafood": ("#0284c7", "#0c4a6e", "🐟"),
     "Breakfast": ("#fb923c", "#c2410c", "🍳"),
     "Desserts": ("#ec4899", "#831843", "🍮"),
-    "Beverages": ("#06b6d4", "#155e75", "☕"),
+    "Beverages": ("#06b6d4", "#155e75", "🥤"),
+    "Pizza": ("#dc2626", "#9a3412", "🍕"),
+    "Burgers": ("#d97706", "#78350f", "🍔"),
+    "Sandwiches": ("#ca8a04", "#713f12", "🥪"),
+    "Rolls & Wraps": ("#ea580c", "#7c2d12", "🌯"),
+    "Street Food": ("#f97316", "#9a3412", "🥙"),
+    "Bakery": ("#b45309", "#78350f", "🥐"),
+    "Cakes & Desserts": ("#db2777", "#831843", "🍰"),
+    "Ice Cream": ("#0ea5e9", "#0369a1", "🍨"),
+    "Juices": ("#22c55e", "#15803d", "🧃"),
+    "Milkshakes": ("#a855f7", "#6b21a8", "🥛"),
+    "Tea & Coffee": ("#92400e", "#451a03", "☕"),
+    "Soft Drinks": ("#2563eb", "#1e3a8a", "🥤"),
+    "Mocktails": ("#14b8a6", "#115e59", "🍹"),
 }
 
 
@@ -134,6 +160,9 @@ def build_dish_image_svg(dish_name: str, category: str = "Karnataka") -> str:
 
 def _build_description(item: dict) -> str:
     """Build an honest description using real item metadata from JSON."""
+    custom_desc = (item.get("description") or "").strip()
+    if custom_desc:
+        return custom_desc
     veg_txt = "Vegetarian" if item.get("veg") else "Non-vegetarian"
     cat = item.get("category", "Food")
     base = CATEGORY_NOTES.get(cat, "Freshly prepared dish.")

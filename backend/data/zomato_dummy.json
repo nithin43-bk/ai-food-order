@@ -1758,5 +1758,627 @@
         ]
       }
     ]
+  },
+  {
+    "restaurant_name": "Brew & Bites Kitchen",
+    "app": "Zomato",
+    "location": "HSR Layout",
+    "rating": 4.4,
+    "num_ratings": 4920,
+    "delivery_time_mins": 22,
+    "delivery_fee": 15,
+    "tax_percent": 5,
+    "open_time": "00:00",
+    "close_time": "23:59",
+    "opening_hours": "Open 24 Hours",
+    "menu": [
+      {
+        "item_name": "Pepperoni Pizza",
+        "category": "Pizza",
+        "veg": false,
+        "price": 285,
+        "discount": 40,
+        "description": "Wood-fired style crust topped with mozzarella, tomato sauce, and spicy pepperoni.",
+        "keywords": [
+          "pepperoni pizza",
+          "pizza"
+        ]
+      },
+      {
+        "item_name": "Paneer Tikka Pizza",
+        "category": "Pizza",
+        "veg": true,
+        "price": 249,
+        "discount": 35,
+        "description": "Crispy pizza loaded with smoky tandoori paneer, onions, capsicum, and cheese.",
+        "keywords": [
+          "paneer pizza",
+          "paneer tikka pizza",
+          "pizza"
+        ]
+      },
+      {
+        "item_name": "BBQ Chicken Pizza",
+        "category": "Pizza",
+        "veg": false,
+        "price": 279,
+        "discount": 40,
+        "description": "Tangy barbecue chicken chunks with melted cheese and sweet corn.",
+        "keywords": [
+          "bbq chicken pizza",
+          "chicken pizza",
+          "pizza"
+        ]
+      },
+      {
+        "item_name": "Classic Cheese Burger",
+        "category": "Burgers",
+        "veg": true,
+        "price": 110,
+        "discount": 15,
+        "description": "Toasted brioche bun with crisp veggie patty, cheddar slice, lettuce, and house mayo.",
+        "keywords": [
+          "cheese burger",
+          "veg cheese burger",
+          "burger"
+        ]
+      },
+      {
+        "item_name": "Crispy Chicken Burger",
+        "category": "Burgers",
+        "veg": false,
+        "price": 139,
+        "discount": 20,
+        "description": "Crunchy spiced chicken fillet layered with pickles, lettuce, and smoky sauce.",
+        "keywords": [
+          "crispy chicken burger",
+          "chicken burger",
+          "burger"
+        ]
+      },
+      {
+        "item_name": "Double Patty Veg Burger",
+        "category": "Burgers",
+        "veg": true,
+        "price": 135,
+        "discount": 15,
+        "description": "Two golden herb-potato patties with double cheese and zesty burger sauce.",
+        "keywords": [
+          "double patty burger",
+          "veg burger",
+          "burger"
+        ]
+      },
+      {
+        "item_name": "Club Veg Sandwich",
+        "category": "Sandwiches",
+        "veg": true,
+        "price": 120,
+        "discount": 15,
+        "description": "Triple-decker toasted sandwich stuffed with cucumber, tomato, coleslaw, and cheese.",
+        "keywords": [
+          "club sandwich",
+          "veg club sandwich",
+          "sandwich"
+        ]
+      },
+      {
+        "item_name": "Chicken Mayo Grilled Sandwich",
+        "category": "Sandwiches",
+        "veg": false,
+        "price": 135,
+        "discount": 15,
+        "description": "Golden grilled bread packed with creamy shredded chicken and cracked black pepper.",
+        "keywords": [
+          "chicken sandwich",
+          "grilled chicken sandwich",
+          "sandwich"
+        ]
+      },
+      {
+        "item_name": "Corn & Cheese Sandwich",
+        "category": "Sandwiches",
+        "veg": true,
+        "price": 105,
+        "discount": 10,
+        "description": "Melted mozzarella mixed with sweet corn, oregano, and mild green chillies.",
+        "keywords": [
+          "corn cheese sandwich",
+          "cheese sandwich",
+          "sandwich"
+        ]
+      },
+      {
+        "item_name": "Paneer Kathi Roll",
+        "category": "Rolls & Wraps",
+        "veg": true,
+        "price": 115,
+        "discount": 15,
+        "description": "Flaky paratha wrapped around spiced paneer tikka, crunchy onions, and mint chutney.",
+        "keywords": [
+          "paneer roll",
+          "paneer kathi roll",
+          "kathi roll",
+          "wrap"
+        ]
+      },
+      {
+        "item_name": "Chicken Frankie Wrap",
+        "category": "Rolls & Wraps",
+        "veg": false,
+        "price": 125,
+        "discount": 15,
+        "description": "Soft spiced flatbread stuffed with masala chicken, egg glaze, and tangy salsa.",
+        "keywords": [
+          "chicken frankie",
+          "frankie",
+          "chicken wrap",
+          "wrap"
+        ]
+      },
+      {
+        "item_name": "Mexican Veg Wrap",
+        "category": "Rolls & Wraps",
+        "veg": true,
+        "price": 120,
+        "discount": 15,
+        "description": "Warm tortilla rolled with seasoned beans, corn, lettuce, cheese, and salsa.",
+        "keywords": [
+          "veg wrap",
+          "mexican wrap",
+          "wrap"
+        ]
+      },
+      {
+        "item_name": "Alfredo Garlic Bread",
+        "category": "Italian",
+        "veg": true,
+        "price": 109,
+        "discount": 15,
+        "description": "Toasted garlic herb bread brushed with butter and topped with melted cheese.",
+        "keywords": [
+          "garlic bread",
+          "cheesy garlic bread",
+          "italian"
+        ]
+      },
+      {
+        "item_name": "Veg Lasagna",
+        "category": "Italian",
+        "veg": true,
+        "price": 219,
+        "discount": 30,
+        "description": "Baked layers of pasta sheets, roasted veggies, tomato sauce, and creamy cheese.",
+        "keywords": [
+          "lasagna",
+          "veg lasagna",
+          "italian"
+        ]
+      },
+      {
+        "item_name": "Loaded Cheese Nachos",
+        "category": "Mexican",
+        "veg": true,
+        "price": 139,
+        "discount": 20,
+        "description": "Crisp corn tortilla chips topped with warm nacho cheese, jalapenos, and salsa.",
+        "keywords": [
+          "nachos",
+          "cheese nachos",
+          "mexican"
+        ]
+      },
+      {
+        "item_name": "Veg Quesadilla",
+        "category": "Mexican",
+        "veg": true,
+        "price": 159,
+        "discount": 20,
+        "description": "Griddled tortilla stuffed with spiced beans, bell peppers, and gooey cheese.",
+        "keywords": [
+          "quesadilla",
+          "veg quesadilla",
+          "mexican"
+        ]
+      },
+      {
+        "item_name": "Dahi Puri",
+        "category": "Street Food",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "description": "Crisp puris filled with spiced potato, chilled sweet curd, chutneys, and sev.",
+        "keywords": [
+          "dahi puri",
+          "street food",
+          "chaat"
+        ]
+      },
+      {
+        "item_name": "Sev Puri",
+        "category": "Street Food",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "description": "Crunchy flat puris layered with potato, tangy tamarind chutney, and fine sev.",
+        "keywords": [
+          "sev puri",
+          "street food",
+          "chaat"
+        ]
+      },
+      {
+        "item_name": "Kachori Chaat",
+        "category": "Street Food",
+        "veg": true,
+        "price": 65,
+        "discount": 10,
+        "description": "Flaky lentil kachori topped with spiced chole, chutneys, and crisp onions.",
+        "keywords": [
+          "kachori",
+          "kachori chaat",
+          "street food"
+        ]
+      },
+      {
+        "item_name": "Butter Croissant",
+        "category": "Bakery",
+        "veg": true,
+        "price": 90,
+        "discount": 10,
+        "description": "Light, flaky French-style laminated pastry baked fresh with rich butter.",
+        "keywords": [
+          "croissant",
+          "butter croissant",
+          "bakery"
+        ]
+      },
+      {
+        "item_name": "Chicken Puff",
+        "category": "Bakery",
+        "veg": false,
+        "price": 50,
+        "discount": 5,
+        "description": "Golden puff pastry stuffed with savory peppered chicken masala.",
+        "keywords": [
+          "chicken puff",
+          "bakery",
+          "puff"
+        ]
+      },
+      {
+        "item_name": "Veg Dilpasand",
+        "category": "Bakery",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "description": "Classic Bengaluru bakery sweet puff filled with coconut, tutti-frutti, and sugar.",
+        "keywords": [
+          "dilpasand",
+          "bakery",
+          "veg puff"
+        ]
+      },
+      {
+        "item_name": "Garlic Bun Toast",
+        "category": "Bakery",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "description": "Soft bakery bun toasted crisp with aromatic garlic butter and herbs.",
+        "keywords": [
+          "garlic bun",
+          "bun toast",
+          "bakery"
+        ]
+      },
+      {
+        "item_name": "Chocolate Truffle Cake",
+        "category": "Cakes & Desserts",
+        "veg": true,
+        "price": 155,
+        "discount": 20,
+        "description": "Rich dark chocolate sponge layered with silky ganache frosting (slice).",
+        "keywords": [
+          "chocolate cake",
+          "truffle cake",
+          "cake",
+          "pastry"
+        ]
+      },
+      {
+        "item_name": "Red Velvet Pastry",
+        "category": "Cakes & Desserts",
+        "veg": true,
+        "price": 135,
+        "discount": 20,
+        "description": "Soft cocoa-kissed red velvet cake topped with tangy cream cheese frosting.",
+        "keywords": [
+          "red velvet",
+          "red velvet cake",
+          "pastry",
+          "cake"
+        ]
+      },
+      {
+        "item_name": "New York Cheesecake",
+        "category": "Cakes & Desserts",
+        "veg": true,
+        "price": 175,
+        "discount": 25,
+        "description": "Creamy baked cheesecake on a buttery biscuit crust.",
+        "keywords": [
+          "cheesecake",
+          "cakes",
+          "dessert"
+        ]
+      },
+      {
+        "item_name": "Tiramisu Cup",
+        "category": "Cakes & Desserts",
+        "veg": true,
+        "price": 185,
+        "discount": 25,
+        "description": "Classic Italian coffee-soaked sponge layered with light mascarpone cream.",
+        "keywords": [
+          "tiramisu",
+          "dessert",
+          "cake"
+        ]
+      },
+      {
+        "item_name": "Choco Glazed Donut",
+        "category": "Cakes & Desserts",
+        "veg": true,
+        "price": 70,
+        "discount": 10,
+        "description": "Soft ring donut dipped in glossy chocolate glaze with rainbow sprinkles.",
+        "keywords": [
+          "donut",
+          "doughnut",
+          "chocolate donut",
+          "dessert"
+        ]
+      },
+      {
+        "item_name": "Belgian Dark Chocolate Scoop",
+        "category": "Ice Cream",
+        "veg": true,
+        "price": 99,
+        "discount": 10,
+        "description": "Rich, velvety Belgian dark chocolate ice cream scoop.",
+        "keywords": [
+          "chocolate ice cream",
+          "ice cream",
+          "scoop"
+        ]
+      },
+      {
+        "item_name": "Mango Kulfi Stick",
+        "category": "Ice Cream",
+        "veg": true,
+        "price": 60,
+        "discount": 5,
+        "description": "Traditional creamy slow-reduced milk kulfi infused with ripe Alphonso mango.",
+        "keywords": [
+          "mango kulfi",
+          "kulfi",
+          "ice cream"
+        ]
+      },
+      {
+        "item_name": "Royal Falooda Sundae",
+        "category": "Ice Cream",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "description": "Chilled rose milk layered with vermicelli, sabja seeds, jelly, and ice cream.",
+        "keywords": [
+          "falooda",
+          "sundae",
+          "ice cream"
+        ]
+      },
+      {
+        "item_name": "Fresh Watermelon Juice",
+        "category": "Juices",
+        "veg": true,
+        "price": 65,
+        "discount": 10,
+        "description": "Refreshing cold-pressed watermelon juice with a pinch of black salt and mint.",
+        "keywords": [
+          "watermelon juice",
+          "juice",
+          "fresh juice"
+        ]
+      },
+      {
+        "item_name": "Fresh Orange Juice",
+        "category": "Juices",
+        "veg": true,
+        "price": 80,
+        "discount": 10,
+        "description": "Pure freshly squeezed citrus orange juice with no artificial flavors.",
+        "keywords": [
+          "orange juice",
+          "juice",
+          "fresh juice"
+        ]
+      },
+      {
+        "item_name": "Pineapple Mint Juice",
+        "category": "Juices",
+        "veg": true,
+        "price": 75,
+        "discount": 10,
+        "description": "Sweet-tangy tropical pineapple blended with cool garden mint leaves.",
+        "keywords": [
+          "pineapple juice",
+          "juice",
+          "fresh juice"
+        ]
+      },
+      {
+        "item_name": "Classic Strawberry Milkshake",
+        "category": "Milkshakes",
+        "veg": true,
+        "price": 109,
+        "discount": 15,
+        "description": "Thick creamy milkshake blended with strawberries and vanilla ice cream.",
+        "keywords": [
+          "strawberry milkshake",
+          "strawberry shake",
+          "milkshake",
+          "shake"
+        ]
+      },
+      {
+        "item_name": "Belgian Chocolate Shake",
+        "category": "Milkshakes",
+        "veg": true,
+        "price": 119,
+        "discount": 15,
+        "description": "Rich dark chocolate fudge shake topped with whipped cream.",
+        "keywords": [
+          "chocolate shake",
+          "chocolate milkshake",
+          "milkshake"
+        ]
+      },
+      {
+        "item_name": "KitKat Crunch Milkshake",
+        "category": "Milkshakes",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "description": "Chilled chocolate milkshake blended with crispy wafer chocolate bars.",
+        "keywords": [
+          "kitkat shake",
+          "kitkat milkshake",
+          "milkshake"
+        ]
+      },
+      {
+        "item_name": "Cappuccino",
+        "category": "Tea & Coffee",
+        "veg": true,
+        "price": 115,
+        "discount": 15,
+        "description": "Fresh espresso topped with velvety steamed milk and thick microfoam.",
+        "keywords": [
+          "cappuccino",
+          "coffee"
+        ]
+      },
+      {
+        "item_name": "Iced Cafe Latte",
+        "category": "Tea & Coffee",
+        "veg": true,
+        "price": 125,
+        "discount": 15,
+        "description": "Smooth espresso poured over chilled milk and crystal ice cubes.",
+        "keywords": [
+          "latte",
+          "iced latte",
+          "cold coffee",
+          "coffee"
+        ]
+      },
+      {
+        "item_name": "Lemon Ginger Honey Tea",
+        "category": "Tea & Coffee",
+        "veg": true,
+        "price": 55,
+        "discount": 5,
+        "description": "Soothing herbal hot tea with fresh ginger, lemon juice, and wild honey.",
+        "keywords": [
+          "lemon tea",
+          "green tea",
+          "tea"
+        ]
+      },
+      {
+        "item_name": "Classic Cola (300ml)",
+        "category": "Soft Drinks",
+        "veg": true,
+        "price": 40,
+        "discount": 5,
+        "description": "Chilled fizzy cola served refreshing and ice-cold.",
+        "keywords": [
+          "cola",
+          "coke",
+          "pepsi",
+          "soft drink",
+          "cold drink"
+        ]
+      },
+      {
+        "item_name": "Chilled Lemon Soda",
+        "category": "Soft Drinks",
+        "veg": true,
+        "price": 45,
+        "discount": 5,
+        "description": "Sparkling sweet-and-salt lime soda to beat the heat.",
+        "keywords": [
+          "lemon soda",
+          "sprite",
+          "soft drink",
+          "soda"
+        ]
+      },
+      {
+        "item_name": "Jeera Masala Soda",
+        "category": "Soft Drinks",
+        "veg": true,
+        "price": 50,
+        "discount": 5,
+        "description": "Tangy Indian roasted cumin fizzy drink — great after biryani!",
+        "keywords": [
+          "jeera soda",
+          "masala soda",
+          "soft drink"
+        ]
+      },
+      {
+        "item_name": "Virgin Mint Mojito",
+        "category": "Mocktails",
+        "veg": true,
+        "price": 100,
+        "discount": 15,
+        "description": "Sparkling soda muddled with fresh mint leaves, lime wedges, and cane sugar.",
+        "keywords": [
+          "virgin mojito",
+          "mojito",
+          "mint mojito",
+          "mocktail"
+        ]
+      },
+      {
+        "item_name": "Blue Lagoon Mocktail",
+        "category": "Mocktails",
+        "veg": true,
+        "price": 110,
+        "discount": 15,
+        "description": "Vibrant citrus blue curacao-style cooler topped with chilled sparkling soda.",
+        "keywords": [
+          "blue lagoon",
+          "mocktail",
+          "cooler"
+        ]
+      },
+      {
+        "item_name": "Watermelon Cooler",
+        "category": "Mocktails",
+        "veg": true,
+        "price": 105,
+        "discount": 15,
+        "description": "Crushed fresh watermelon shaken with lime, mint, and fizzy soda.",
+        "keywords": [
+          "watermelon cooler",
+          "watermelon mojito",
+          "mocktail"
+        ]
+      }
+    ]
   }
 ]

@@ -28,7 +28,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 from ai_parser import handle_food_query  # noqa: E402
-from image_search import analyze_food_images, build_dish_image_svg  # noqa: E402
+from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from search import (  # noqa: E402
@@ -362,6 +362,84 @@ def place_dummy_order(payload: OrderRequest) -> dict:
     }
     DUMMY_ORDERS.append(order)
     return order
+
+
+@app.get("/menu")
+def browse_menu_endpoint(
+    category: Optional[str] = None,
+    veg: Optional[str] = None,
+    q: Optional[str] = None,
+    check_time: Optional[str] = None,
+) -> dict:
+    """
+    Independent categorized menu browser inspired by public food delivery categories.
+    Supports filtering by category, Vegetarian/Non-Vegetarian, search query, and open status.
+    """
+    raw_items = []
+    category_counts: dict[str, int] = {}
+
+    for restaurant in load_restaurants():
+        open_now = is_restaurant_open(restaurant["open_time"], restaurant["close_time"], check_time)
+        for item in restaurant["menu"]:
+            cat = item["category"]
+            category_counts[cat] = category_counts.get(cat, 0) + 1
+            built = _build_result(restaurant, item)
+            built["is_open"] = open_now
+            priced = calculate_price(built, quantity=1)
+            enriched = _attach_visual_and_desc(priced)
+            raw_items.append(enriched)
+
+    filtered = raw_items
+    if category and category.strip().lower() not in ("all", ""):
+        cat_l = category.strip().lower()
+        if cat_l == "vegetarian":
+            filtered = [it for it in filtered if it["veg"]]
+        elif cat_l == "non-vegetarian":
+            filtered = [it for it in filtered if not it["veg"]]
+        else:
+            filtered = [it for it in filtered if it["category"].lower() == cat_l]
+
+    if veg == "true":
+        filtered = [it for it in filtered if it["veg"]]
+    elif veg == "false":
+        filtered = [it for it in filtered if not it["veg"]]
+
+    if q and q.strip():
+        ql = q.strip().lower()
+        filtered = [
+            it for it in filtered
+            if ql in it["item_name"].lower()
+            or ql in it["category"].lower()
+            or ql in it["restaurant_name"].lower()
+            or ql in (it.get("description") or "").lower()
+        ]
+
+    # Show currently open items first, then sorted by price
+    filtered.sort(key=lambda it: (not it["is_open"], it["total"]))
+
+    preferred_order = [
+        "Karnataka", "South Indian", "North Indian", "Chinese", "Italian", "Mexican",
+        "Fast Food", "Street Food", "Biryani", "Pizza", "Burgers", "Sandwiches",
+        "Rolls & Wraps", "Bakery", "Cakes & Desserts", "Ice Cream", "Juices",
+        "Milkshakes", "Tea & Coffee", "Soft Drinks", "Mocktails",
+    ]
+    all_cats = preferred_order + sorted(c for c in category_counts if c not in preferred_order)
+    ordered_cats = [
+        {"name": c, "count": category_counts.get(c, 0)}
+        for c in all_cats
+        if category_counts.get(c, 0) > 0
+    ]
+
+    return {
+        "total_items": len(raw_items),
+        "filtered_count": len(filtered),
+        "categories": ordered_cats,
+        "items": filtered,
+        "references": [
+            {"name": "Swiggy", "url": "https://www.swiggy.com/"},
+            {"name": "Zomato", "url": "https://www.zomato.com/"},
+        ],
+    }
 
 
 @app.get("/menu-items")

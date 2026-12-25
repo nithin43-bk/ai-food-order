@@ -237,5 +237,31 @@ class TestImageFoodSearch(unittest.TestCase):
         self.assertGreaterEqual(report["available_count"], 1)
 
 
+class TestComprehensiveMenuCategories(unittest.TestCase):
+    def test_all_requested_categories_covered(self):
+        cats = set()
+        has_veg = False
+        has_nonveg = False
+        for r in load_restaurants():
+            for item in r["menu"]:
+                cats.add(item["category"])
+                if item["veg"]:
+                    has_veg = True
+                else:
+                    has_nonveg = True
+
+        required = {
+            "Karnataka", "South Indian", "North Indian", "Chinese", "Italian",
+            "Mexican", "Fast Food", "Street Food", "Biryani", "Pizza",
+            "Burgers", "Sandwiches", "Rolls & Wraps", "Bakery",
+            "Cakes & Desserts", "Ice Cream", "Juices", "Milkshakes",
+            "Tea & Coffee", "Soft Drinks", "Mocktails",
+        }
+        missing = required - cats
+        self.assertEqual(missing, set(), f"Missing categories: {missing}")
+        self.assertTrue(has_veg)
+        self.assertTrue(has_nonveg)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

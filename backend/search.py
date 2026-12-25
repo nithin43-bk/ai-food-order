@@ -155,6 +155,7 @@ def _build_result(restaurant: dict, item: dict) -> dict:
         "num_ratings": restaurant["num_ratings"],
         "delivery_time_mins": restaurant["delivery_time_mins"],
         "opening_hours": restaurant["opening_hours"],
+        "description": item.get("description", ""),
     }
 
 
