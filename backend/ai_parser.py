@@ -18,8 +18,10 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from local_ai import parse_with_local_ai
 from pricing import compare_food_options, print_comparison
 from recipes import get_dish_preparation
+from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick
 
 # Load environment variables from backend/.env
 ENV_PATH = Path(__file__).parent / ".env"
@@ -186,25 +188,38 @@ def parse_user_message(message: str) -> dict:
         )
 
     # 1. Prefer OpenAI ChatGPT if OPENAI_API_KEY is configured
-    openai_parsed = _try_openai_parse(clean_message)
-    if openai_parsed is not None:
-        return _clean_parsed_output(openai_parsed)
+    try:
+        openai_parsed = _try_openai_parse(clean_message)
+        if openai_parsed is not None:
+            res = _clean_parsed_output(openai_parsed)
+            res["model"] = "openai_chatgpt"
+            return res
+    except Exception:
+        pass
 
-    # 2. Otherwise use Gemini API (GEMINI_API_KEY)
-    client = _get_client()
-    response = client.models.generate_content(
-        model=DEFAULT_MODEL,
-        contents=f"User message: {clean_message}",
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            response_mime_type="application/json",
-            temperature=0.1,
-        ),
-    )
+    # 2. Otherwise use Gemini API if a valid GEMINI_API_KEY is configured
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if api_key and api_key != "your_gemini_api_key_here" and api_key.startswith("AIza"):
+        try:
+            client = _get_client()
+            response = client.models.generate_content(
+                model=DEFAULT_MODEL,
+                contents=f"User message: {clean_message}",
+                config=types.GenerateContentConfig(
+                    system_instruction=SYSTEM_PROMPT,
+                    response_mime_type="application/json",
+                    temperature=0.1,
+                ),
+            )
+            raw_text = (response.text or "").strip()
+            res = _clean_parsed_output(json.loads(raw_text))
+            res["model"] = "gemini_api"
+            return res
+        except Exception:
+            pass
 
-    raw_text = (response.text or "").strip()
-    parsed = json.loads(raw_text)
-    return _clean_parsed_output(parsed)
+    # 3. Seamless fallback to our trained local TF-IDF Cosine AI model (zero API key needed!)
+    return parse_with_local_ai(clean_message)
 
 
 def handle_food_query(
@@ -223,20 +238,50 @@ def handle_food_query(
     parsed = parse_user_message(message)
 
     if not parsed["is_food_request"] or parsed["intent"] == "off_topic":
-        return {"parsed": parsed, "comparison": None, "recipe": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
 
     if parsed["intent"] == "recipe":
         dish_name = parsed["dish"] or (last_ordered_dish.strip() if last_ordered_dish else "")
         if not dish_name:
-            return {"parsed": parsed, "comparison": None, "recipe": None}
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
         recipe = get_dish_preparation(dish_name, language=parsed["language"])
-        return {"parsed": parsed, "comparison": None, "recipe": recipe}
+        return {"parsed": parsed, "comparison": None, "recipe": recipe, "combo": None, "surprise": None, "nutrition": None}
+
+    if parsed["intent"] == "combo":
+        try:
+            combo = build_smart_combo(
+                budget=float(parsed["budget"] or 350.0),
+                veg_only=bool(parsed["veg_only"]),
+                check_time=check_time,
+            )
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": combo, "surprise": None, "nutrition": None}
+        except ValueError:
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
+
+    if parsed["intent"] == "surprise":
+        try:
+            surprise = get_surprise_pick(
+                mood="spicy" if "spicy" in message.lower() else ("sweet" if "sweet" in message.lower() else ("karnataka" if "karnataka" in message.lower() else "any")),
+                veg_only=bool(parsed["veg_only"]),
+                max_budget=parsed["budget"],
+                check_time=check_time,
+            )
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": surprise, "nutrition": None}
+        except ValueError:
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
+
+    if parsed["intent"] == "nutrition":
+        dish_name = parsed["dish"] or (last_ordered_dish.strip() if last_ordered_dish else "")
+        if not dish_name:
+            return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
+        nutr = estimate_nutrition(dish_name)
+        return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": nutr}
 
     if parsed["intent"] in ("casual_chat", "confirm_order", "cancel_order"):
-        return {"parsed": parsed, "comparison": None, "recipe": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
 
     if not parsed["dish"]:
-        return {"parsed": parsed, "comparison": None, "recipe": None}
+        return {"parsed": parsed, "comparison": None, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
 
     comparison = compare_food_options(
         query=parsed["dish"],
@@ -246,7 +291,7 @@ def handle_food_query(
         check_time=check_time,
         user_location=user_location,
     )
-    return {"parsed": parsed, "comparison": comparison, "recipe": None}
+    return {"parsed": parsed, "comparison": comparison, "recipe": None, "combo": None, "surprise": None, "nutrition": None}
 
 
 if __name__ == "__main__":

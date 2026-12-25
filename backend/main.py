@@ -30,6 +30,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from ai_parser import handle_food_query  # noqa: E402
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
+from local_ai import add_training_example, get_ai_status  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
@@ -124,6 +125,11 @@ def _find_exact_open_item(restaurant_name: str, app_name: str, item_name: str, c
 class LearnRequest(BaseModel):
     alias: str = Field(..., min_length=2, description="New food name/spelling/Kanglish word to remember")
     target_dish: str = Field(..., min_length=2, description="Existing dish name from dummy Swiggy/Zomato JSON")
+
+
+class TrainAiRequest(BaseModel):
+    text: str = Field(..., min_length=2, description="Sample user message in any language")
+    intent: str = Field(..., description="One of: search, recipe, combo, surprise, nutrition, casual_chat, off_topic")
 
 
 class RecipeRequest(BaseModel):
@@ -326,6 +332,9 @@ def chat_endpoint(payload: ChatRequest) -> dict:
         "parsed": parsed,
         "comparison": comparison,
         "recipe": recipe,
+        "combo": result.get("combo"),
+        "surprise": result.get("surprise"),
+        "nutrition": result.get("nutrition"),
     }
 
 
@@ -695,6 +704,21 @@ def nutrition_endpoint(dish: str, category: str = "") -> dict:
     if not dish.strip():
         raise HTTPException(status_code=400, detail="Dish name is required.")
     return estimate_nutrition(dish.strip(), category=category)
+
+
+@app.get("/ai-status")
+def ai_status_endpoint() -> dict:
+    """Return live stats & 5-fold cross-validation accuracy of the trained local AI model."""
+    return get_ai_status()
+
+
+@app.post("/ai-train")
+def ai_train_endpoint(payload: TrainAiRequest) -> dict:
+    """Add a new labeled training example and immediately retrain the local TF-IDF AI model."""
+    try:
+        return add_training_example(payload.text, payload.intent)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
 
 
 @app.get("/orders")

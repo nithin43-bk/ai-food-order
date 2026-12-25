@@ -1511,11 +1511,97 @@
           if (data.parsed && data.parsed.language && LOCALE[data.parsed.language]) {
             activeLang = data.parsed.language;
           }
+          const modelLabel = data.parsed && data.parsed.model === 'local_tfidf_ai'
+            ? `Trained Local AI (${Math.round((data.parsed.confidence || 0) * 100)}% conf)`
+            : (data.parsed && data.parsed.model === 'openai_chatgpt' ? 'Powered by ChatGPT API' : 'Powered by Gemini AI');
           if (data.recipe) {
             renderRecipeDataInto(botBody, data.recipe, data.reply_message);
             return;
           }
-          renderComparisonInto(botBody, data.comparison, checkTime, data.reply_message, 'Powered by Gemini AI');
+          if (data.combo) {
+            const cb = data.combo;
+            const rows = cb.items.map((it, i) => `
+              <div style="display:flex;gap:8px;align-items:center;padding:8px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--border);">
+                <img src="${it.image_url}" alt="${it.item_name}" style="width:52px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;">
+                  <span class="tag" style="font-size:9.5px;padding:2px 6px;">${cb.roles[i]}</span>
+                  <div style="font-size:13px;font-weight:700;margin-top:2px;">${it.item_name}</div>
+                  <div class="subtle">${it.restaurant_name} [${it.app}]</div>
+                </div>
+                <span style="font-weight:700;color:var(--price);">Rs.${Number(it.total).toFixed(2)}</span>
+              </div>
+            `).join('');
+            botBody.innerHTML = `
+              <div class="bot-text">${data.reply_message}</div>
+              <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+                ${rows}
+                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--border);">
+                  <span class="price" style="font-size:16px;">Rs.${Number(cb.total).toFixed(2)}</span>
+                  <button type="button" class="btn-select chat-cb-add">+ Add Combo to Cart</button>
+                </div>
+              </div>
+              <div class="subtle">${modelLabel}</div>
+            `;
+            botBody.querySelector('.chat-cb-add').onclick = () => { cb.items.forEach(it => addToCart(it)); openCartSheet(); };
+            return;
+          }
+          if (data.surprise) {
+            const it = data.surprise.item;
+            const appCls = it.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+            botBody.innerHTML = `
+              <div class="bot-text">${data.reply_message}</div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span class="tag">${data.surprise.reason}</span>
+                  <span class="app-pill ${appCls}">${it.app}</span>
+                </div>
+                <div class="rest-name">${it.item_name}</div>
+                <div class="subtle">${it.restaurant_name} • ★ ${it.rating} • ${it.delivery_time_mins} mins</div>
+                <div class="card-bottom">
+                  <span class="price">Rs.${Number(it.total).toFixed(2)}</span>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn-cancel chat-sp-cart" style="padding:6px 11px;border-radius:999px;font-size:12px;cursor:pointer;">+ Cart</button>
+                    <button type="button" class="btn-select chat-sp-order">Order Now</button>
+                  </div>
+                </div>
+              </div>
+              <div class="subtle">${modelLabel}</div>
+            `;
+            botBody.querySelector('.chat-sp-cart').onclick = () => addToCart(it);
+            botBody.querySelector('.chat-sp-order').onclick = () => openSheet(it);
+            return;
+          }
+          if (data.nutrition) {
+            const n = data.nutrition;
+            botBody.innerHTML = `
+              <div class="bot-text">${data.reply_message}</div>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <strong>🥗 ${n.dish}</strong><span class="tag">${n.tag}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;">
+                  <div class="order-item" style="padding:6px 2px;"><div style="font-weight:800;color:var(--price);">${n.calories_kcal}</div><div class="subtle" style="font-size:10px;">kcal</div></div>
+                  <div class="order-item" style="padding:6px 2px;"><div style="font-weight:800;color:#6ee7b7;">${n.protein_g}g</div><div class="subtle" style="font-size:10px;">Prot</div></div>
+                  <div class="order-item" style="padding:6px 2px;"><div style="font-weight:800;color:#60a5fa;">${n.carbs_g}g</div><div class="subtle" style="font-size:10px;">Carb</div></div>
+                  <div class="order-item" style="padding:6px 2px;"><div style="font-weight:800;color:#fb7185;">${n.fat_g}g</div><div class="subtle" style="font-size:10px;">Fat</div></div>
+                  <div class="order-item" style="padding:6px 2px;"><div style="font-weight:800;color:#c084fc;">${n.fiber_g}g</div><div class="subtle" style="font-size:10px;">Fiber</div></div>
+                </div>
+                <div class="subtle" style="margin-top:6px;">${n.note}</div>
+              </div>
+              <div class="subtle">${modelLabel}</div>
+            `;
+            return;
+          }
+          renderComparisonInto(botBody, data.comparison, checkTime, data.reply_message, modelLabel);
+          if (data.parsed && data.parsed.intent === 'casual_chat' && /(bore|bored|time ?pass|game|ಬೋರ್|बोर)/i.test(message)) {
+            const gBtn = document.createElement('button');
+            gBtn.type = 'button';
+            gBtn.className = 'btn-select';
+            gBtn.style.cssText = 'align-self:flex-start;padding:9px 16px;';
+            gBtn.textContent = '🎮 Open 7 Mini-Games';
+            gBtn.onclick = () => openGameArcade(lastOrdered || 'Your Food');
+            botBody.appendChild(gBtn);
+          }
           return;
         }
 
@@ -3356,8 +3442,12 @@
 
       try {
         const ct = document.getElementById('fTime').value.trim();
-        const res = await fetch(ct ? `/analytics?check_time=${encodeURIComponent(ct)}` : '/analytics');
+        const [res, aiRes] = await Promise.all([
+          fetch(ct ? `/analytics?check_time=${encodeURIComponent(ct)}` : '/analytics'),
+          fetch('/ai-status'),
+        ]);
         const d = await res.json();
+        const ai = await aiRes.json();
         const dealsHtml = (d.top_deals || []).map(deal => `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);font-size:12px;">
             <div>
@@ -3378,7 +3468,22 @@
             <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--accent);">${d.open_restaurants}/${d.total_restaurants}</div><div class="subtle">Open Now</div></div>
             <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;">${d.learned_aliases}</div><div class="subtle">Learned Aliases</div></div>
             <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;">${d.orders_placed}</div><div class="subtle">Demo Orders</div></div>
-            <div class="order-item" style="text-align:center;"><div style="font-size:16px;font-weight:800;color:${d.ai_configured ? '#6ee7b7' : '#fde68a'};">${d.ai_configured ? 'Active' : 'Fallback'}</div><div class="subtle">AI Vision Key</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:17px;font-weight:800;color:#6ee7b7;">${ai.cv_accuracy_pct}%</div><div class="subtle">AI CV Acc.</div></div>
+          </div>
+          <div class="order-item" style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong style="font-size:12.5px;">🤖 Trained Local NLP Model</strong>
+              <span class="tag">${ai.training_examples} examples • ${ai.vocab_size} vocab</span>
+            </div>
+            <div class="subtle" style="margin-top:4px;">${ai.model} • Train: <strong>${ai.training_accuracy_pct}%</strong> • 5-Fold CV: <strong>${ai.cv_accuracy_pct}%</strong></div>
+            <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
+              <input id="aiTrainTxt" placeholder="Teach AI new phrase..." style="flex:1;min-width:140px;margin:0;padding:7px 9px;font-size:12px;" />
+              <select id="aiTrainIntent" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:6px;font-size:12px;">
+                ${['search','recipe','combo','surprise','nutrition','casual_chat','off_topic'].map(i => `<option value="${i}">${i}</option>`).join('')}
+              </select>
+              <button type="button" id="aiTrainBtn" class="btn-select" style="padding:7px 12px;font-size:12px;">Train</button>
+            </div>
+            <div id="aiTrainMsg" class="subtle" style="margin-top:4px;color:#6ee7b7;"></div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
             ${['Swiggy', 'Zomato'].map(name => {
@@ -3395,6 +3500,26 @@
           <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Top Live Discount Deals</div>
           <div style="display:flex;flex-direction:column;gap:6px;">${dealsHtml}</div>
         `;
+        overlay.querySelector('#aiTrainBtn').onclick = async () => {
+          const txt = overlay.querySelector('#aiTrainTxt').value.trim();
+          const intent = overlay.querySelector('#aiTrainIntent').value;
+          const msg = overlay.querySelector('#aiTrainMsg');
+          if (!txt) return;
+          try {
+            const tr = await fetch('/ai-train', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ text: txt, intent }),
+            });
+            const td = await tr.json();
+            if (!tr.ok) throw new Error(td.detail || 'Train failed');
+            overlay.querySelector('#aiTrainTxt').value = '';
+            msg.textContent = `✓ Retrained! ${td.training_examples} examples • 5-Fold CV: ${td.cv_accuracy_pct}%`;
+          } catch (e) {
+            msg.style.color = '#fca5a5';
+            msg.textContent = e.message;
+          }
+        };
       } catch (err) {
         overlay.querySelector('#dashBody').textContent = `Could not load analytics: ${err.message}`;
       }

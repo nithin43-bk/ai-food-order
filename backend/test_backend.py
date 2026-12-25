@@ -313,5 +313,44 @@ class TestProFeatures(unittest.TestCase):
         self.assertIn("Approximate", n["note"])
 
 
+class TestLocalTrainedAI(unittest.TestCase):
+    def test_model_cv_accuracy_is_high(self):
+        from local_ai import get_ai_status
+
+        status = get_ai_status()
+        self.assertGreaterEqual(status["training_examples"], 150)
+        self.assertGreaterEqual(status["cv_accuracy_pct"], 85.0)
+
+    def test_multilingual_intents_and_entities(self):
+        from local_ai import parse_with_local_ai
+
+        s1 = parse_with_local_ai("eradu chicken biryani, 400 olage")
+        self.assertEqual(s1["intent"], "search")
+        self.assertEqual(s1["quantity"], 2)
+        self.assertEqual(s1["budget"], 400.0)
+        self.assertEqual(s1["language"], "kanglish")
+
+        r1 = parse_with_local_ai("ರಾಗಿ ಮುದ್ದೆ ಹೇಗೆ ಮಾಡುವುದು")
+        self.assertEqual(r1["intent"], "recipe")
+        self.assertEqual(r1["language"], "kannada")
+
+        c1 = parse_with_local_ai("suggest a veg combo under 350")
+        self.assertEqual(c1["intent"], "combo")
+        self.assertEqual(c1["budget"], 350.0)
+
+        p1 = parse_with_local_ai("surprise me with spicy food")
+        self.assertEqual(p1["intent"], "surprise")
+
+        n1 = parse_with_local_ai("calories in ragi mudde")
+        self.assertEqual(n1["intent"], "nutrition")
+
+        g1 = parse_with_local_ai("bore agtide time pass madona")
+        self.assertEqual(g1["intent"], "casual_chat")
+
+        o1 = parse_with_local_ai("write python code to sort array")
+        self.assertEqual(o1["intent"], "off_topic")
+        self.assertFalse(o1["is_food_request"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
