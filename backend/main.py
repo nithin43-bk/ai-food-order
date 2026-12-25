@@ -29,6 +29,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from ai_parser import handle_food_query  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
+from recipes import get_dish_preparation  # noqa: E402
 from search import (  # noqa: E402
     _build_result,
     get_all_menu_item_names,
@@ -119,6 +120,11 @@ def _find_exact_open_item(restaurant_name: str, app_name: str, item_name: str, c
 class LearnRequest(BaseModel):
     alias: str = Field(..., min_length=2, description="New food name/spelling/Kanglish word to remember")
     target_dish: str = Field(..., min_length=2, description="Existing dish name from dummy Swiggy/Zomato JSON")
+
+
+class RecipeRequest(BaseModel):
+    dish: str = Field(..., min_length=2, description="Ordered dish name to explain step-by-step preparation")
+    language: str = Field(default="english", description="Preferred reply language")
 
 
 @app.get("/")
@@ -361,6 +367,15 @@ def learn_alias_endpoint(payload: LearnRequest) -> dict:
     """
     try:
         return learn_alias(payload.alias, payload.target_dish)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/recipe")
+def recipe_endpoint(payload: RecipeRequest) -> dict:
+    """Return step-by-step preparation instructions for an ordered dish."""
+    try:
+        return get_dish_preparation(payload.dish, language=payload.language)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err))
 

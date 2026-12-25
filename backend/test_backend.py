@@ -179,5 +179,21 @@ class TestStep3ParserValidationOptional(unittest.TestCase):
         self.assertIsNone(cleaned["budget"])
 
 
+class TestStepByStepRecipe(unittest.TestCase):
+    def test_builtin_recipe_has_steps(self):
+        from recipes import get_dish_preparation
+
+        rec = get_dish_preparation("Ragi Mudde")
+        self.assertEqual(rec["dish"], "Ragi Mudde")
+        self.assertGreaterEqual(len(rec["steps"]), 4)
+        self.assertGreaterEqual(len(rec["ingredients"]), 2)
+
+    def test_fallback_recipe_works_for_any_dish(self):
+        from recipes import get_dish_preparation
+
+        rec = get_dish_preparation("Belgaum Kunda")
+        self.assertGreaterEqual(len(rec["steps"]), 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1197,6 +1197,25 @@
       const userLocation = getActiveLocation() || null;
       activeLang = detectLanguage(message);
       sendBtn.disabled = true;
+
+      // Detect "how is my ordered food prepared?" questions in English, Kanglish, Kannada, Hindi, etc.
+      const lowerMsg = message.toLowerCase();
+      const isRecipeAsk = /(how.*(made|make|prep|cook|ready)|recipe|preparation|steps to|hege.*(ready|mad|maad|prepare)|heyge|madodu|maadodu|ಹೇಗೆ|ರೆಸಿಪಿ|kaise ban|banane ka|विधि|எப்படி|ఎలా|എങ്ങനെ)/.test(lowerMsg);
+      if (isRecipeAsk) {
+        const botBody = showThinking();
+        const dishToExplain = (localStorage.getItem('last_ordered_dish') || '').trim();
+        if (!dishToExplain) {
+          botBody.innerHTML = `<div class="bot-text">You haven't placed a dummy order yet! Order any dish first, then tap <strong>"How is it prepared?"</strong> or ask me here.</div>`;
+          sendBtn.disabled = false;
+          scrollBottom();
+          return;
+        }
+        await showRecipeCard(botBody, dishToExplain);
+        sendBtn.disabled = false;
+        scrollBottom();
+        return;
+      }
+
       const botBody = showThinking();
 
       try {
@@ -1416,6 +1435,8 @@
         if (!res.ok) throw new Error(receipt.detail || 'Order failed');
         closeSheet();
 
+        const orderedDish = receipt.item.item_name;
+        localStorage.setItem('last_ordered_dish', orderedDish);
         const body = createBotRow();
         body.innerHTML = `
           <div class="bot-text">${t('confirmed')}</div>
@@ -1426,8 +1447,16 @@
             <div>${t('deliverTo')}: ${receipt.location}</div>
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
             <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+            <button type="button" class="recipe-trigger" style="margin-top:10px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12.5px;font-weight:700;cursor:pointer;">
+              👨‍🍳 How is ${orderedDish} prepared? (Step-by-step)
+            </button>
           </div>
         `;
+        body.querySelector('.recipe-trigger').onclick = async () => {
+          addUserMessage(`How is ${orderedDish} prepared?`);
+          const rBody = showThinking();
+          await showRecipeCard(rBody, orderedDish);
+        };
         scrollBottom();
       } catch (err) {
         errEl.textContent = err.message;
@@ -1525,6 +1554,54 @@
       } catch {
         el.innerHTML = '<div class="subtle">Could not load learned list.</div>';
       }
+    }
+
+    async function showRecipeCard(body, dish) {
+      try {
+        const res = await fetch('/recipe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ dish, language: activeLang }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Could not load preparation steps');
+
+        const ingredientsHtml = (data.ingredients || [])
+          .map(ing => `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;">${ing}</span>`)
+          .join('');
+        const stepsHtml = (data.steps || [])
+          .map((step, i) => `
+            <div style="display:flex;gap:9px;align-items:flex-start;">
+              <span style="min-width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex-shrink:0;margin-top:1px;">${i + 1}</span>
+              <span style="font-size:13px;color:#e5e7eb;line-height:1.45;">${step}</span>
+            </div>
+          `)
+          .join('');
+        const srcLabel = data.source === 'gemini'
+          ? 'Powered by Gemini AI'
+          : data.source === 'builtin'
+            ? 'Traditional step-by-step recipe'
+            : 'General preparation guide (add GEMINI_API_KEY for full language recipe)';
+
+        body.innerHTML = `
+          <div class="bot-text">Here is how <strong>${data.dish}</strong> is prepared step by step:</div>
+          <div style="background:linear-gradient(180deg,rgba(245,158,11,0.10),rgba(255,255,255,0.03));border:1px solid rgba(245,158,11,0.32);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:15.5px;color:#fff;">👨‍🍳 ${data.dish}</strong>
+              <span class="tag">⏱ ${data.prep_time}</span>
+            </div>
+            ${ingredientsHtml ? `<div><div style="font-size:11px;color:#9ca3af;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">Key Ingredients</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${ingredientsHtml}</div></div>` : ''}
+            <div>
+              <div style="font-size:11px;color:#9ca3af;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;">Preparation Steps</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}</div>
+            </div>
+            <div class="subtle">${srcLabel}</div>
+          </div>
+        `;
+      } catch (err) {
+        body.innerHTML = `<div class="bot-text err">Error: ${err.message}</div>`;
+      }
+      scrollBottom();
     }
 
     async function loadOrders() {
