@@ -262,11 +262,22 @@ def simulate_meal_twin(
     }
 
     # Find a genuinely better real open alternative ("Better Twin Swap")
+    # Avoid swapping a main dish for a drink, ice cream, or dessert.
+    non_meal_cats = {
+        "beverages", "drinks", "tea & coffee", "soft drinks", "mocktails", "juices",
+        "milkshakes", "ice cream", "cakes & desserts", "desserts", "sweets", "bakery",
+        "snacks", "sides", "accompaniments", "chutney",
+    }
+    sel_cat = str(selected.get("category", "")).lower()
+    sel_is_meal = sel_cat not in non_meal_cats
+
     swap = None
     open_pool = _open_priced_items(check_time=check_time, veg_only=(veg_preference == "veg"))
     best_gain = -1.0
     for cand in open_pool:
         if cand["item_name"].lower() == selected["item_name"].lower():
+            continue
+        if sel_is_meal and str(cand.get("category", "")).lower() in non_meal_cats:
             continue
         c_priced = _attach_visual_and_desc(calculate_price(cand, qty))
         c_nut = estimate_nutrition(c_priced["item_name"], category=c_priced.get("category", ""))
