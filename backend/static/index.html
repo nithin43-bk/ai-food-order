@@ -1490,9 +1490,14 @@
             <div>${t('deliverTo')}: ${receipt.location}</div>
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
             <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
-            <button type="button" class="recipe-trigger" style="margin-top:10px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12.5px;font-weight:700;cursor:pointer;">
-              👨‍🍳 How is ${orderedDish} prepared? (Step-by-step)
-            </button>
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="recipe-trigger" style="flex:1;min-width:140px;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;">
+                👨‍🍳 How is it prepared?
+              </button>
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:130px;padding:9px 12px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:12px;font-weight:700;text-align:center;text-decoration:none;">
+                Ask ChatGPT ↗
+              </a>
+            </div>
           </div>
         `;
         body.querySelector('.recipe-trigger').onclick = async () => {
@@ -1599,6 +1604,11 @@
       }
     }
 
+    function buildChatGptUrl(dish, lang) {
+      const prompt = `Explain step-by-step how to prepare ${dish} (ingredients, cooking steps, and tips) in ${lang || 'english'}.`;
+      return `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+    }
+
     function renderRecipeDataInto(body, data, introText) {
       const ingredientsHtml = (data.ingredients || [])
         .map(ing => `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;">${ing}</span>`)
@@ -1611,11 +1621,13 @@
           </div>
         `)
         .join('');
-      const srcLabel = data.source === 'gemini'
-        ? 'Powered by Gemini AI'
-        : data.source === 'builtin'
-          ? `Traditional recipe • Language: ${activeLang}`
-          : `General preparation guide • Add GEMINI_API_KEY in Render for full ${activeLang} steps`;
+      const srcLabel = data.source === 'chatgpt'
+        ? 'Powered by ChatGPT (OpenAI API)'
+        : data.source === 'gemini'
+          ? 'Powered by Gemini AI'
+          : data.source === 'builtin'
+            ? `Traditional recipe • Language: ${activeLang}`
+            : `General preparation guide • Tap Ask ChatGPT for full ${activeLang} steps`;
 
       body.innerHTML = `
         <div class="bot-text">${introText || t('recipeIntro')(data.dish)}</div>
@@ -1629,7 +1641,10 @@
             <div style="font-size:11px;color:#9ca3af;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;">${t('stepsLbl')}</div>
             <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}</div>
           </div>
-          <div class="subtle">${srcLabel}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="subtle">${srcLabel}</div>
+            <a href="${buildChatGptUrl(data.dish, activeLang)}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:#6ee7b7;text-decoration:none;border:1px solid rgba(16,185,129,0.4);padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.12);">Ask ChatGPT ↗</a>
+          </div>
         </div>
       `;
       scrollBottom();

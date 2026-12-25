@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
@@ -138,8 +139,36 @@ def _clean_parsed_output(data: dict) -> dict:
     }
 
 
+def _try_openai_parse(clean_message: str) -> dict | None:
+    """Use OpenAI ChatGPT API when OPENAI_API_KEY is set on the backend."""
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+    resp = requests.post(
+        "https://api.openai.com/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "temperature": 0.1,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": f"User message: {clean_message}"},
+            ],
+        },
+        timeout=20,
+    )
+    resp.raise_for_status()
+    content = resp.json()["choices"][0]["message"]["content"]
+    return json.loads((content or "").strip())
+
+
 def parse_user_message(message: str) -> dict:
-    """Send user message to Gemini and return clean structured JSON."""
+    """Send user message to ChatGPT (if OPENAI_API_KEY set) or Gemini and return clean JSON."""
     clean_message = message.strip()
     if not clean_message:
         return _clean_parsed_output(
@@ -151,6 +180,12 @@ def parse_user_message(message: str) -> dict:
             }
         )
 
+    # 1. Prefer OpenAI ChatGPT if OPENAI_API_KEY is configured
+    openai_parsed = _try_openai_parse(clean_message)
+    if openai_parsed is not None:
+        return _clean_parsed_output(openai_parsed)
+
+    # 2. Otherwise use Gemini API (GEMINI_API_KEY)
     client = _get_client()
     response = client.models.generate_content(
         model=DEFAULT_MODEL,

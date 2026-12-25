@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 
+import requests
 from dotenv import load_dotenv
 
 ENV_PATH = Path(__file__).parent / ".env"
@@ -387,13 +388,57 @@ def _try_gemini_recipe(dish: str, language: str) -> dict | None:
     return None
 
 
+def _try_openai_recipe(dish: str, language: str) -> dict | None:
+    """Use OpenAI ChatGPT API when OPENAI_API_KEY is configured."""
+    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    try:
+        model = os.getenv("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+        prompt = (
+            f"Give clear, authentic step-by-step home/restaurant preparation instructions for '{dish}'. "
+            f"Write strictly in the language '{language}' (simple natural words). "
+            'Return ONLY JSON with keys: {"prep_time": string, "ingredients": [strings], "steps": [strings (5 to 6 concise steps)]}.'
+        )
+        resp = requests.post(
+            "https://api.openai.com/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "temperature": 0.3,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=20,
+        )
+        resp.raise_for_status()
+        data = json.loads(resp.json()["choices"][0]["message"]["content"])
+        if isinstance(data, dict) and data.get("steps"):
+            return {
+                "dish": dish,
+                "language": language,
+                "prep_time": str(data.get("prep_time") or "30 mins"),
+                "ingredients": [str(i) for i in (data.get("ingredients") or [])][:10],
+                "steps": [str(s) for s in (data.get("steps") or [])][:8],
+                "source": "chatgpt",
+            }
+    except Exception:
+        pass
+    return None
+
+
 def get_dish_preparation(dish: str, language: str = "english") -> dict:
     """Return step-by-step preparation info for a dish."""
     clean_dish = dish.strip()
     if not clean_dish:
         raise ValueError("Dish name is required.")
 
-    # 1. Use Gemini when API key is configured (supports any world language!)
+    # 1. Prefer OpenAI ChatGPT when OPENAI_API_KEY is configured
+    chatgpt_data = _try_openai_recipe(clean_dish, language)
+    if chatgpt_data:
+        return chatgpt_data
+
+    # 2. Otherwise use Gemini when GEMINI_API_KEY is configured (supports any world language!)
     gemini_data = _try_gemini_recipe(clean_dish, language)
     if gemini_data:
         return gemini_data
