@@ -141,7 +141,62 @@ def health_check() -> dict:
 def reverse_geocode_endpoint(lat: float, lon: float) -> dict:
     """
     Convert exact phone GPS coordinates (lat, lon) into a readable street/area/city address.
+    Uses multiple free providers so cloud hosting (Render) never falls back to raw numbers.
     """
+    def _unique_join(values: list[str]) -> str:
+        seen = []
+        for v in values:
+            clean = (v or "").strip()
+            if clean and clean.lower() not in [s.lower() for s in seen]:
+                seen.append(clean)
+        return ", ".join(seen[:5])
+
+    # 1. Photon (OpenStreetMap-based, cloud-friendly)
+    try:
+        resp = requests.get(
+            "https://photon.komoot.io/reverse",
+            params={"lat": lat, "lon": lon, "lang": "en"},
+            headers={"User-Agent": "AIFoodOrderApp/1.0"},
+            timeout=6,
+        )
+        if resp.status_code == 200:
+            feats = (resp.json().get("features") or [])
+            if feats:
+                p = feats[0].get("properties") or {}
+                label = _unique_join([
+                    p.get("name", ""),
+                    p.get("street", ""),
+                    p.get("district", ""),
+                    p.get("city", ""),
+                    p.get("state", ""),
+                    p.get("postcode", ""),
+                ])
+                if label:
+                    return {"success": True, "location": label, "source": "photon", "lat": lat, "lon": lon}
+    except Exception:
+        pass
+
+    # 2. BigDataCloud (free, no key, allows cloud IPs reliably)
+    try:
+        resp = requests.get(
+            "https://api.bigdatacloud.net/data/reverse-geocode-client",
+            params={"latitude": lat, "longitude": lon, "localityLanguage": "en"},
+            timeout=6,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            label = _unique_join([
+                data.get("locality", ""),
+                data.get("city", ""),
+                data.get("principalSubdivision", ""),
+                data.get("postcode", ""),
+            ])
+            if label:
+                return {"success": True, "location": label, "source": "bigdatacloud", "lat": lat, "lon": lon}
+    except Exception:
+        pass
+
+    # 3. OpenStreetMap Nominatim (great for local PC)
     try:
         resp = requests.get(
             "https://nominatim.openstreetmap.org/reverse",
@@ -149,18 +204,24 @@ def reverse_geocode_endpoint(lat: float, lon: float) -> dict:
             headers={"User-Agent": "AIFoodOrderCollegeProject/1.0"},
             timeout=6,
         )
-        resp.raise_for_status()
-        data = resp.json()
-        addr = data.get("address") or {}
-        parts = []
-        for key in ("road", "neighbourhood", "suburb", "village", "town", "city", "state_district", "postcode"):
-            val = (addr.get(key) or "").strip()
-            if val and val not in parts:
-                parts.append(val)
-        label = ", ".join(parts[:5]) if parts else (data.get("display_name") or f"{lat:.5f}, {lon:.5f}")
-        return {"success": True, "location": label, "lat": lat, "lon": lon}
+        if resp.status_code == 200:
+            data = resp.json()
+            addr = data.get("address") or {}
+            label = _unique_join([
+                addr.get("road", ""),
+                addr.get("neighbourhood", ""),
+                addr.get("suburb", ""),
+                addr.get("village", ""),
+                addr.get("town", ""),
+                addr.get("city", ""),
+                addr.get("postcode", ""),
+            ])
+            if label:
+                return {"success": True, "location": label, "source": "nominatim", "lat": lat, "lon": lon}
     except Exception:
-        return {"success": True, "location": f"Lat {lat:.5f}, Lng {lon:.5f}", "lat": lat, "lon": lon}
+        pass
+
+    return {"success": False, "location": "", "source": "none", "lat": lat, "lon": lon}
 
 
 @app.get("/detect-location")

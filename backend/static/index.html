@@ -1297,19 +1297,55 @@
         async (pos) => {
           const lat = pos.coords.latitude.toFixed(5);
           const lon = pos.coords.longitude.toFixed(5);
-          let label = `Lat ${lat}, Lng ${lon}`;
+          let label = '';
+
+          // 1. Try backend multi-provider reverse geocode
           try {
             const res = await fetch(`/reverse-geocode?lat=${lat}&lon=${lon}`);
             if (res.ok) {
               const data = await res.json();
-              if (data.location) label = data.location;
+              if (data.location && !data.location.startsWith('Lat ')) {
+                label = data.location;
+              }
             }
           } catch {}
-          locInput.value = label;
-          localStorage.setItem('saved_location', label);
-          updateLocBar();
-          statusEl.textContent = '✓ Exact live GPS location detected!';
-          gpsBtn.textContent = '📍 Auto Detect';
+
+          // 2. Fallback directly from phone browser to BigDataCloud (always returns words, never numbers)
+          if (!label) {
+            try {
+              const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+              if (res.ok) {
+                const d = await res.json();
+                const parts = [d.locality, d.city, d.principalSubdivision, d.postcode]
+                  .filter(Boolean)
+                  .filter((v, i, arr) => arr.indexOf(v) === i);
+                if (parts.length) label = parts.join(', ');
+              }
+            } catch {}
+          }
+
+          // 3. Fallback directly to OpenStreetMap Nominatim from phone browser for street name
+          if (!label) {
+            try {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`);
+              if (res.ok) {
+                const d = await res.json();
+                if (d.display_name) {
+                  label = d.display_name.split(',').slice(0, 4).join(', ').trim();
+                }
+              }
+            } catch {}
+          }
+
+          if (label) {
+            locInput.value = label;
+            localStorage.setItem('saved_location', label);
+            updateLocBar();
+            statusEl.textContent = '✓ Exact live GPS address detected!';
+            gpsBtn.textContent = '📍 Auto Detect';
+          } else {
+            await fallbackNetworkLocation(locInput, statusEl, gpsBtn);
+          }
         },
         async (err) => {
           statusEl.textContent = err && err.code === 1
