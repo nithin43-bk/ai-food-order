@@ -590,6 +590,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play Mini-Games</button>
       <div class="drawer-section">Dummy Orders</div>
       <div id="ordersList" class="orders-list" style="max-height:160px;">
         <div class="subtle">No dummy orders yet.</div>
@@ -1606,19 +1607,25 @@
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
             <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button type="button" class="recipe-trigger" style="flex:1;min-width:140px;padding:9px 12px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;">
-                👨‍🍳 How is it prepared?
+              <button type="button" class="recipe-trigger" style="flex:1;min-width:130px;padding:9px 10px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;">
+                👨‍🍳 Recipe Steps
               </button>
-              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:130px;padding:9px 12px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:12px;font-weight:700;text-align:center;text-decoration:none;">
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;padding:9px 10px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:12px;font-weight:700;text-align:center;text-decoration:none;">
                 Ask ChatGPT ↗
               </a>
             </div>
+            <button type="button" class="game-trigger" style="margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:13px;font-weight:800;cursor:pointer;">
+              🎮 Play a Game While Waiting for ${orderedDish}!
+            </button>
           </div>
         `;
         body.querySelector('.recipe-trigger').onclick = async () => {
           addUserMessage(`How is ${orderedDish} prepared?`);
           const rBody = showThinking();
           await showRecipeCard(rBody, orderedDish);
+        };
+        body.querySelector('.game-trigger').onclick = () => {
+          openGameArcade(orderedDish, receipt.item.delivery_time_mins);
         };
         scrollBottom();
       } catch (err) {
@@ -1779,6 +1786,245 @@
         body.innerHTML = `<div class="bot-text err">Error: ${err.message}</div>`;
       }
       scrollBottom();
+    }
+
+    let gameTimerId = null;
+    let gameSpawnId = null;
+    let deliveryTickId = null;
+
+    function stopAllGameLoops() {
+      if (gameTimerId) { clearInterval(gameTimerId); gameTimerId = null; }
+      if (gameSpawnId) { clearInterval(gameSpawnId); gameSpawnId = null; }
+      if (deliveryTickId) { clearInterval(deliveryTickId); deliveryTickId = null; }
+    }
+
+    function openGameArcade(dishName, etaMins) {
+      stopAllGameLoops();
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+
+      let secsLeft = Math.max(60, (Number(etaMins) || 20) * 60);
+      const formatEta = (s) => `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s`;
+
+      overlay.innerHTML = `
+        <div class="sheet" style="border-radius:22px;border:1px solid var(--border);max-width:460px;padding:16px;max-height:92dvh;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:17px;">🎮 Play While Waiting</h2>
+              <div class="subtle" id="etaTicker">🛵 ${dishName} arriving in ~${formatEta(secsLeft)} (demo)</div>
+            </div>
+            <button type="button" class="icon-btn" id="closeArcade" style="font-size:18px;">✕</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button type="button" id="gTabCatch" class="btn-yes" style="flex:1;padding:8px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">🍕 Catch the Food</button>
+            <button type="button" id="gTabMem" class="btn-cancel" style="flex:1;padding:8px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;">🧠 Memory Match</button>
+          </div>
+          <div id="gameStage" style="margin-top:12px;"></div>
+        </div>
+      `;
+
+      const close = () => { stopAllGameLoops(); overlay.remove(); };
+      overlay.querySelector('#closeArcade').onclick = close;
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+
+      deliveryTickId = setInterval(() => {
+        if (secsLeft > 0) secsLeft--;
+        const etaEl = overlay.querySelector('#etaTicker');
+        if (etaEl) {
+          etaEl.textContent = secsLeft > 0
+            ? `🛵 ${dishName} arriving in ~${formatEta(secsLeft)} (demo)`
+            : `🎉 ${dishName} has arrived! (demo)`;
+        }
+      }, 1000);
+
+      const stage = overlay.querySelector('#gameStage');
+      const tabCatch = overlay.querySelector('#gTabCatch');
+      const tabMem = overlay.querySelector('#gTabMem');
+
+      function setTab(which) {
+        if (gameTimerId) { clearInterval(gameTimerId); gameTimerId = null; }
+        if (gameSpawnId) { clearInterval(gameSpawnId); gameSpawnId = null; }
+        if (which === 'catch') {
+          tabCatch.className = 'btn-yes';
+          tabMem.className = 'btn-cancel';
+          renderCatchGame(stage);
+        } else {
+          tabMem.className = 'btn-yes';
+          tabCatch.className = 'btn-cancel';
+          renderMemoryGame(stage);
+        }
+      }
+
+      tabCatch.onclick = () => setTab('catch');
+      tabMem.onclick = () => setTab('mem');
+      document.body.appendChild(overlay);
+      setTab('catch');
+    }
+
+    function renderCatchGame(stage) {
+      let score = 0;
+      let lives = 3;
+      let timeLeft = 30;
+      const best = Number(localStorage.getItem('best_catch_score') || 0);
+      const foods = ['🍕', '🍔', '🍗', '🌮', '🍜', '🍩', '🥟', '🍛'];
+
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:8px;">
+          <span id="cScore">Score: 0</span>
+          <span id="cLives">❤️❤️❤️</span>
+          <span id="cTime">⏱ 30s</span>
+          <span style="color:var(--price);">Best: ${best}</span>
+        </div>
+        <div id="arena" style="position:relative;height:270px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--border);overflow:hidden;touch-action:manipulation;user-select:none;">
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;" id="cIntro">
+            <div style="font-size:28px;">🍕 👑 💣</div>
+            <div style="font-size:13px;color:var(--muted);">Tap foods (+10) &amp; crowns (+25). Avoid bombs!</div>
+            <button type="button" id="cStartBtn" class="btn-select" style="padding:9px 20px;">Start 30s Game</button>
+          </div>
+        </div>
+      `;
+
+      const arena = stage.querySelector('#arena');
+      const scoreEl = stage.querySelector('#cScore');
+      const livesEl = stage.querySelector('#cLives');
+      const timeEl = stage.querySelector('#cTime');
+
+      function endGame() {
+        if (gameTimerId) { clearInterval(gameTimerId); gameTimerId = null; }
+        if (gameSpawnId) { clearInterval(gameSpawnId); gameSpawnId = null; }
+        const newBest = Math.max(best, score);
+        localStorage.setItem('best_catch_score', String(newBest));
+        arena.innerHTML = `
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;">
+            <div style="font-size:26px;">🎉</div>
+            <div style="font-size:18px;font-weight:800;">Score: ${score}</div>
+            <div class="subtle">Best Score: ${newBest}</div>
+            <button type="button" id="cReplay" class="btn-select" style="padding:9px 20px;">Play Again</button>
+          </div>
+        `;
+        arena.querySelector('#cReplay').onclick = () => renderCatchGame(stage);
+      }
+
+      function spawnItem() {
+        const roll = Math.random();
+        const isBomb = roll < 0.22;
+        const isCrown = !isBomb && roll > 0.88;
+        const emoji = isBomb ? '💣' : isCrown ? '👑' : foods[Math.floor(Math.random() * foods.length)];
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.textContent = emoji;
+        const maxLeft = Math.max(20, arena.clientWidth - 48);
+        const left = Math.floor(Math.random() * maxLeft);
+        const duration = 1800 + Math.random() * 1100;
+        el.style.cssText = `position:absolute;left:${left}px;top:-42px;font-size:30px;background:transparent;border:none;cursor:pointer;padding:4px;line-height:1;transition:transform ${duration}ms linear;`;
+        arena.appendChild(el);
+        requestAnimationFrame(() => {
+          el.style.transform = `translateY(${arena.clientHeight + 90}px)`;
+        });
+        let popped = false;
+        el.onpointerdown = (e) => {
+          e.preventDefault();
+          if (popped) return;
+          popped = true;
+          if (isBomb) {
+            lives = Math.max(0, lives - 1);
+            livesEl.textContent = '❤️'.repeat(lives) || '💔';
+            if (lives === 0) { endGame(); return; }
+          } else {
+            score += isCrown ? 25 : 10;
+            scoreEl.textContent = `Score: ${score}`;
+          }
+          el.remove();
+        };
+        setTimeout(() => { if (!popped) el.remove(); }, duration + 100);
+      }
+
+      stage.querySelector('#cStartBtn').onclick = () => {
+        const intro = stage.querySelector('#cIntro');
+        if (intro) intro.remove();
+        spawnItem();
+        gameSpawnId = setInterval(spawnItem, 650);
+        gameTimerId = setInterval(() => {
+          timeLeft--;
+          timeEl.textContent = `⏱ ${timeLeft}s`;
+          if (timeLeft <= 0) endGame();
+        }, 1000);
+      };
+    }
+
+    function renderMemoryGame(stage) {
+      const icons = ['🍛', '🍕', '🍔', '🌮', '🍩', '☕'];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matched = 0;
+      let moves = 0;
+      let locked = false;
+      const bestMoves = localStorage.getItem('best_mem_moves');
+
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:8px;">
+          <span id="mMoves">Moves: 0</span>
+          <span id="mPairs">Pairs: 0/6</span>
+          <span style="color:var(--price);">Best: ${bestMoves || '-'}</span>
+        </div>
+        <div id="mGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+        <div id="mWin" style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:#6ee7b7;"></div>
+        <div style="text-align:center;margin-top:8px;">
+          <button type="button" id="mRestart" class="btn-cancel" style="padding:7px 16px;border-radius:999px;font-size:12px;cursor:pointer;">Restart</button>
+        </div>
+      `;
+
+      const grid = stage.querySelector('#mGrid');
+      const movesEl = stage.querySelector('#mMoves');
+      const pairsEl = stage.querySelector('#mPairs');
+      const winEl = stage.querySelector('#mWin');
+
+      deck.forEach((icon) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.icon = icon;
+        card.textContent = '❓';
+        card.style.cssText = 'height:64px;border-radius:12px;border:1px solid var(--border);background:var(--surface-soft);font-size:26px;cursor:pointer;';
+        card.onclick = () => {
+          if (locked || card.dataset.done || flipped.includes(card)) return;
+          card.textContent = icon;
+          card.style.background = 'var(--accent-soft)';
+          card.style.borderColor = 'var(--accent-border)';
+          flipped.push(card);
+          if (flipped.length === 2) {
+            moves++;
+            movesEl.textContent = `Moves: ${moves}`;
+            const [a, b] = flipped;
+            if (a.dataset.icon === b.dataset.icon) {
+              a.dataset.done = b.dataset.done = '1';
+              matched++;
+              pairsEl.textContent = `Pairs: ${matched}/6`;
+              flipped = [];
+              if (matched === 6) {
+                const prev = bestMoves ? Number(bestMoves) : Infinity;
+                if (moves < prev) localStorage.setItem('best_mem_moves', String(moves));
+                winEl.textContent = `🎉 You matched all 6 in ${moves} moves!`;
+              }
+            } else {
+              locked = true;
+              setTimeout(() => {
+                [a, b].forEach(c => {
+                  c.textContent = '❓';
+                  c.style.background = 'var(--surface-soft)';
+                  c.style.borderColor = 'var(--border)';
+                });
+                flipped = [];
+                locked = false;
+              }, 600);
+            }
+          }
+        };
+        grid.appendChild(card);
+      });
+
+      stage.querySelector('#mRestart').onclick = () => renderMemoryGame(stage);
     }
 
     async function loadOrders() {
