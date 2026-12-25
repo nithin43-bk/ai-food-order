@@ -20,7 +20,15 @@
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #f59e0b;
+      --accent-end: #ea580c;
       --accent-2: #10b981;
+      --accent-glow: rgba(245, 158, 11, 0.18);
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-border: rgba(245, 158, 11, 0.35);
+      --accent-text: #111111;
+      --header-bg: rgba(13, 15, 20, 0.72);
+      --sheet-bg: #14171f;
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
       --swiggy: #ff7a00;
       --zomato: #e23744;
       --price: #fbbf24;
@@ -40,9 +48,9 @@
       max-width: 720px;
       margin: 0 auto;
       background:
-        radial-gradient(ellipse 80% 40% at 15% 0%, rgba(245, 158, 11, 0.15), transparent 65%),
-        radial-gradient(ellipse 70% 35% at 90% 12%, rgba(226, 55, 68, 0.13), transparent 65%),
-        radial-gradient(ellipse 65% 40% at 50% 100%, rgba(16, 185, 129, 0.10), transparent 70%),
+        radial-gradient(ellipse 80% 40% at 15% 0%, var(--accent-glow), transparent 65%),
+        radial-gradient(ellipse 70% 35% at 90% 12%, rgba(226, 55, 68, 0.10), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 50% 100%, rgba(16, 185, 129, 0.08), transparent 70%),
         var(--bg);
       display: flex;
       flex-direction: column;
@@ -60,7 +68,7 @@
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--border);
-      background: rgba(13, 15, 20, 0.72);
+      background: var(--header-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       flex-shrink: 0;
@@ -90,7 +98,7 @@
     }
 
     .brand-grad {
-      background: linear-gradient(90deg, #fbbf24, #fb923c, #f43f5e);
+      background: linear-gradient(90deg, var(--accent), var(--accent-end), #f43f5e);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -132,11 +140,11 @@
       width: 62px;
       height: 62px;
       border-radius: 20px;
-      background: linear-gradient(135deg, #f59e0b, #ea580c, #e23744);
+      background: linear-gradient(135deg, var(--accent), var(--accent-end), #e23744);
       display: grid;
       place-items: center;
       font-size: 29px;
-      box-shadow: 0 12px 32px rgba(245, 158, 11, 0.28);
+      box-shadow: 0 12px 32px var(--accent-glow);
       border: 1px solid rgba(255,255,255,0.22);
     }
 
@@ -242,9 +250,9 @@
     }
 
     .msg-user {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(234, 88, 12, 0.18));
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fff;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
       padding: 10px 15px;
       border-radius: 18px;
       border-bottom-right-radius: 5px;
@@ -264,13 +272,13 @@
       width: 30px;
       height: 30px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #e23744);
+      background: linear-gradient(135deg, var(--accent), var(--accent-end));
       display: grid;
       place-items: center;
       font-size: 15px;
       flex-shrink: 0;
       margin-top: 1px;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+      box-shadow: 0 4px 12px var(--accent-glow);
     }
 
     .bot-body {
@@ -312,11 +320,11 @@
     .cards { display: flex; flex-direction: column; gap: 11px; margin-top: 2px; }
 
     .card {
-      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       border-radius: 16px;
       padding: 13px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
     }
 
     .card-top {
@@ -347,12 +355,12 @@
     .app-pill.swiggy { background: linear-gradient(90deg, #ff7a00, #ea580c); }
     .app-pill.zomato { background: linear-gradient(90deg, #e23744, #be123c); }
 
-    .rest-name { font-size: 15.5px; font-weight: 700; color: #fff; }
-    .dish-line { font-size: 13px; color: #e5e7eb; margin-top: 2px; }
+    .rest-name { font-size: 15.5px; font-weight: 700; color: var(--text); }
+    .dish-line { font-size: 13px; color: var(--muted); margin-top: 2px; }
     .breakdown { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
     .stats {
       display: flex; flex-wrap: wrap; gap: 10px;
-      font-size: 12px; color: #d1d5db; margin-top: 7px;
+      font-size: 12px; color: var(--text); margin-top: 7px; opacity: 0.88;
     }
 
     .card-bottom {
@@ -367,8 +375,8 @@
     .price { font-size: 18px; font-weight: 800; color: var(--price); }
 
     .btn-select {
-      background: linear-gradient(90deg, #f59e0b, #ea580c);
-      color: #111;
+      background: linear-gradient(90deg, var(--accent), var(--accent-end));
+      color: var(--accent-text);
       border: none;
       border-radius: 999px;
       padding: 7px 15px;
@@ -392,10 +400,10 @@
     /* Frosted bottom Composer */
     .composer-wrap {
       padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      background: rgba(13, 15, 20, 0.78);
+      background: var(--header-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255,255,255,0.06);
+      border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
@@ -439,8 +447,8 @@
     .send-btn {
       width: 36px; height: 36px; border-radius: 50%;
       border: none;
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #111;
+      background: linear-gradient(135deg, var(--accent), var(--accent-end));
+      color: var(--accent-text);
       font-size: 17px; font-weight: 800;
       display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
@@ -493,8 +501,8 @@
     .overlay.show { display: flex; }
 
     .sheet {
-      background: #14171f;
-      border-top: 1px solid rgba(255,255,255,0.14);
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--border);
       width: 100%; max-width: 720px;
       border-top-left-radius: 22px; border-top-right-radius: 22px;
       padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
@@ -520,7 +528,16 @@
       font-size: 14px; font-weight: 700; cursor: pointer;
     }
     .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-yes { background: linear-gradient(90deg, #f59e0b, #ea580c); border: none; color: #111; }
+    .btn-yes { background: linear-gradient(90deg, var(--accent), var(--accent-end)); border: none; color: var(--accent-text); }
+
+    .swatch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .swatch {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 8px; cursor: pointer; background: var(--surface-soft);
+      color: var(--text); font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
   </style>
 </head>
 <body>
@@ -531,7 +548,10 @@
         <span class="brand-grad">AI Food Order</span>
         <span class="header-pill">● Live</span>
       </div>
-      <button class="icon-btn" onclick="newChat()" aria-label="New chat">＋</button>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button class="icon-btn" onclick="openThemePicker()" aria-label="Theme color" title="Change Theme Color">🎨</button>
+        <button class="icon-btn" onclick="newChat()" aria-label="New chat">＋</button>
+      </div>
     </header>
     <div id="locBar" onclick="openLocPicker()" style="display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:#1a1a1a;border-bottom:1px solid #2e2e2e;font-size:12px;color:#d4d4d4;cursor:pointer;flex-shrink:0;">
       <span>📍 <span id="activeLocText">All Areas (tap to set location)</span></span>
@@ -842,7 +862,102 @@
     }
 
     function newChat() {
-      updateLocBar();
+      const THEMES = {
+      saffron: { name: 'Saffron', accent: '#f59e0b', end: '#ea580c', price: '#fbbf24', bg: '#0d0f14', sidebar: '#090b0f', sheet: '#14171f', header: 'rgba(13,15,20,0.72)', text: '#f3f4f6', muted: '#9ca3af', btnText: '#111111', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.10)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      emerald: { name: 'Emerald', accent: '#10b981', end: '#059669', price: '#34d399', bg: '#0a1210', sidebar: '#060c0a', sheet: '#101c19', header: 'rgba(10,18,16,0.76)', text: '#ecfdf5', muted: '#94a3a0', btnText: '#042f2e', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      ocean:   { name: 'Ocean',   accent: '#3b82f6', end: '#06b6d4', price: '#60a5fa', bg: '#0a101b', sidebar: '#060a12', sheet: '#111b2c', header: 'rgba(10,16,27,0.76)', text: '#eff6ff', muted: '#94a3b8', btnText: '#061426', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      violet:  { name: 'Violet',  accent: '#a855f7', end: '#ec4899', price: '#c084fc', bg: '#110c1a', sidebar: '#0a0711', sheet: '#1a1228', header: 'rgba(17,12,26,0.76)', text: '#faf5ff', muted: '#a3a3b8', btnText: '#ffffff', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      rose:    { name: 'Rose',    accent: '#fb7185', end: '#e11d48', price: '#fda4af', bg: '#160d11', sidebar: '#0f080b', sheet: '#211319', header: 'rgba(22,13,17,0.76)', text: '#fff1f2', muted: '#a899a0', btnText: '#2c0712', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      light:   { name: 'Light',   accent: '#ea580c', end: '#f59e0b', price: '#c2410c', bg: '#f6f7fb', sidebar: '#e9ecf2', sheet: '#ffffff', header: 'rgba(255,255,255,0.88)', text: '#111827', muted: '#4b5563', btnText: '#ffffff', surface: 'rgba(0,0,0,0.05)', soft: 'rgba(0,0,0,0.03)', border: 'rgba(0,0,0,0.12)', cardBg: '#ffffff' },
+    };
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyTheme(themeObj, saveKey) {
+      const root = document.documentElement.style;
+      root.setProperty('--accent', themeObj.accent);
+      root.setProperty('--accent-end', themeObj.end);
+      root.setProperty('--price', themeObj.price);
+      root.setProperty('--bg', themeObj.bg);
+      root.setProperty('--bg-sidebar', themeObj.sidebar);
+      root.setProperty('--sheet-bg', themeObj.sheet);
+      root.setProperty('--header-bg', themeObj.header);
+      root.setProperty('--text', themeObj.text);
+      root.setProperty('--muted', themeObj.muted);
+      root.setProperty('--accent-text', themeObj.btnText);
+      root.setProperty('--surface', themeObj.surface);
+      root.setProperty('--surface-soft', themeObj.soft);
+      root.setProperty('--border', themeObj.border);
+      root.setProperty('--card-bg', themeObj.cardBg);
+      root.setProperty('--accent-glow', hexToRgba(themeObj.accent, 0.22));
+      root.setProperty('--accent-soft', hexToRgba(themeObj.accent, 0.16));
+      root.setProperty('--accent-border', hexToRgba(themeObj.accent, 0.38));
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', themeObj.bg);
+      if (saveKey) localStorage.setItem('app_theme', JSON.stringify(saveKey));
+    }
+
+    function loadSavedTheme() {
+      try {
+        const raw = localStorage.getItem('app_theme');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.preset && THEMES[saved.preset]) {
+          applyTheme(THEMES[saved.preset]);
+        } else if (saved.customHex) {
+          applyTheme({ ...THEMES.saffron, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#ffffff' });
+        }
+      } catch {}
+    }
+
+    function openThemePicker() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet">
+          <h2>Choose Your Theme Color</h2>
+          <div class="subtle">Pick a preset theme or any custom color — saved automatically!</div>
+          <div class="swatch-grid">
+            ${Object.entries(THEMES).map(([key, th]) => `
+              <button type="button" class="swatch" data-preset="${key}">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,${th.accent},${th.end});"></span>
+                <span>${th.name}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
+            <span style="font-size:13px;font-weight:600;">Custom Accent Color</span>
+            <input id="customColorPick" type="color" value="#f59e0b" style="width:46px;height:34px;margin:0;padding:2px;border-radius:8px;cursor:pointer;" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-yes" id="themeDone">Done</button>
+          </div>
+        </div>
+      `;
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+        const btn = e.target.closest('[data-preset]');
+        if (btn) {
+          const key = btn.getAttribute('data-preset');
+          applyTheme(THEMES[key], { preset: key });
+        }
+      });
+      overlay.querySelector('#customColorPick').addEventListener('input', (e) => {
+        const hex = e.target.value;
+        applyTheme({ ...THEMES.saffron, accent: hex, end: hex, price: hex, btnText: '#ffffff' }, { customHex: hex });
+      });
+      overlay.querySelector('#themeDone').onclick = () => overlay.remove();
+      document.body.appendChild(overlay);
+    }
+
+    loadSavedTheme();
+    updateLocBar();
     renderWelcome();
       msgInput.value = '';
     }
@@ -1688,6 +1803,101 @@
       }
     }
 
+    const THEMES = {
+      saffron: { name: 'Saffron', accent: '#f59e0b', end: '#ea580c', price: '#fbbf24', bg: '#0d0f14', sidebar: '#090b0f', sheet: '#14171f', header: 'rgba(13,15,20,0.72)', text: '#f3f4f6', muted: '#9ca3af', btnText: '#111111', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.10)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      emerald: { name: 'Emerald', accent: '#10b981', end: '#059669', price: '#34d399', bg: '#0a1210', sidebar: '#060c0a', sheet: '#101c19', header: 'rgba(10,18,16,0.76)', text: '#ecfdf5', muted: '#94a3a0', btnText: '#042f2e', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      ocean:   { name: 'Ocean',   accent: '#3b82f6', end: '#06b6d4', price: '#60a5fa', bg: '#0a101b', sidebar: '#060a12', sheet: '#111b2c', header: 'rgba(10,16,27,0.76)', text: '#eff6ff', muted: '#94a3b8', btnText: '#061426', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      violet:  { name: 'Violet',  accent: '#a855f7', end: '#ec4899', price: '#c084fc', bg: '#110c1a', sidebar: '#0a0711', sheet: '#1a1228', header: 'rgba(17,12,26,0.76)', text: '#faf5ff', muted: '#a3a3b8', btnText: '#ffffff', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      rose:    { name: 'Rose',    accent: '#fb7185', end: '#e11d48', price: '#fda4af', bg: '#160d11', sidebar: '#0f080b', sheet: '#211319', header: 'rgba(22,13,17,0.76)', text: '#fff1f2', muted: '#a899a0', btnText: '#2c0712', surface: 'rgba(255,255,255,0.065)', soft: 'rgba(255,255,255,0.045)', border: 'rgba(255,255,255,0.11)', cardBg: 'linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))' },
+      light:   { name: 'Light',   accent: '#ea580c', end: '#f59e0b', price: '#c2410c', bg: '#f6f7fb', sidebar: '#e9ecf2', sheet: '#ffffff', header: 'rgba(255,255,255,0.88)', text: '#111827', muted: '#4b5563', btnText: '#ffffff', surface: 'rgba(0,0,0,0.05)', soft: 'rgba(0,0,0,0.03)', border: 'rgba(0,0,0,0.12)', cardBg: '#ffffff' },
+    };
+
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function applyTheme(themeObj, saveKey) {
+      const root = document.documentElement.style;
+      root.setProperty('--accent', themeObj.accent);
+      root.setProperty('--accent-end', themeObj.end);
+      root.setProperty('--price', themeObj.price);
+      root.setProperty('--bg', themeObj.bg);
+      root.setProperty('--bg-sidebar', themeObj.sidebar);
+      root.setProperty('--sheet-bg', themeObj.sheet);
+      root.setProperty('--header-bg', themeObj.header);
+      root.setProperty('--text', themeObj.text);
+      root.setProperty('--muted', themeObj.muted);
+      root.setProperty('--accent-text', themeObj.btnText);
+      root.setProperty('--surface', themeObj.surface);
+      root.setProperty('--surface-soft', themeObj.soft);
+      root.setProperty('--border', themeObj.border);
+      root.setProperty('--card-bg', themeObj.cardBg);
+      root.setProperty('--accent-glow', hexToRgba(themeObj.accent, 0.22));
+      root.setProperty('--accent-soft', hexToRgba(themeObj.accent, 0.16));
+      root.setProperty('--accent-border', hexToRgba(themeObj.accent, 0.38));
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', themeObj.bg);
+      if (saveKey) localStorage.setItem('app_theme', JSON.stringify(saveKey));
+    }
+
+    function loadSavedTheme() {
+      try {
+        const raw = localStorage.getItem('app_theme');
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.preset && THEMES[saved.preset]) {
+          applyTheme(THEMES[saved.preset]);
+        } else if (saved.customHex) {
+          applyTheme({ ...THEMES.saffron, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#ffffff' });
+        }
+      } catch {}
+    }
+
+    function openThemePicker() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet">
+          <h2>Choose Your Theme Color</h2>
+          <div class="subtle">Pick a preset theme or any custom color — saved automatically!</div>
+          <div class="swatch-grid">
+            ${Object.entries(THEMES).map(([key, th]) => `
+              <button type="button" class="swatch" data-preset="${key}">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,${th.accent},${th.end});"></span>
+                <span>${th.name}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
+            <span style="font-size:13px;font-weight:600;">Custom Accent Color</span>
+            <input id="customColorPick" type="color" value="#f59e0b" style="width:46px;height:34px;margin:0;padding:2px;border-radius:8px;cursor:pointer;" />
+          </div>
+          <div class="sheet-actions">
+            <button class="btn-yes" id="themeDone">Done</button>
+          </div>
+        </div>
+      `;
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+        const btn = e.target.closest('[data-preset]');
+        if (btn) {
+          const key = btn.getAttribute('data-preset');
+          applyTheme(THEMES[key], { preset: key });
+        }
+      });
+      overlay.querySelector('#customColorPick').addEventListener('input', (e) => {
+        const hex = e.target.value;
+        applyTheme({ ...THEMES.saffron, accent: hex, end: hex, price: hex, btnText: '#ffffff' }, { customHex: hex });
+      });
+      overlay.querySelector('#themeDone').onclick = () => overlay.remove();
+      document.body.appendChild(overlay);
+    }
+
+    loadSavedTheme();
     updateLocBar();
     renderWelcome();
     if ('serviceWorker' in navigator) {
