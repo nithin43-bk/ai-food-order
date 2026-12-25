@@ -8,6 +8,7 @@ Open interactive docs:
     http://127.0.0.1:8000/docs
 """
 
+import os
 import sys
 import uuid
 from datetime import datetime
@@ -558,6 +559,106 @@ def recipe_endpoint(payload: RecipeRequest) -> dict:
         return get_dish_preparation(payload.dish, language=payload.language)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/analytics")
+def analytics_endpoint(check_time: Optional[str] = None) -> dict:
+    """
+    Live real-time dashboard analytics computed directly from dummy Swiggy & Zomato
+    JSON data, shared learned aliases, and placed session dummy orders.
+    """
+    restaurants = load_restaurants()
+    open_count = 0
+    platforms = {
+        "Swiggy": {"restaurants": 0, "open_now": 0, "items": 0, "avg_rating": 0.0, "avg_delivery_mins": 0.0, "_r": [], "_t": []},
+        "Zomato": {"restaurants": 0, "open_now": 0, "items": 0, "avg_rating": 0.0, "avg_delivery_mins": 0.0, "_r": [], "_t": []},
+    }
+    unique_dishes = set()
+    categories = set()
+    veg_count = 0
+    nonveg_count = 0
+    top_deals = []
+
+    for r in restaurants:
+        is_open = is_restaurant_open(r["open_time"], r["close_time"], check_time)
+        if is_open:
+            open_count += 1
+        app_name = r["app"]
+        p = platforms.setdefault(app_name, {"restaurants": 0, "open_now": 0, "items": 0, "avg_rating": 0.0, "avg_delivery_mins": 0.0, "_r": [], "_t": []})
+        p["restaurants"] += 1
+        if is_open:
+            p["open_now"] += 1
+        p["_r"].append(float(r["rating"]))
+        p["_t"].append(int(r["delivery_time_mins"]))
+        p["items"] += len(r["menu"])
+        for it in r["menu"]:
+            unique_dishes.add(it["item_name"])
+            categories.add(it["category"])
+            if it["veg"]:
+                veg_count += 1
+            else:
+                nonveg_count += 1
+            if is_open and it.get("discount", 0) > 0:
+                priced = calculate_price(_build_result(r, it), quantity=1)
+                top_deals.append({
+                    "item_name": it["item_name"],
+                    "restaurant_name": r["restaurant_name"],
+                    "app": app_name,
+                    "discount": it["discount"],
+                    "total": priced["total"],
+                    "rating": r["rating"],
+                })
+
+    for p in platforms.values():
+        p["avg_rating"] = round(sum(p["_r"]) / len(p["_r"]), 2) if p["_r"] else 0.0
+        p["avg_delivery_mins"] = round(sum(p["_t"]) / len(p["_t"]), 1) if p["_t"] else 0.0
+        del p["_r"]
+        del p["_t"]
+
+    top_deals.sort(key=lambda d: (-d["discount"], d["total"]))
+    demo_spend = round(
+        sum(float(o.get("grand_total", o.get("item", {}).get("total", 0))) for o in DUMMY_ORDERS),
+        2,
+    )
+
+    return {
+        "total_restaurants": len(restaurants),
+        "open_restaurants": open_count,
+        "closed_restaurants": len(restaurants) - open_count,
+        "total_menu_entries": veg_count + nonveg_count,
+        "unique_dishes": len(unique_dishes),
+        "total_categories": len(categories),
+        "veg_entries": veg_count,
+        "nonveg_entries": nonveg_count,
+        "learned_aliases": len(load_learned_aliases()),
+        "orders_placed": len(DUMMY_ORDERS),
+        "demo_spend": demo_spend,
+        "platforms": platforms,
+        "top_deals": top_deals[:5],
+        "ai_configured": bool(
+            os.getenv("OPENAI_API_KEY", "").strip()
+            or (
+                os.getenv("GEMINI_API_KEY", "").strip()
+                and os.getenv("GEMINI_API_KEY", "").strip() != "your_gemini_api_key_here"
+            )
+        ),
+    }
+
+
+@app.get("/about")
+def about_endpoint() -> dict:
+    """Official project metadata, architecture overview, and reference links."""
+    return {
+        "project": "AI Food Order (College Project — Pro Edition)",
+        "mode": "Independent Educational Dummy Demo (No real orders or payments)",
+        "stack": ["Python FastAPI", "Gemini / OpenAI API (optional)", "Flutter + PWA", "HTML/CSS/JS"],
+        "references": [
+            {"name": "Swiggy (Official Reference)", "url": "https://www.swiggy.com/"},
+            {"name": "Zomato (Official Reference)", "url": "https://www.zomato.com/"},
+            {"name": "GitHub Repository", "url": "https://github.com/nithin43-bk/ai-food-order"},
+            {"name": "Swagger API Docs", "url": "/docs"},
+        ],
+    }
 
 
 @app.get("/orders")

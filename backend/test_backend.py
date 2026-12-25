@@ -263,5 +263,31 @@ class TestComprehensiveMenuCategories(unittest.TestCase):
         self.assertTrue(has_nonveg)
 
 
+class TestProFeatures(unittest.TestCase):
+    def test_analytics_returns_real_metrics(self):
+        from main import analytics_endpoint
+
+        data = analytics_endpoint(check_time="13:00")
+        self.assertGreaterEqual(data["total_restaurants"], 14)
+        self.assertGreaterEqual(data["total_menu_entries"], 300)
+        self.assertIn("Swiggy", data["platforms"])
+        self.assertIn("Zomato", data["platforms"])
+        self.assertGreaterEqual(len(data["top_deals"]), 1)
+
+    def test_about_contains_official_references(self):
+        from main import about_endpoint
+
+        info = about_endpoint()
+        urls = {r["url"] for r in info["references"]}
+        self.assertIn("https://www.swiggy.com/", urls)
+        self.assertIn("https://www.zomato.com/", urls)
+
+    def test_veg_only_filter_excludes_nonveg(self):
+        res = compare_food_options("biryani", quantity=1, veg_only=True, check_time="23:55")
+        self.assertTrue(len(res["all_options"]) > 0)
+        for item in res["all_options"]:
+            self.assertTrue(item["veg"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

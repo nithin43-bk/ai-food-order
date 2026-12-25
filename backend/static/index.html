@@ -587,17 +587,19 @@
         <label>Qty <input id="fQty" type="number" min="1" placeholder="Auto" /></label>
         <label>Max ₹ <input id="fBudget" type="number" min="1" placeholder="Any" /></label>
         <label>Time <input id="fTime" type="text" placeholder="HH:MM" /></label>
+        <label style="cursor:pointer;gap:5px;"><input id="fVeg" type="checkbox" style="width:auto;" /> 🥗 Veg</label>
       </div>
 
       <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;"></div>
       <form class="composer" onsubmit="handleSend(event)">
-        <button type="button" class="composer-tool" onclick="toggleFilters()" title="Qty / Budget / Test Time">⚙</button>
+        <button type="button" class="composer-tool" onclick="toggleFilters()" title="Qty / Budget / Veg / Test Time">⚙</button>
         <input id="photoInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleFilesSelected(event)" />
         <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()" title="Upload food image(s)">📷</button>
+        <button type="button" id="micBtn" class="composer-tool" onclick="startVoiceInput()" title="Voice Search (English / Kannada / Hindi)">🎤</button>
         <input
           id="msgInput"
           autocomplete="off"
-          placeholder="Message or upload food photo..."
+          placeholder="Message, speak, or upload photo..."
         />
         <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">↑</button>
       </form>
@@ -622,7 +624,10 @@
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
       <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
-      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play Mini-Games</button>
+      <button class="drawer-btn" onclick="openDashboardSheet(); closeDrawer();">📊 Project Analytics Dashboard</button>
+      <button class="drawer-btn" onclick="openFavoritesSheet(); closeDrawer();">♥ Saved Favorites</button>
+      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 7 Mini-Games</button>
+      <button class="drawer-btn" onclick="openAboutSheet(); closeDrawer();">ℹ️ About &amp; Official References</button>
       <div class="drawer-section">Dummy Orders</div>
       <div id="ordersList" class="orders-list" style="max-height:160px;">
         <div class="subtle">No dummy orders yet.</div>
@@ -1302,12 +1307,43 @@
       if (comp.platform_counts) {
         const pc = comp.platform_counts;
         const bar = document.createElement('div');
-        bar.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#262626;border:1px solid #3a3a3a;border-radius:10px;font-size:12px;';
+        bar.style.cssText = 'display:flex;flex-direction:column;gap:7px;padding:9px 11px;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;font-size:12px;';
+        const allArr = Array.isArray(comp.all_options) ? comp.all_options : [];
+        const minT = allArr.length ? Math.min(...allArr.map(x => Number(x.total))) : 0;
+        const maxT = allArr.length ? Math.max(...allArr.map(x => Number(x.total))) : 0;
+        const savings = Math.max(0, Math.round((maxT - minT) * 100) / 100);
+        const swLow = allArr.filter(x => x.app === 'Swiggy').map(x => Number(x.total));
+        const zoLow = allArr.filter(x => x.app === 'Zomato').map(x => Number(x.total));
+        const swBest = swLow.length ? Math.min(...swLow) : null;
+        const zoBest = zoLow.length ? Math.min(...zoLow) : null;
+        const duelMax = Math.max(swBest || 0, zoBest || 0, 1);
+        const duelHtml = (swBest !== null && zoBest !== null) ? `
+          <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
+              <span style="width:52px;color:var(--swiggy);font-weight:700;">Swiggy</span>
+              <div style="flex:1;height:7px;border-radius:999px;background:var(--surface);overflow:hidden;">
+                <div style="width:${Math.round((swBest / duelMax) * 100)}%;height:100%;background:linear-gradient(90deg,#ff7a00,#ea580c);border-radius:999px;"></div>
+              </div>
+              <span style="min-width:58px;text-align:right;font-weight:700;">Rs.${swBest.toFixed(0)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:11px;">
+              <span style="width:52px;color:var(--zomato);font-weight:700;">Zomato</span>
+              <div style="flex:1;height:7px;border-radius:999px;background:var(--surface);overflow:hidden;">
+                <div style="width:${Math.round((zoBest / duelMax) * 100)}%;height:100%;background:linear-gradient(90deg,#e23744,#be123c);border-radius:999px;"></div>
+              </div>
+              <span style="min-width:58px;text-align:right;font-weight:700;">Rs.${zoBest.toFixed(0)}</span>
+            </div>
+          </div>
+        ` : '';
         bar.innerHTML = `
-          <span style="color:#a3a3a3;font-weight:600;">Compared:</span>
-          <span class="app-pill swiggy">Swiggy: ${pc.Swiggy || 0}</span>
-          <span class="app-pill zomato">Zomato: ${pc.Zomato || 0}</span>
-          ${comp.user_location ? `<span style="color:#6ee7b7;font-size:11px;">📍 ${comp.user_location.split(',')[0]}</span>` : ''}
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <span style="color:var(--muted);font-weight:600;">Compared:</span>
+            <span class="app-pill swiggy">Swiggy: ${pc.Swiggy || 0}</span>
+            <span class="app-pill zomato">Zomato: ${pc.Zomato || 0}</span>
+            ${savings > 0 ? `<span class="tag" style="margin-left:auto;">Save up to Rs.${savings.toFixed(2)}</span>` : ''}
+            ${comp.user_location ? `<span style="color:#6ee7b7;font-size:11px;">📍 ${comp.user_location.split(',')[0]}</span>` : ''}
+          </div>
+          ${duelHtml}
         `;
         body.appendChild(bar);
       }
@@ -1517,6 +1553,7 @@
             query: parsed.dish,
             quantity: parsed.qty,
             budget: parsed.budget,
+            veg_only: Boolean(document.getElementById('fVeg') && document.getElementById('fVeg').checked),
             check_time: checkTime,
             user_location: userLocation,
           }),
@@ -1714,19 +1751,36 @@
             <div>${t('deliverTo')}: ${receipt.location}</div>
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
             <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+            <div class="tracker-wrap" style="margin-top:9px;padding:9px;border-radius:11px;background:rgba(0,0,0,0.20);border:1px solid rgba(52,211,153,0.28);">
+              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#d1fae5;">
+                <span class="trk-s">✓ Confirmed</span>
+                <span class="trk-s" style="opacity:0.45;">🍳 Preparing</span>
+                <span class="trk-s" style="opacity:0.45;">🛵 On Way</span>
+                <span class="trk-s" style="opacity:0.45;">🎉 Delivered</span>
+              </div>
+              <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.12);margin-top:6px;overflow:hidden;">
+                <div class="trk-bar" style="width:22%;height:100%;background:linear-gradient(90deg,#10b981,#fbbf24);transition:width 0.8s ease;"></div>
+              </div>
+              <div class="subtle trk-note" style="margin-top:4px;font-size:10.5px;">Live demo delivery status • ETA ~${receipt.item.delivery_time_mins} mins</div>
+            </div>
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button type="button" class="recipe-trigger" style="flex:1;min-width:130px;padding:9px 10px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:12px;font-weight:700;cursor:pointer;">
-                👨‍🍳 Recipe Steps
+              <button type="button" class="recipe-trigger" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
+                👨‍🍳 Recipe
               </button>
-              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:120px;padding:9px 10px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:12px;font-weight:700;text-align:center;text-decoration:none;">
-                Ask ChatGPT ↗
+              <button type="button" class="dl-receipt" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11.5px;font-weight:700;cursor:pointer;">
+                ⬇ Receipt
+              </button>
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11.5px;font-weight:700;text-align:center;text-decoration:none;">
+                ChatGPT ↗
               </a>
             </div>
             <button type="button" class="game-trigger" style="margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:13px;font-weight:800;cursor:pointer;">
-              🎮 Play a Game While Waiting for ${orderedDish}!
+              🎮 Play 7 Mini-Games While Waiting for ${orderedDish}!
             </button>
           </div>
         `;
+        startLiveTracker(body);
+        body.querySelector('.dl-receipt').onclick = () => downloadOrderReceipt(receipt);
         body.querySelector('.recipe-trigger').onclick = async () => {
           addUserMessage(`How is ${orderedDish} prepared?`);
           const rBody = showThinking();
@@ -3067,14 +3121,20 @@
               <div class="rest-name" style="font-size:14.5px;">${opt.item_name}</div>
               <div class="subtle" style="font-size:11.5px;line-height:1.35;">${opt.description}</div>
               <div class="subtle" style="font-size:11px;">${opt.restaurant_name} • ★ ${opt.rating} • ${opt.is_open ? '<span style="color:#6ee7b7;font-weight:700;">Open Now</span>' : '<span style="color:#fca5a5;font-weight:700;">Closed</span>'}</div>
-              <div class="card-bottom" style="margin-top:auto;padding-top:6px;">
+                <div class="card-bottom" style="margin-top:auto;padding-top:6px;">
                 <span class="price" style="font-size:15.5px;">Rs.${Number(opt.total).toFixed(2)}</span>
-                <div style="display:flex;gap:5px;">
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn-m-fav" title="Save to favorites" style="background:var(--surface);color:${isFavorite(opt) ? '#fb7185' : 'var(--muted)'};border:1px solid var(--border);border-radius:999px;padding:5px 8px;font-size:12px;cursor:pointer;">${isFavorite(opt) ? '♥' : '♡'}</button>
                   <button type="button" class="btn-m-cart" ${opt.is_open ? '' : 'disabled'} style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:5px 9px;font-size:11px;font-weight:600;cursor:pointer;${opt.is_open ? '' : 'opacity:0.4;'}">+ Cart</button>
                   <button type="button" class="btn-select" ${opt.is_open ? '' : 'disabled'} style="padding:5px 10px;font-size:11px;${opt.is_open ? '' : 'opacity:0.4;'}">${opt.is_open ? 'Order' : 'Closed'}</button>
                 </div>
               </div>
             `;
+            card.querySelector('.btn-m-fav').onclick = (e) => {
+              const added = toggleFavorite(opt);
+              e.currentTarget.textContent = added ? '♥' : '♡';
+              e.currentTarget.style.color = added ? '#fb7185' : 'var(--muted)';
+            };
             if (opt.is_open) {
               card.querySelector('.btn-m-cart').onclick = () => addToCart(opt);
               card.querySelector('.btn-select').onclick = () => { overlay.remove(); openSheet(opt); };
@@ -3094,6 +3154,258 @@
       };
 
       await loadMenu();
+    }
+
+    // ==================== PRO EDITION: VOICE, TRACKER, RECEIPT, DASHBOARD, FAVORITES, ABOUT ====================
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Voice input requires Chrome or Edge.');
+        return;
+      }
+      const btn = document.getElementById('micBtn');
+      const rec = new SR();
+      const langMap = { kannada: 'kn-IN', hindi: 'hi-IN', tamil: 'ta-IN', telugu: 'te-IN', malayalam: 'ml-IN' };
+      rec.lang = langMap[activeLang] || 'en-IN';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      btn.textContent = '🔴';
+      showToast(`Listening (${rec.lang})... speak your food!`);
+      rec.onresult = (e) => {
+        const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+        if (transcript) {
+          msgInput.value = transcript;
+          handleSend(new Event('submit'));
+        }
+      };
+      rec.onerror = () => showToast('Could not capture voice — please try again.');
+      rec.onend = () => { btn.textContent = '🎤'; };
+      rec.start();
+    }
+
+    function startLiveTracker(container) {
+      const stages = Array.from(container.querySelectorAll('.trk-s'));
+      const bar = container.querySelector('.trk-bar');
+      const note = container.querySelector('.trk-note');
+      if (!bar || stages.length < 4) return;
+      const steps = [
+        { pct: '48%', idx: 1, msg: '🍳 Restaurant is preparing your food (demo tracker)...' },
+        { pct: '76%', idx: 2, msg: '🛵 Delivery partner picked up your order (demo tracker)...' },
+        { pct: '100%', idx: 3, msg: '🎉 Delivered! Enjoy your meal (dummy demo completed).' },
+      ];
+      steps.forEach((st, n) => {
+        setTimeout(() => {
+          if (!bar.isConnected) return;
+          bar.style.width = st.pct;
+          stages[st.idx].style.opacity = '1';
+          stages[st.idx].style.color = '#6ee7b7';
+          if (note) note.textContent = st.msg;
+        }, (n + 1) * 5000);
+      });
+    }
+
+    function downloadOrderReceipt(receipt) {
+      const lines = [
+        '==============================',
+        '   AI FOOD ORDER - RECEIPT',
+        '   (DUMMY EDUCATIONAL DEMO)',
+        '==============================',
+        `Order ID   : ${receipt.order_id}`,
+        `Time       : ${receipt.placed_at}`,
+        `Status     : ${receipt.status}`,
+        `Payment    : ${receipt.payment_status}`,
+        `Location   : ${receipt.location}`,
+        '------------------------------',
+      ];
+      if (Array.isArray(receipt.items) && receipt.items.length) {
+        receipt.items.forEach(it => {
+          lines.push(`${it.item_name} x${it.quantity} - ${it.restaurant_name} [${it.app}] : Rs.${Number(it.total).toFixed(2)}`);
+        });
+        lines.push('------------------------------');
+        lines.push(`GRAND TOTAL: Rs.${Number(receipt.grand_total).toFixed(2)}`);
+      } else {
+        const it = receipt.item;
+        lines.push(`Dish       : ${it.item_name} x ${it.quantity}`);
+        lines.push(`Restaurant : ${it.restaurant_name} [${it.app}]`);
+        lines.push(`Subtotal   : Rs.${Number(it.subtotal).toFixed(2)}`);
+        lines.push(`Delivery   : Rs.${Number(it.delivery_fee).toFixed(2)}`);
+        lines.push(`Tax (${it.tax_percent}%)  : Rs.${Number(it.tax).toFixed(2)}`);
+        lines.push(`Discount   : -Rs.${Number(it.discount).toFixed(2)}`);
+        lines.push('------------------------------');
+        lines.push(`TOTAL      : Rs.${Number(it.total).toFixed(2)}`);
+      }
+      lines.push('==============================');
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${receipt.order_id}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`⬇ Downloaded ${receipt.order_id}.txt`);
+    }
+
+    function getFavorites() {
+      try { return JSON.parse(localStorage.getItem('food_favorites') || '[]'); } catch { return []; }
+    }
+    function isFavorite(opt) {
+      return getFavorites().some(f => f.item_name === opt.item_name && f.restaurant_name === opt.restaurant_name && f.app === opt.app);
+    }
+    function toggleFavorite(opt) {
+      let favs = getFavorites();
+      const idx = favs.findIndex(f => f.item_name === opt.item_name && f.restaurant_name === opt.restaurant_name && f.app === opt.app);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+        localStorage.setItem('food_favorites', JSON.stringify(favs));
+        showToast(`Removed ${opt.item_name} from favorites`);
+        return false;
+      }
+      favs.push({
+        item_name: opt.item_name, restaurant_name: opt.restaurant_name, app: opt.app,
+        veg: opt.veg, price: opt.price, delivery_fee: opt.delivery_fee,
+        tax_percent: opt.tax_percent, discount: opt.discount, total: opt.total,
+        category: opt.category, image_url: opt.image_url, description: opt.description,
+        rating: opt.rating, num_ratings: opt.num_ratings, delivery_time_mins: opt.delivery_time_mins,
+        opening_hours: opt.opening_hours, location: opt.location,
+      });
+      localStorage.setItem('food_favorites', JSON.stringify(favs));
+      showToast(`♥ Saved ${opt.item_name}!`);
+      return true;
+    }
+
+    function openFavoritesSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      const draw = () => {
+        const favs = getFavorites();
+        overlay.innerHTML = `
+          <div class="sheet" style="max-height:82dvh;display:flex;flex-direction:column;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="margin:0;">♥ Saved Favorites (${favs.length})</h2>
+              <button type="button" class="icon-btn" id="favClose">✕</button>
+            </div>
+            <div id="favList" style="overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        `;
+        overlay.querySelector('#favClose').onclick = () => overlay.remove();
+        const listEl = overlay.querySelector('#favList');
+        if (!favs.length) {
+          listEl.innerHTML = '<div class="subtle" style="padding:20px;text-align:center;">No saved favorites yet! Tap ♡ on any dish inside the 🍽 Full Menu.</div>';
+          return;
+        }
+        favs.forEach((opt) => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;gap:9px;align-items:center;padding:8px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);';
+          row.innerHTML = `
+            <img src="${opt.image_url}" alt="${opt.item_name}" style="width:56px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:13px;font-weight:700;">${opt.item_name}</div>
+              <div class="subtle">${opt.restaurant_name} [${opt.app}] • Rs.${Number(opt.total).toFixed(2)}</div>
+            </div>
+            <button type="button" class="btn-m-rm" style="background:transparent;border:none;color:#fb7185;font-size:16px;cursor:pointer;">✕</button>
+            <button type="button" class="btn-select" style="padding:6px 11px;font-size:11.5px;">Order</button>
+          `;
+          row.querySelector('.btn-m-rm').onclick = () => { toggleFavorite(opt); draw(); };
+          row.querySelector('.btn-select').onclick = () => { overlay.remove(); openSheet({ ...opt, quantity: 1, subtotal: opt.price, tax: Math.round(opt.price * opt.tax_percent) / 100 }); };
+          listEl.appendChild(row);
+        });
+      };
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+      draw();
+    }
+
+    async function openDashboardSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '10px';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:22px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">📊 Project Analytics Dashboard</h2>
+            <button type="button" class="icon-btn" id="dashClose">✕</button>
+          </div>
+          <div id="dashBody" class="subtle" style="margin-top:10px;">Loading live platform metrics...</div>
+        </div>
+      `;
+      overlay.querySelector('#dashClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      try {
+        const ct = document.getElementById('fTime').value.trim();
+        const res = await fetch(ct ? `/analytics?check_time=${encodeURIComponent(ct)}` : '/analytics');
+        const d = await res.json();
+        const dealsHtml = (d.top_deals || []).map(deal => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);font-size:12px;">
+            <div>
+              <strong>${deal.item_name}</strong>
+              <div class="subtle">${deal.restaurant_name} [${deal.app}] • ★ ${deal.rating}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="tag">-${deal.discount} OFF</span>
+              <div style="color:var(--price);font-weight:700;margin-top:2px;">Rs.${Number(deal.total).toFixed(2)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        overlay.querySelector('#dashBody').innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+            <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--price);">${d.total_menu_entries}</div><div class="subtle">Menu Items</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:#6ee7b7;">${d.total_categories}</div><div class="subtle">Categories</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--accent);">${d.open_restaurants}/${d.total_restaurants}</div><div class="subtle">Open Now</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;">${d.learned_aliases}</div><div class="subtle">Learned Aliases</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;">${d.orders_placed}</div><div class="subtle">Demo Orders</div></div>
+            <div class="order-item" style="text-align:center;"><div style="font-size:16px;font-weight:800;color:${d.ai_configured ? '#6ee7b7' : '#fde68a'};">${d.ai_configured ? 'Active' : 'Fallback'}</div><div class="subtle">AI Vision Key</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+            ${['Swiggy', 'Zomato'].map(name => {
+              const p = d.platforms[name] || {};
+              return `
+                <div class="order-item">
+                  <span class="app-pill ${name.toLowerCase()}">${name}</span>
+                  <div style="margin-top:6px;font-size:12px;">${p.restaurants || 0} hotels • ${p.items || 0} items</div>
+                  <div class="subtle">★ ${p.avg_rating || 0} avg • ⏱ ${p.avg_delivery_mins || 0}m avg</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Top Live Discount Deals</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">${dealsHtml}</div>
+        `;
+      } catch (err) {
+        overlay.querySelector('#dashBody').textContent = `Could not load analytics: ${err.message}`;
+      }
+    }
+
+    async function openAboutSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:480px;border-radius:22px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">ℹ️ About AI Food Order</h2>
+            <button type="button" class="icon-btn" id="abtClose">✕</button>
+          </div>
+          <div style="font-size:13px;line-height:1.5;margin-top:8px;color:var(--text);">
+            <strong>College Project — Pro Final Edition</strong><br/>
+            Multilingual AI food ordering &amp; comparison demo built with <strong>Python FastAPI</strong>, <strong>Gemini / OpenAI API</strong>, and <strong>Flutter / PWA</strong>.
+          </div>
+          <div class="warn" style="margin-top:10px;">Dummy educational data only. No scraping, no copied assets, no real orders, no real payments.</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px;">
+            <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer" class="drawer-btn" style="text-decoration:none;">🟠 Swiggy Official Reference ↗</a>
+            <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer" class="drawer-btn" style="text-decoration:none;">🔴 Zomato Official Reference ↗</a>
+            <a href="https://github.com/nithin43-bk/ai-food-order" target="_blank" rel="noopener noreferrer" class="drawer-btn" style="text-decoration:none;">💻 GitHub Source Code ↗</a>
+            <a href="/docs" target="_blank" rel="noopener noreferrer" class="drawer-btn" style="text-decoration:none;">📚 FastAPI Swagger Docs ↗</a>
+          </div>
+        </div>
+      `;
+      overlay.querySelector('#abtClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
     }
 
     saveCart();

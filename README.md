@@ -20,6 +20,10 @@ An independent, multilingual, AI-powered food ordering & comparison web/mobile d
 - **Step-by-Step Preparation Guide & ChatGPT Link:** Built-in authentic recipes + `POST /recipe` + 1-tap **`Ask ChatGPT ↗`**.
 - **Theme Color Picker (`🎨`):** 6 presets (Saffron, Emerald, Ocean, Violet, Rose, Light) + custom color picker saved in `localStorage`.
 - **7 Built-in Mini-Games While Waiting:** Catch Food, Memory Match, Tic-Tac-Toe, Karnataka Food Quiz, Whack-a-Dish, Word Scramble, and Lucky Spin Wheel (demo).
+- **Voice Search (`🎤`):** Speak your food order in English (`en-IN`), Kannada (`kn-IN`), Hindi (`hi-IN`), Tamil, Telugu, or Malayalam (Chrome/Edge).
+- **Visual Price-Duel Bar + Savings Callout:** Side-by-side Swiggy vs Zomato price bar highlighting exact savings (`Save up to Rs.XX`).
+- **4-Stage Live Delivery Tracker & Downloadable Receipt:** Animated progress tracker (`Confirmed → Preparing → On Way → Delivered`) + 1-tap `⬇ Receipt` (`.txt`).
+- **Live Analytics Dashboard (`📊`), Saved Favorites (`♥`), & `🥗 Veg Only` Filter:** Real metrics from `GET /analytics`, top live discount deals, saved favorite dishes, and official `GET /about` reference card.
 - **Installable PWA + Flutter Source (`frontend/`):** Works 24×7 on phones with laptop OFF via Render, plus ready Flutter code for future APK builds.
 
 ## Enable Real AI Vision & Unlimited AI Chat (1-Minute Setup)
