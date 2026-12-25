@@ -1,103 +1,68 @@
-# AI Food Ordering App (College Project)
+# AI Food Ordering App (Final College Project)
 
-A multilingual AI food ordering demo built with **Flutter**, **Python FastAPI**, and **Gemini API**.
-Compares **dummy** Swiggy and Zomato JSON menus across **Kannada, English, Hindi, and Kanglish**.
+An independent, multilingual, AI-powered food ordering & comparison web/mobile demo built with **Python FastAPI**, **Gemini / OpenAI Vision & Chat APIs**, and **Flutter** (plus a live installable PWA).
 
-> **Safety & Demo Rules:** Dummy data only. No scraping, no real orders, no real payments.
-> `GEMINI_API_KEY` stays strictly in `backend/.env` and is **never** placed in the Flutter app.
+- **Live App (24×7):** https://ai-food-order.onrender.com
+- **API Docs (Swagger UI):** https://ai-food-order.onrender.com/docs
+- **GitHub Repo:** https://github.com/nithin43-bk/ai-food-order
 
-## Project Structure
+> **Important Rules & Safety:** Uses dummy data only. References [Swiggy](https://www.swiggy.com/) and [Zomato](https://www.zomato.com/) public food categories only — no scraping, no copied assets/code, no real orders, and no real payments. API keys live strictly in backend environment variables (`.env` / Render Dashboard), never in the client app.
 
-```text
-ai.order/
-├── backend/
-│   ├── data/
-│   │   ├── swiggy_dummy.json
-│   │   └── zomato_dummy.json
-│   ├── .env.example
-│   ├── requirements.txt
-│   ├── search.py          # Step 1: JSON loading, open/closed filter, close matches
-│   ├── pricing.py         # Step 2: Total formula + 4 options ranking
-│   ├── ai_parser.py       # Step 3: Gemini multilingual parser + food-only guard
-│   ├── main.py            # Step 4: FastAPI server (/health, /chat, /order, /orders)
-│   └── test_backend.py    # Step 6: Automated unit tests
-└── frontend/
-    ├── pubspec.yaml
-    └── lib/
-        ├── models.dart
-        ├── api_service.dart
-        └── main.dart      # Step 5: Chat UI, 4 cards, location, Yes confirm
-```
+## Complete Feature List
 
-## 1. Run Backend (FastAPI)
+- **345 Menu Entries across 33 Categories** (including all 22 core categories: South Indian, North Indian, Chinese, Italian, Mexican, Fast Food, Street Food, Biryani, Pizza, Burgers, Sandwiches, Rolls & Wraps, Vegetarian, Non-Vegetarian, Bakery, Cakes & Desserts, Ice Cream, Juices, Milkshakes, Tea & Coffee, Soft Drinks, Mocktails — plus **50+ authentic Karnataka specialties**).
+- **Multi-Platform Comparison (Swiggy vs Zomato):** Exact formula `Total = (price × quantity) + delivery_fee + tax - discount`, showing **Cheapest, Best Rated, Fastest, and Best Value**, skipping closed restaurants, and showing nearby matches first.
+- **Strict 6-Tier Search + Self-Learning Aliases (`learned_aliases.json`):** Zero random food mismatches, auto-learns high-confidence typos, protects real closed dishes, plus **Teach AI** box for brand-new names shared by all users.
+- **Image-Based Food Search (`📷`):** Upload 1 to 5 food photos -> detects single or multiple dishes (via Gemini Vision or OpenAI ChatGPT Vision when keyed; honest filename + quick-picker fallback otherwise) -> checks real availability -> displays dish image, description, price, **`Add to Cart`**, **`Order Now`**, or **`"Sorry, this food item is currently not available."`** + real alternatives.
+- **Shopping Cart (`🛒`) & Safe Dummy Orders:** Multi-item cart checkout with explicit **`"Yes"`** confirmation (`DUMMY-XXXXXX` receipt, recalculated strictly on backend).
+- **Live GPS Address Detection:** Exact street/area/pincode lookup via **Photon → BigDataCloud → Nominatim** (auto-works over HTTPS on Render!).
+- **Multilingual Support & Casual Chat:** English front page; responds in the user's exact language (English, Kannada, Kanglish, Hindi, Hinglish, Tamil, Telugu, Malayalam + all languages via AI API) including greetings, jokes, timepass chat, and edit-sent-message (`✎`).
+- **Step-by-Step Preparation Guide & ChatGPT Link:** Built-in authentic recipes + `POST /recipe` + 1-tap **`Ask ChatGPT ↗`**.
+- **Theme Color Picker (`🎨`):** 6 presets (Saffron, Emerald, Ocean, Violet, Rose, Light) + custom color picker saved in `localStorage`.
+- **7 Built-in Mini-Games While Waiting:** Catch Food, Memory Match, Tic-Tac-Toe, Karnataka Food Quiz, Whack-a-Dish, Word Scramble, and Lucky Spin Wheel (demo).
+- **Installable PWA + Flutter Source (`frontend/`):** Works 24×7 on phones with laptop OFF via Render, plus ready Flutter code for future APK builds.
+
+## Enable Real AI Vision & Unlimited AI Chat (1-Minute Setup)
+
+1. Get a free API key from **Google AI Studio**: https://aistudio.google.com/apikey
+2. Open **Render Dashboard** (`ai-food-order` → **Environment**).
+3. Add / update **`GEMINI_API_KEY`** with your key and click **Save Changes**. *(Never paste your key into GitHub or chat!)*
+   - *(Optional alternative: set `OPENAI_API_KEY` to use OpenAI ChatGPT instead.)*
+
+## Local Setup & Tests
 
 ```powershell
 py -m pip install -r backend/requirements.txt
-Copy-Item backend\.env.example backend\.env
-# Open backend/.env and paste your real GEMINI_API_KEY
+Copy-Item backend\.env.example backend\.env   # optional for local AI
+py backend/test_backend.py                    # 21/21 automated tests
 py -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-Interactive API docs: `http://127.0.0.1:8000/docs`
+## Key Backend Endpoints
 
-## 2. Run Tests
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Server health check |
+| `GET` | `/menu` | Full categorized menu browser (`category`, `veg`, `q`, `check_time`) |
+| `GET` | `/dish-image` | Crisp SVG dish artwork thumbnail |
+| `POST` | `/search-direct` | Direct Swiggy & Zomato comparison |
+| `POST` | `/chat` | Multilingual AI chat, search, recipe & casual conversation |
+| `POST` | `/analyze-food-image` | Single/multi-image food detection & availability check |
+| `POST` | `/recipe` | Step-by-step preparation guide |
+| `POST` | `/order` | Single-item dummy order (requires `"Yes"`) |
+| `POST` | `/cart/order` | Multi-item cart dummy order (requires `"Yes"`) |
+| `GET` | `/orders` | Session dummy order history |
+| `GET` | `/learned` / `POST /learn` | Shared self-learning dish aliases |
+| `GET` | `/detect-location` / `/reverse-geocode` | Live location & readable address lookup |
 
-```powershell
-py backend/test_backend.py
-```
+## Build Flutter Android APK (Optional, Later)
 
-### Manual End-to-End Checklist
-- [ ] `eradu chicken biryani, 400 olage` -> Kanglish reply + 4 options all ≤ Rs.400
-- [ ] `ಎರಡು ಮಸಾಲೆ ದೋಸೆ 200 ಒಳಗೆ` (time `09:00`) -> Kannada reply + open tiffin spots
-- [ ] `do paneer butter masala 500 ke andar` -> Hindi reply + Paneer Butter Masala options
-- [ ] `masala dosa` at `23:55` -> Closed restaurants skipped, close alternatives shown
-- [ ] `chicken biryani`, qty `2`, budget `250` -> Over-budget notice + closest options
-- [ ] `weather today?` -> Polite off-topic refusal, no food cards
-- [ ] Tap **Select & Order** with empty location -> Blocked
-- [ ] `POST /order` with `confirmation: "no"` -> Rejected with HTTP 400
-- [ ] Enter location + tap **Yes, Order** -> `DUMMY-XXXXXX` receipt (`NO REAL PAYMENT`)
-
-## 3. Build Android APK (Flutter)
-
-First initialize the Android/Web platform folders safely inside `frontend/` (only once):
+Once Flutter SDK and Android Studio are installed locally, see `frontend/lib/` and run:
 
 ```powershell
 cd frontend
-Copy-Item lib lib_backup -Recurse
-Copy-Item pubspec.yaml pubspec_backup.yaml
-flutter create --platforms=android,web .
-Remove-Item lib -Recurse -Force
-Rename-Item lib_backup lib
-Move-Item pubspec_backup.yaml pubspec.yaml -Force
 flutter pub get
-```
-
-### Important for Release APK Calling Local FastAPI (`http://`)
-Open `frontend/android/app/src/main/AndroidManifest.xml` and make sure:
-1. Above `<application ...>`, add:
-   ```xml
-   <uses-permission android:name="android.permission.INTERNET" />
-   ```
-2. Inside `<application ...>`, add (only for local HTTP college demo):
-   ```xml
-   android:usesCleartextTraffic="true"
-   ```
-
-### Analyze, Test & Build APK
-
-```powershell
-cd frontend
-flutter analyze
 flutter build apk --release
 ```
-
-Your installable APK will be created at:
-```text
-frontend/build/app/outputs/flutter-apk/app-release.apk
-```
-
-When installing on a real phone:
-1. Connect phone and laptop to the same Wi-Fi (or phone hotspot).
-2. Find your laptop IP with `ipconfig` (IPv4 Address, e.g., `192.168.1.5`).
-3. Start FastAPI with `--host 0.0.0.0 --port 8000`.
-4. Open the app, tap ⚙️ **Settings**, and set URL to `http://192.168.1.5:8000`.
+Output: `frontend/build/app/outputs/flutter-apk/app-release.apk`
+(Set the app's backend URL in **⚙️ Settings** to `https://ai-food-order.onrender.com`.)
