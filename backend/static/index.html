@@ -62,11 +62,12 @@
 
     /* Frosted-glass Header */
     header {
-      height: 58px;
-      padding: 0 12px;
+      height: 56px;
+      padding: 0 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 4px;
       border-bottom: 1px solid var(--border);
       background: var(--header-bg);
       backdrop-filter: blur(14px);
@@ -75,26 +76,29 @@
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text);
-      font-size: 19px;
+      font-size: 17px;
       display: grid;
       place-items: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--surface); border-color: var(--border); }
 
     .header-title {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 16.5px;
+      gap: 6px;
+      font-size: 14.5px;
       font-weight: 700;
       letter-spacing: -0.2px;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .brand-grad {
@@ -102,16 +106,19 @@
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+      white-space: nowrap;
     }
 
     .header-pill {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 2px 8px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.14);
       color: #6ee7b7;
       border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Scrollable conversation area */
@@ -2893,9 +2900,41 @@
           const p = document.createElement('div');
           p.className = 'bot-text';
           p.textContent = data.needs_api_key
-            ? 'Could not detect the dish from this generic filename without an AI Vision API key. Add GEMINI_API_KEY or OPENAI_API_KEY on Render — or rename the photo (e.g. chicken_biryani.jpg) / type the dish name!'
+            ? 'AI Vision needs a free GEMINI_API_KEY in Render Environment Variables to auto-read photos.\nMeanwhile, pick or type the dish name below to check real availability & price:'
             : 'No food items were detected in the uploaded image(s). Please upload a clear photo of food.';
           botBody.appendChild(p);
+          if (data.needs_api_key) {
+            const quickBox = document.createElement('div');
+            quickBox.style.cssText = 'background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;';
+            quickBox.innerHTML = `
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${['Burger','Pizza','Chicken Biryani','Masala Dosa','Ragi Mudde','Jolada Rotti','Cake','Ice Cream'].map(d =>
+                  `<button type="button" class="tag qd-btn" data-dish="${d}" style="cursor:pointer;">${d}</button>`
+                ).join('')}
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input class="qd-input" placeholder="Or type dish name from photo..." style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;outline:none;" />
+                <button type="button" class="btn-select qd-go" style="padding:7px 14px;">Check</button>
+              </div>
+            `;
+            const runPick = async (dish) => {
+              const clean = (dish || '').trim();
+              if (!clean) return;
+              const sr = await fetch('/search-direct', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: clean, quantity: 1, check_time: ct || null, user_location: loc || null }),
+              });
+              const comp = await sr.json();
+              const nextBody = createBotRow();
+              renderComparisonInto(nextBody, comp, ct || null, `Checking real availability for "${clean}":`, 'Manual selection (add GEMINI_API_KEY on Render for auto Vision)');
+            };
+            quickBox.querySelectorAll('.qd-btn').forEach(b => { b.onclick = () => runPick(b.dataset.dish); });
+            const inp = quickBox.querySelector('.qd-input');
+            quickBox.querySelector('.qd-go').onclick = () => runPick(inp.value);
+            inp.onkeydown = (e) => { if (e.key === 'Enter') runPick(inp.value); };
+            botBody.appendChild(quickBox);
+          }
           return;
         }
 
