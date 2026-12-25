@@ -288,6 +288,30 @@ class TestProFeatures(unittest.TestCase):
         for item in res["all_options"]:
             self.assertTrue(item["veg"])
 
+    def test_surprise_me_returns_open_item(self):
+        from smart_features import get_surprise_pick
+
+        res = get_surprise_pick(mood="karnataka", veg_only=True, check_time="23:55")
+        self.assertTrue(res["item"]["veg"])
+        self.assertGreater(res["item"]["total"], 0)
+
+    def test_smart_combo_stays_within_budget(self):
+        from smart_features import build_smart_combo
+
+        combo = build_smart_combo(budget=400, veg_only=True, check_time="23:55")
+        self.assertEqual(len(combo["items"]), 3)
+        self.assertTrue(combo["within_budget"])
+        self.assertLessEqual(combo["total"], 400)
+        for it in combo["items"]:
+            self.assertTrue(it["veg"])
+
+    def test_nutrition_estimate_returns_macros(self):
+        from smart_features import estimate_nutrition
+
+        n = estimate_nutrition("Ragi Mudde", "Karnataka")
+        self.assertGreater(n["calories_kcal"], 0)
+        self.assertIn("Approximate", n["note"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

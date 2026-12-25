@@ -624,6 +624,8 @@
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
       <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
+      <button class="drawer-btn" onclick="openSurpriseSheet(); closeDrawer();">🎲 Surprise Me! (Mood Picker)</button>
+      <button class="drawer-btn" onclick="openComboSheet(); closeDrawer();">🍱 Smart Budget Combo Builder</button>
       <button class="drawer-btn" onclick="openDashboardSheet(); closeDrawer();">📊 Project Analytics Dashboard</button>
       <button class="drawer-btn" onclick="openFavoritesSheet(); closeDrawer();">♥ Saved Favorites</button>
       <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 7 Mini-Games</button>
@@ -1015,17 +1017,17 @@
               <strong>Donne Biryani</strong>
               <span>Karnataka nati style</span>
             </button>
-            <button class="starter" onclick="quickSend('jolada rotti')">
-              <strong>Jolada Rotti Oota</strong>
-              <span>North Karnataka classic</span>
+            <button class="starter" onclick="openComboSheet()">
+              <strong>🍱 Smart Combo</strong>
+              <span>Main + Side + Drink in budget</span>
             </button>
-            <button class="starter" onclick="quickSend('ragi mudde')">
-              <strong>Ragi Mudde Meals</strong>
-              <span>Traditional Karnataka</span>
+            <button class="starter" onclick="openSurpriseSheet()">
+              <strong>🎲 Surprise Me!</strong>
+              <span>Mood-based food picker</span>
             </button>
-            <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
-              <strong>Chicken Biryani</strong>
-              <span>Swiggy vs Zomato duel</span>
+            <button class="starter" onclick="openMenuBrowser()">
+              <strong>🍽 Full Menu</strong>
+              <span>345 dishes • 33 categories</span>
             </button>
           </div>
         </div>
@@ -1257,10 +1259,26 @@
     function renderComparisonInto(body, comp, checkTime, replyText, modeNote) {
       body.innerHTML = '';
       if (replyText) {
+        const rowTop = document.createElement('div');
+        rowTop.style.cssText = 'display:flex;align-items:flex-start;gap:6px;justify-content:space-between;';
         const p = document.createElement('div');
         p.className = 'bot-text';
+        p.style.flex = '1';
         p.textContent = replyText;
-        body.appendChild(p);
+        const spk = document.createElement('button');
+        spk.type = 'button';
+        spk.title = 'Read aloud';
+        spk.textContent = '🔊';
+        spk.style.cssText = 'background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:999px;width:28px;height:28px;flex-shrink:0;cursor:pointer;font-size:13px;';
+        spk.onclick = () => {
+          const cheapestTxt = comp && comp.options && comp.options.cheapest
+            ? ` Cheapest is ${comp.options.cheapest.item_name} at ${comp.options.cheapest.restaurant_name} on ${comp.options.cheapest.app} for ${comp.options.cheapest.total} rupees.`
+            : '';
+          speakText(replyText + cheapestTxt);
+        };
+        rowTop.appendChild(p);
+        rowTop.appendChild(spk);
+        body.appendChild(rowTop);
       }
 
       selectedCheckTime = checkTime || null;
@@ -1389,12 +1407,14 @@
           </div>
           <div class="card-bottom">
             <span class="price">Rs.${Number(opt.total).toFixed(2)}</span>
-            <div style="display:flex;gap:6px;">
+            <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="btn-nutr" title="Estimated nutrition" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:6px 9px;font-size:11.5px;cursor:pointer;">🥗</button>
               <button type="button" class="btn-cart" style="background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;">+ Cart</button>
               <button class="btn-select">${t('orderBtn')}</button>
             </div>
           </div>
         `;
+        card.querySelector('.btn-nutr').onclick = () => openNutritionSheet(opt.item_name, opt.category);
         card.querySelector('.btn-cart').onclick = () => addToCart(opt);
         card.querySelector('.btn-select').onclick = () => openSheet(opt);
         cards.appendChild(card);
@@ -1763,14 +1783,17 @@
               </div>
               <div class="subtle trk-note" style="margin-top:4px;font-size:10.5px;">Live demo delivery status • ETA ~${receipt.item.delivery_time_mins} mins</div>
             </div>
-            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <button type="button" class="recipe-trigger" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="recipe-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
                 👨‍🍳 Recipe
               </button>
-              <button type="button" class="dl-receipt" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11.5px;font-weight:700;cursor:pointer;">
+              <button type="button" class="split-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(59,130,246,0.15);color:#93c5fd;font-size:11.5px;font-weight:700;cursor:pointer;">
+                👥 Split Bill
+              </button>
+              <button type="button" class="dl-receipt" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11.5px;font-weight:700;cursor:pointer;">
                 ⬇ Receipt
               </button>
-              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:110px;padding:8px 9px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11.5px;font-weight:700;text-align:center;text-decoration:none;">
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11.5px;font-weight:700;text-align:center;text-decoration:none;">
                 ChatGPT ↗
               </a>
             </div>
@@ -1781,6 +1804,7 @@
         `;
         startLiveTracker(body);
         body.querySelector('.dl-receipt').onclick = () => downloadOrderReceipt(receipt);
+        body.querySelector('.split-trigger').onclick = () => openSplitBillSheet(receipt.order_id, `${orderedDish} × ${receipt.item.quantity}`, Number(receipt.item.total));
         body.querySelector('.recipe-trigger').onclick = async () => {
           addUserMessage(`How is ${orderedDish} prepared?`);
           const rBody = showThinking();
@@ -3406,6 +3430,266 @@
       overlay.querySelector('#abtClose').onclick = () => overlay.remove();
       overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
       document.body.appendChild(overlay);
+    }
+
+    // ==================== INNOVATIVE IDEAS: SURPRISE, COMBO, NUTRITION, SPLIT BILL, TTS ====================
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Voice read-aloud not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      const langMap = { kannada: 'kn-IN', hindi: 'hi-IN', tamil: 'ta-IN', telugu: 'te-IN', malayalam: 'ml-IN' };
+      utter.lang = langMap[activeLang] || 'en-IN';
+      utter.rate = 1.0;
+      window.speechSynthesis.speak(utter);
+      showToast('🔊 Reading aloud...');
+    }
+
+    async function openNutritionSheet(dish, category = '') {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+      overlay.innerHTML = `<div class="sheet" style="max-width:420px;border-radius:22px;border:1px solid var(--border);"><div class="subtle">Calculating estimate...</div></div>`;
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+      try {
+        const res = await fetch(`/nutrition?dish=${encodeURIComponent(dish)}&category=${encodeURIComponent(category || '')}`);
+        const n = await res.json();
+        overlay.innerHTML = `
+          <div class="sheet" style="max-width:420px;border-radius:22px;border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="margin:0;font-size:17px;">🥗 ${n.dish}</h2>
+              <button type="button" class="icon-btn" id="nClose">✕</button>
+            </div>
+            <div style="margin-top:6px;"><span class="tag">${n.tag}</span></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;">
+              <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:var(--price);">${n.calories_kcal}</div><div class="subtle">kcal</div></div>
+              <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:#6ee7b7;">${n.protein_g}g</div><div class="subtle">Protein</div></div>
+              <div class="order-item" style="text-align:center;"><div style="font-size:20px;font-weight:800;color:#60a5fa;">${n.carbs_g}g</div><div class="subtle">Carbs</div></div>
+              <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;color:#fb7185;">${n.fat_g}g</div><div class="subtle">Fat</div></div>
+              <div class="order-item" style="text-align:center;"><div style="font-size:18px;font-weight:800;color:#c084fc;">${n.fiber_g}g</div><div class="subtle">Fiber</div></div>
+              <div class="order-item" style="text-align:center;"><div style="font-size:14px;font-weight:800;">1</div><div class="subtle">Serving</div></div>
+            </div>
+            <div class="subtle" style="margin-top:10px;">ℹ️ ${n.note}</div>
+          </div>
+        `;
+        overlay.querySelector('#nClose').onclick = () => overlay.remove();
+      } catch (err) {
+        overlay.remove();
+        showToast(err.message);
+      }
+    }
+
+    function openSplitBillSheet(orderId, label, totalAmount) {
+      let people = 2;
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+
+      function draw() {
+        const each = (totalAmount / people).toFixed(2);
+        const waText = `AI Food Order Bill Split (${orderId})\n${label}\nTotal: Rs.${totalAmount.toFixed(2)}\nSplit between ${people} friends = Rs.${each} each!`;
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+        overlay.innerHTML = `
+          <div class="sheet" style="max-width:420px;border-radius:22px;border:1px solid var(--border);text-align:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="margin:0;font-size:17px;">👥 Split Bill</h2>
+              <button type="button" class="icon-btn" id="sbClose">✕</button>
+            </div>
+            <div class="subtle" style="margin-top:4px;">${orderId} • ${label}</div>
+            <div style="font-size:15px;font-weight:700;margin-top:8px;">Total: Rs.${totalAmount.toFixed(2)}</div>
+            <div style="display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap;">
+              ${[2,3,4,5,6,8].map(n => `<button type="button" class="${people===n ? 'btn-yes' : 'btn-cancel'}" data-n="${n}" style="width:42px;height:38px;border-radius:999px;font-weight:800;cursor:pointer;">${n}</button>`).join('')}
+            </div>
+            <div style="margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--accent-border);">
+              <div class="subtle">Each person pays</div>
+              <div style="font-size:28px;font-weight:800;color:var(--price);">Rs.${each}</div>
+            </div>
+            <div class="sheet-actions">
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-yes" style="text-decoration:none;display:grid;place-items:center;">📲 Share on WhatsApp</a>
+            </div>
+          </div>
+        `;
+        overlay.querySelector('#sbClose').onclick = () => overlay.remove();
+        overlay.querySelectorAll('[data-n]').forEach(b => {
+          b.onclick = () => { people = Number(b.dataset.n); draw(); };
+        });
+      }
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+      draw();
+    }
+
+    function openSurpriseSheet() {
+      let mood = 'any';
+      let veg = false;
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:460px;border-radius:22px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;font-size:17px;">🎲 Surprise Me!</h2>
+            <button type="button" class="icon-btn" id="spClose">✕</button>
+          </div>
+          <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none;" id="spMoods">
+            ${[['any','✨ Any'],['karnataka','🏆 Karnataka'],['budget','💸 Budget'],['spicy','🌶 Spicy'],['sweet','🍮 Sweet'],['drink','🥤 Drink'],['quick','⚡ Quick']].map(([k,lbl]) =>
+              `<button type="button" class="${k===mood?'btn-yes':'btn-cancel'}" data-m="${k}" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
+            ).join('')}
+          </div>
+          <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="spVeg" style="width:auto;margin:0;" /> 🥗 Veg Only
+          </label>
+          <div id="spResult" class="subtle">Rolling a tasty pick...</div>
+          <div class="sheet-actions">
+            <button type="button" class="btn-yes" id="spRoll">🎲 Roll Again</button>
+          </div>
+        </div>
+      `;
+      overlay.querySelector('#spClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      async function roll() {
+        const resEl = overlay.querySelector('#spResult');
+        resEl.textContent = '🎲 Picking something delicious...';
+        try {
+          const ct = document.getElementById('fTime').value.trim();
+          const params = new URLSearchParams({ mood, veg_only: String(veg) });
+          if (ct) params.set('check_time', ct);
+          const res = await fetch(`/surprise?${params.toString()}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'No match found');
+          const it = data.item;
+          const appCls = it.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
+          resEl.innerHTML = `
+            <div class="card" style="padding:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="tag">${data.reason}</span>
+                <span class="app-pill ${appCls}">${it.app}</span>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <img src="${it.image_url}" alt="${it.item_name}" style="width:84px;height:64px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;">
+                  <div class="rest-name" style="font-size:15px;">${it.item_name}</div>
+                  <div class="subtle">${it.restaurant_name} • ★ ${it.rating} • ${it.delivery_time_mins} mins</div>
+                  <div class="price" style="font-size:16px;margin-top:2px;">Rs.${Number(it.total).toFixed(2)}</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;margin-top:9px;">
+                <button type="button" class="btn-cancel" id="spNutr" style="padding:7px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;">🥗</button>
+                <button type="button" class="btn-cancel" id="spCart" style="flex:1;padding:7px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">+ Cart</button>
+                <button type="button" class="btn-select" id="spOrder" style="flex:1;padding:7px;">Order Now</button>
+              </div>
+            </div>
+          `;
+          resEl.querySelector('#spNutr').onclick = () => openNutritionSheet(it.item_name, it.category);
+          resEl.querySelector('#spCart').onclick = () => addToCart(it);
+          resEl.querySelector('#spOrder').onclick = () => { overlay.remove(); openSheet(it); };
+        } catch (err) {
+          resEl.innerHTML = `<div class="bot-text err">${err.message}</div>`;
+        }
+      }
+
+      overlay.querySelectorAll('[data-m]').forEach(b => {
+        b.onclick = () => {
+          mood = b.dataset.m;
+          overlay.querySelectorAll('[data-m]').forEach(x => { x.className = x.dataset.m === mood ? 'btn-yes' : 'btn-cancel'; });
+          roll();
+        };
+      });
+      overlay.querySelector('#spVeg').onchange = (e) => { veg = e.target.checked; roll(); };
+      overlay.querySelector('#spRoll').onclick = roll;
+      roll();
+    }
+
+    function openComboSheet() {
+      let budget = 350;
+      let veg = false;
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '12px';
+
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:480px;max-height:90dvh;overflow-y:auto;border-radius:22px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;font-size:17px;">🍱 Smart Combo Builder</h2>
+            <button type="button" class="icon-btn" id="cbClose">✕</button>
+          </div>
+          <div class="subtle" style="margin-top:3px;">Builds the best Main + Side + Drink/Dessert strictly inside your budget!</div>
+          <div style="display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap;">
+            ${[250, 350, 450, 600].map(v => `<button type="button" class="${v===budget?'btn-yes':'btn-cancel'}" data-b="${v}" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">₹${v}</button>`).join('')}
+            <label style="font-size:12px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="cbVeg" style="width:auto;margin:0;" /> 🥗 Veg
+            </label>
+          </div>
+          <div id="cbBody" class="subtle" style="margin-top:10px;">Optimizing combo...</div>
+        </div>
+      `;
+      overlay.querySelector('#cbClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      async function build() {
+        const bodyEl = overlay.querySelector('#cbBody');
+        bodyEl.textContent = 'Building best combo...';
+        try {
+          const ct = document.getElementById('fTime').value.trim();
+          const params = new URLSearchParams({ budget: String(budget), veg_only: String(veg) });
+          if (ct) params.set('check_time', ct);
+          const res = await fetch(`/combo?${params.toString()}`);
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.detail || 'Could not build combo');
+
+          const rows = data.items.map((it, i) => `
+            <div style="display:flex;gap:8px;align-items:center;padding:8px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--border);">
+              <img src="${it.image_url}" alt="${it.item_name}" style="width:52px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <span class="tag" style="font-size:9.5px;padding:2px 6px;">${data.roles[i]}</span>
+                <div style="font-size:13px;font-weight:700;margin-top:2px;">${it.item_name}</div>
+                <div class="subtle">${it.restaurant_name} [${it.app}]</div>
+              </div>
+              <span style="font-weight:700;color:var(--price);">Rs.${Number(it.total).toFixed(2)}</span>
+            </div>
+          `).join('');
+
+          bodyEl.innerHTML = `
+            ${!data.within_budget ? `<div class="note" style="margin-bottom:8px;">Cheapest possible 3-item combo slightly exceeds Rs.${budget}.</div>` : ''}
+            <div style="display:flex;flex-direction:column;gap:7px;">${rows}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+              <div>
+                <div style="font-weight:800;font-size:16px;color:var(--price);">Combo Total: Rs.${Number(data.total).toFixed(2)}</div>
+                <div class="subtle">Total discounts: Rs.${data.total_discounts} ${data.within_budget ? `• Rs.${data.remaining_budget} saved` : ''}</div>
+              </div>
+              <button type="button" class="btn-select" id="cbAddAll" style="padding:9px 14px;">+ Add Combo</button>
+            </div>
+          `;
+          bodyEl.querySelector('#cbAddAll').onclick = () => {
+            data.items.forEach(it => addToCart(it));
+            overlay.remove();
+            openCartSheet();
+          };
+        } catch (err) {
+          bodyEl.innerHTML = `<div class="bot-text err">${err.message}</div>`;
+        }
+      }
+
+      overlay.querySelectorAll('[data-b]').forEach(b => {
+        b.onclick = () => {
+          budget = Number(b.dataset.b);
+          overlay.querySelectorAll('[data-b]').forEach(x => { x.className = Number(x.dataset.b) === budget ? 'btn-yes' : 'btn-cancel'; });
+          build();
+        };
+      });
+      overlay.querySelector('#cbVeg').onchange = (e) => { veg = e.target.checked; build(); };
+      build();
     }
 
     saveCart();

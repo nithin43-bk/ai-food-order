@@ -32,6 +32,7 @@ from ai_parser import handle_food_query  # noqa: E402
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
+from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
 from search import (  # noqa: E402
     _build_result,
     get_all_menu_item_names,
@@ -659,6 +660,41 @@ def about_endpoint() -> dict:
             {"name": "Swagger API Docs", "url": "/docs"},
         ],
     }
+
+
+@app.get("/surprise")
+def surprise_endpoint(
+    mood: str = "any",
+    veg_only: bool = False,
+    max_budget: Optional[float] = None,
+    check_time: Optional[str] = None,
+) -> dict:
+    """Mood-aware random pick from currently open real Swiggy & Zomato dummy items."""
+    try:
+        return get_surprise_pick(mood=mood, veg_only=veg_only, max_budget=max_budget, check_time=check_time)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@app.get("/combo")
+def combo_endpoint(
+    budget: float = 350.0,
+    veg_only: bool = False,
+    check_time: Optional[str] = None,
+) -> dict:
+    """Build a budget-optimized 3-item meal combo (Main + Side + Drink/Dessert)."""
+    try:
+        return build_smart_combo(budget=budget, veg_only=veg_only, check_time=check_time)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/nutrition")
+def nutrition_endpoint(dish: str, category: str = "") -> dict:
+    """Return clearly labeled approximate nutrition estimates per serving."""
+    if not dish.strip():
+        raise HTTPException(status_code=400, detail="Dish name is required.")
+    return estimate_nutrition(dish.strip(), category=category)
 
 
 @app.get("/orders")
