@@ -487,5 +487,47 @@ class TestFoodDigitalTwin(unittest.TestCase):
         self.assertIsNotNone(sim["better_swap"])
 
 
+class TestTrackingPartnerRestaurantAndRatings(unittest.TestCase):
+    def test_delivery_partner_assignment_is_deterministic_demo(self):
+        from order_tracking import assign_delivery_partner
+
+        p1 = assign_delivery_partner("DUMMY-ABC123")
+        p2 = assign_delivery_partner("DUMMY-ABC123")
+        self.assertEqual(p1["name"], p2["name"])
+        self.assertTrue(p1["is_demo_partner"])
+        self.assertIn("vehicle", p1)
+        self.assertIn("phone", p1)
+
+    def test_tracking_stages_progress_correctly(self):
+        from order_tracking import build_tracking_status
+
+        s0 = build_tracking_status("DUMMY-1", "Meghana Foods", "Swiggy", "BTM Layout", elapsed_secs=2)
+        s1 = build_tracking_status("DUMMY-1", "Meghana Foods", "Swiggy", "BTM Layout", elapsed_secs=18)
+        s2 = build_tracking_status("DUMMY-1", "Meghana Foods", "Swiggy", "BTM Layout", elapsed_secs=35)
+        s3 = build_tracking_status("DUMMY-1", "Meghana Foods", "Swiggy", "BTM Layout", elapsed_secs=60)
+        self.assertEqual([s0["stage_index"], s1["stage_index"], s2["stage_index"], s3["stage_index"]], [0, 1, 2, 3])
+        self.assertTrue(s3["is_delivered"])
+        self.assertIsNotNone(s0["restaurant"])
+
+    def test_restaurant_info_and_rating_roundtrip(self):
+        import order_tracking as ot
+
+        orig_file = ot.RATINGS_FILE
+        tmp_file = orig_file.parent / "_test_ratings_tmp.json"
+        ot.RATINGS_FILE = tmp_file
+        try:
+            saved = ot.submit_rating("DUMMY-T1", "Meghana Foods", "Swiggy", 5, 4, "Karthik R.", "Hot tasty biryani!", "Tester")
+            self.assertTrue(saved["saved"])
+            info = ot.get_restaurant_info("Meghana Foods", "Swiggy")
+            self.assertIsNotNone(info)
+            self.assertEqual(info["user_ratings"]["count"], 1)
+            self.assertEqual(info["user_ratings"]["avg_food_rating"], 5.0)
+            self.assertEqual(info["user_ratings"]["avg_delivery_rating"], 4.0)
+        finally:
+            ot.RATINGS_FILE = orig_file
+            if tmp_file.exists():
+                tmp_file.unlink()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

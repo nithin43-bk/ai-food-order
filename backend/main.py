@@ -30,6 +30,14 @@ if str(BACKEND_DIR) not in sys.path:
 
 from ai_parser import handle_food_query  # noqa: E402
 from digital_twin import build_food_digital_twin, simulate_meal_twin  # noqa: E402
+from order_tracking import (  # noqa: E402
+    assign_delivery_partner,
+    build_tracking_status,
+    get_ratings_summary,
+    get_restaurant_info,
+    list_all_restaurants_summary,
+    submit_rating,
+)
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from local_ai import add_training_example, get_ai_status  # noqa: E402
 from mealtwin import compute_taste_dna, get_meal_impact, get_timing_advisor  # noqa: E402
@@ -369,14 +377,16 @@ def place_dummy_order(payload: OrderRequest) -> dict:
     )
     priced_item = calculate_price(raw_item, quantity=payload.quantity)
 
+    order_id = f"DUMMY-{uuid.uuid4().hex[:6].upper()}"
     order = {
-        "order_id": f"DUMMY-{uuid.uuid4().hex[:6].upper()}",
+        "order_id": order_id,
         "status": "CONFIRMED (DUMMY ORDER)",
         "is_dummy_order": True,
         "payment_status": "NO REAL PAYMENT",
         "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "location": location,
         "item": priced_item,
+        "delivery_partner": assign_delivery_partner(order_id),
     }
     DUMMY_ORDERS.append(order)
     return order
@@ -554,8 +564,9 @@ def place_cart_dummy_order(payload: CartOrderRequest) -> dict:
         priced_items.append(priced)
         grand_total = round(grand_total + priced["total"], 2)
 
+    order_id = f"DUMMY-{uuid.uuid4().hex[:6].upper()}"
     order = {
-        "order_id": f"DUMMY-{uuid.uuid4().hex[:6].upper()}",
+        "order_id": order_id,
         "status": "CONFIRMED (DUMMY ORDER)",
         "is_dummy_order": True,
         "payment_status": "NO REAL PAYMENT",
@@ -564,6 +575,7 @@ def place_cart_dummy_order(payload: CartOrderRequest) -> dict:
         "items": priced_items,
         "item": priced_items[0],
         "grand_total": grand_total,
+        "delivery_partner": assign_delivery_partner(order_id),
     }
     DUMMY_ORDERS.append(order)
     return order
@@ -845,4 +857,97 @@ def digital_twin_simulate_endpoint(payload: DigitalTwinSimulateRequest) -> dict:
         daily_calorie_goal=payload.daily_calorie_goal,
         favorite_cuisines=payload.favorite_cuisines,
         check_time=payload.check_time,
+    )
+
+
+class TrackOrderRequest(BaseModel):
+    order_id: str = Field(..., min_length=1)
+    restaurant_name: str = Field(..., min_length=1)
+    app: str = Field(default="Swiggy")
+    location: str = Field(default="Bengaluru")
+    placed_at: Optional[str] = Field(default=None)
+    elapsed_secs: Optional[int] = Field(default=None, ge=0)
+    base_eta_mins: int = Field(default=25, ge=5)
+    check_time: Optional[str] = Field(default=None)
+
+
+class RatingSubmitRequest(BaseModel):
+    order_id: str = Field(default="DIRECT")
+    restaurant_name: str = Field(..., min_length=1)
+    app: str = Field(default="Swiggy")
+    food_rating: int = Field(..., ge=1, le=5)
+    delivery_rating: int = Field(..., ge=1, le=5)
+    delivery_partner_name: str = Field(default="")
+    comment: str = Field(default="")
+    user_name: str = Field(default="Customer")
+
+
+@app.post("/track")
+def track_order_post_endpoint(payload: TrackOrderRequest) -> dict:
+    """Live order tracking with demo delivery partner & restaurant info (restart-safe)."""
+    return build_tracking_status(
+        order_id=payload.order_id,
+        restaurant_name=payload.restaurant_name,
+        app_name=payload.app,
+        location=payload.location,
+        placed_at=payload.placed_at,
+        elapsed_secs=payload.elapsed_secs,
+        base_eta_mins=payload.base_eta_mins,
+        check_time=payload.check_time,
+    )
+
+
+@app.get("/orders/{order_id}/track")
+def track_order_by_id_endpoint(order_id: str, elapsed_secs: Optional[int] = None, check_time: Optional[str] = None) -> dict:
+    """Track a session dummy order by its order ID."""
+    found = next((o for o in DUMMY_ORDERS if o["order_id"].upper() == order_id.strip().upper()), None)
+    if not found:
+        raise HTTPException(status_code=404, detail=f"Order '{order_id}' not found in this session.")
+    item = found.get("item") or {}
+    return build_tracking_status(
+        order_id=found["order_id"],
+        restaurant_name=item.get("restaurant_name", "Meghana Foods"),
+        app_name=item.get("app", "Swiggy"),
+        location=found.get("location", "Bengaluru"),
+        placed_at=found.get("placed_at"),
+        elapsed_secs=elapsed_secs,
+        base_eta_mins=int(item.get("delivery_time_mins") or 25),
+        check_time=check_time,
+    )
+
+
+@app.get("/restaurants")
+def list_restaurants_endpoint(check_time: Optional[str] = None) -> dict:
+    """List all dummy Swiggy & Zomato restaurants with hours, ratings, and open status."""
+    items = list_all_restaurants_summary(check_time=check_time)
+    return {"count": len(items), "restaurants": items}
+
+
+@app.get("/restaurant/info")
+def restaurant_info_endpoint(name: str, app: Optional[str] = None, check_time: Optional[str] = None) -> dict:
+    """Fetch complete details for a restaurant including ratings & user reviews."""
+    info = get_restaurant_info(name, app_name=app, check_time=check_time)
+    if not info:
+        raise HTTPException(status_code=404, detail=f"Restaurant '{name}' not found.")
+    return info
+
+
+@app.get("/ratings")
+def list_ratings_endpoint(restaurant_name: Optional[str] = None) -> dict:
+    """Get customer ratings summary and reviews (optionally filtered by restaurant)."""
+    return get_ratings_summary(restaurant_name=restaurant_name)
+
+
+@app.post("/ratings")
+def submit_rating_endpoint(payload: RatingSubmitRequest) -> dict:
+    """Submit 1-5 star ratings for both food/restaurant and delivery partner."""
+    return submit_rating(
+        order_id=payload.order_id,
+        restaurant_name=payload.restaurant_name,
+        app_name=payload.app,
+        food_rating=payload.food_rating,
+        delivery_rating=payload.delivery_rating,
+        delivery_partner_name=payload.delivery_partner_name,
+        comment=payload.comment,
+        user_name=payload.user_name,
     )

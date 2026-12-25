@@ -664,6 +664,8 @@
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
       <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
+      <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
+      <button class="drawer-btn" onclick="openRestaurantInfoSheet('', ''); closeDrawer();">🏪 Restaurants, Ratings &amp; Reviews</button>
       <button class="drawer-btn" onclick="openMealTwinLab(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🧬 MealTwin Lab (Unique!)</button>
       <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
       <button class="drawer-btn" onclick="openSurpriseSheet(); closeDrawer();">🎲 Surprise Me! (Mood Picker)</button>
@@ -1920,6 +1922,17 @@
               <div class="subtle trk-note" style="margin-top:4px;font-size:10.5px;">Live demo delivery status • ETA ~${receipt.item.delivery_time_mins} mins</div>
             </div>
             <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="track-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(56,189,248,0.5);background:rgba(14,165,233,0.16);color:#7dd3fc;font-size:11.5px;font-weight:700;cursor:pointer;">
+                📍 Track &amp; Rider
+              </button>
+              <button type="button" class="restinfo-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(168,85,247,0.45);background:rgba(168,85,247,0.14);color:#d8b4fe;font-size:11.5px;font-weight:700;cursor:pointer;">
+                🏪 Hotel Info
+              </button>
+              <button type="button" class="rate-trigger" style="flex:1;min-width:85px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.5);background:rgba(245,158,11,0.18);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
+                ⭐ Rate
+              </button>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
               <button type="button" class="recipe-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
                 👨‍🍳 Recipe
               </button>
@@ -1942,6 +1955,10 @@
           </div>
         `;
         startLiveTracker(body);
+        try { localStorage.setItem('last_order_receipt', JSON.stringify(receipt)); } catch {}
+        body.querySelector('.track-trigger').onclick = () => openOrderTrackingSheet(receipt);
+        body.querySelector('.restinfo-trigger').onclick = () => openRestaurantInfoSheet(receipt.item.restaurant_name, receipt.item.app);
+        body.querySelector('.rate-trigger').onclick = () => openRatingSheet(receipt.order_id, receipt.item.restaurant_name, receipt.item.app, (receipt.delivery_partner && receipt.delivery_partner.name) || '');
         body.querySelector('.dl-receipt').onclick = () => downloadOrderReceipt(receipt);
         body.querySelector('.split-trigger').onclick = () => openSplitBillSheet(receipt.order_id, `${orderedDish} × ${receipt.item.quantity}`, Number(receipt.item.total));
         body.querySelector('.impact-trigger').onclick = () => openMealTwinLab('impact', orderedDish, receipt.item.quantity);
@@ -4552,6 +4569,291 @@
 
       tabs.forEach(b => { b.onclick = () => switchDtTab(b.dataset.dt); });
       switchDtTab(initialTab);
+    }
+
+    // ==================== ORDER TRACKING, DELIVERY BOY, RESTAURANT INFO & RATINGS ====================
+    function openLastOrderTracking() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
+        if (raw && raw.order_id && raw.item) {
+          openOrderTrackingSheet(raw);
+          return;
+        }
+      } catch {}
+      showToast('Place a dummy order first to track live delivery!');
+      openRestaurantInfoSheet('', '');
+    }
+
+    function openOrderTrackingSheet(receipt) {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-height:90dvh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">📦 Live Order Tracking</h2>
+            <button type="button" class="icon-btn" id="otClose">✕</button>
+          </div>
+          <div class="subtle" style="margin-top:3px;">Order ID: <strong>${receipt.order_id}</strong> • ${receipt.item.item_name} × ${receipt.item.quantity}</div>
+          <div id="otBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px;margin-top:10px;"><div class="subtle">Fetching live status...</div></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) { clearInterval(timer); overlay.remove(); } };
+      overlay.querySelector('#otClose').onclick = () => { clearInterval(timer); overlay.remove(); };
+
+      const bodyEl = overlay.querySelector('#otBody');
+      let manualElapsed = null;
+
+      async function refreshTrack() {
+        const payload = {
+          order_id: receipt.order_id,
+          restaurant_name: receipt.item.restaurant_name,
+          app: receipt.item.app,
+          location: receipt.location || 'Bengaluru',
+          placed_at: receipt.placed_at || null,
+          base_eta_mins: Number(receipt.item.delivery_time_mins || 25),
+        };
+        if (manualElapsed !== null) payload.elapsed_secs = manualElapsed;
+        const res = await fetch('/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const d = await res.json();
+        const dp = d.delivery_partner || {};
+        const r = d.restaurant || {};
+        const riderX = 48 + Math.round((d.progress_pct / 100) * 284);
+
+        bodyEl.innerHTML = `
+          <div class="order-item" style="border-color:var(--accent-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:15px;color:#6ee7b7;">${d.stage_label}</strong>
+              <span class="tag">${d.is_delivered ? 'Delivered!' : `ETA ~${d.eta_mins} mins`}</span>
+            </div>
+            <div class="subtle" style="margin-top:3px;">${d.status_message}</div>
+
+            <svg viewBox="0 0 380 76" style="width:100%;height:74px;margin-top:8px;background:rgba(0,0,0,0.28);border-radius:12px;border:1px solid var(--border);">
+              <line x1="48" y1="42" x2="332" y2="42" stroke="rgba(255,255,255,0.2)" stroke-width="4" stroke-dasharray="6,5" />
+              <line x1="48" y1="42" x2="${riderX}" y2="42" stroke="#10b981" stroke-width="4" />
+              <circle cx="48" cy="42" r="10" fill="#f59e0b" />
+              <text x="48" y="46" text-anchor="middle" font-size="11">🏪</text>
+              <text x="48" y="66" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Hotel</text>
+              <circle cx="332" cy="42" r="10" fill="#3b82f6" />
+              <text x="332" y="46" text-anchor="middle" font-size="11">📍</text>
+              <text x="332" y="66" text-anchor="middle" fill="#cbd5e1" font-size="9.5">You</text>
+              <text x="${riderX}" y="30" text-anchor="middle" font-size="20">🛵</text>
+            </svg>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;font-size:10.5px;text-align:center;">
+              ${(d.stages || []).map(st => `<div style="padding:5px 2px;border-radius:8px;background:${st.done ? 'rgba(16,185,129,0.2)' : 'var(--surface)'};color:${st.done ? '#6ee7b7' : 'var(--muted)'};font-weight:700;">${st.done ? '✓ ' : ''}${st.label}</div>`).join('')}
+            </div>
+
+            <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
+              <button type="button" id="otNext" class="btn-cancel" style="flex:1;padding:6px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;">⏩ Next Stage (Demo)</button>
+              <button type="button" id="otRate" class="btn-select" style="flex:1;padding:6px 10px;font-size:11.5px;">⭐ Rate Food &amp; Rider</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px;">
+            <div class="card-top">
+              <span class="tag">DELIVERY PARTNER (DEMO)</span>
+              <span style="font-size:12.5px;font-weight:700;color:var(--price);">★ ${dp.rating || 4.8}</span>
+            </div>
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div style="width:48px;height:48px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);display:grid;place-items:center;font-size:26px;flex-shrink:0;">${dp.avatar || '🛵'}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:15px;font-weight:800;">${dp.name || 'Karthik R.'}</div>
+                <div class="subtle">${dp.vehicle || 'EV Scooter'} • ${dp.trips || 950}+ trips</div>
+                <div class="subtle">📞 ${dp.phone || '+91 98XXX-XX214'} • 🗣️ ${dp.languages || 'Kannada, English'}</div>
+              </div>
+            </div>
+            <div class="subtle" style="margin-top:6px;">ℹ️ ${dp.note || 'Simulated demo delivery partner.'}</div>
+          </div>
+
+          ${r && r.restaurant_name ? `
+            <div class="card" style="padding:12px;">
+              <div class="card-top">
+                <span class="tag">${r.is_open ? '🟢 OPEN' : '🔴 CLOSED'}</span>
+                <span class="app-pill ${String(r.app || '').toLowerCase()}">${r.app}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <div style="font-size:15px;font-weight:800;">${r.restaurant_name}</div>
+                  <div class="subtle">📍 ${r.location} • 🕐 ${r.opening_hours}</div>
+                  <div class="subtle">★ ${r.combined_rating} (${r.combined_num_ratings} ratings) • Fee ₹${r.delivery_fee} • Tax ${r.tax_percent}%</div>
+                </div>
+                <button type="button" id="otRestBtn" class="btn-cancel" style="padding:6px 12px;border-radius:999px;font-size:11.5px;cursor:pointer;white-space:nowrap;">Full Info</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="subtle">ℹ️ ${d.note}</div>
+        `;
+
+        bodyEl.querySelector('#otNext').onclick = () => {
+          const cur = d.stage_index;
+          manualElapsed = cur === 0 ? 15 : (cur === 1 ? 32 : (cur === 2 ? 50 : 0));
+          refreshTrack();
+        };
+        bodyEl.querySelector('#otRate').onclick = () => openRatingSheet(receipt.order_id, receipt.item.restaurant_name, receipt.item.app, dp.name || '');
+        const rb = bodyEl.querySelector('#otRestBtn');
+        if (rb) rb.onclick = () => openRestaurantInfoSheet(r.restaurant_name, r.app);
+      }
+
+      refreshTrack();
+      const timer = setInterval(() => {
+        if (!overlay.isConnected) { clearInterval(timer); return; }
+        if (manualElapsed === null) refreshTrack();
+      }, 5000);
+    }
+
+    async function openRestaurantInfoSheet(name = '', app = '') {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-height:90dvh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">🏪 Restaurant Info &amp; Ratings</h2>
+            <button type="button" class="icon-btn" id="riClose">✕</button>
+          </div>
+          <div id="riPicker" style="margin-top:8px;"></div>
+          <div id="riBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:9px;margin-top:10px;"><div class="subtle">Loading restaurants...</div></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.querySelector('#riClose').onclick = () => overlay.remove();
+
+      const bodyEl = overlay.querySelector('#riBody');
+      const listRes = await (await fetch('/restaurants')).json();
+      const restaurants = listRes.restaurants || [];
+      const initial = name || (restaurants[0] && restaurants[0].restaurant_name) || '';
+      const initialApp = app || (restaurants[0] && restaurants[0].app) || '';
+
+      const picker = overlay.querySelector('#riPicker');
+      picker.innerHTML = `
+        <select id="riSel" style="width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:9px;font-size:13px;">
+          ${restaurants.map(x => `<option value="${x.restaurant_name}|${x.app}" ${x.restaurant_name === initial && (!initialApp || x.app === initialApp) ? 'selected' : ''}>${x.restaurant_name} (${x.app}) — ★${x.rating} • ${x.is_open ? 'Open' : 'Closed'}</option>`).join('')}
+        </select>
+      `;
+
+      async function loadDetails(rName, rApp) {
+        bodyEl.innerHTML = '<div class="subtle">Loading details...</div>';
+        const res = await fetch(`/restaurant/info?name=${encodeURIComponent(rName)}&app=${encodeURIComponent(rApp || '')}`);
+        const r = await res.json();
+        if (!res.ok) { bodyEl.innerHTML = `<div class="note">${r.detail || 'Not found'}</div>`; return; }
+        const ur = r.user_ratings || { count: 0, reviews: [] };
+        bodyEl.innerHTML = `
+          <div class="card" style="padding:12px;">
+            <div class="card-top">
+              <span class="tag">${r.is_open ? '🟢 OPEN NOW' : '🔴 CLOSED'} • ${r.hygiene_badge}</span>
+              <span class="app-pill ${String(r.app).toLowerCase()}">${r.app}</span>
+            </div>
+            <div style="font-size:18px;font-weight:800;">${r.restaurant_name}</div>
+            <div class="subtle">📍 ${r.location} • 🕐 ${r.opening_hours}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;text-align:center;">
+              <div class="order-item"><div style="font-size:17px;font-weight:800;color:var(--price);">★ ${r.combined_rating}</div><div class="subtle">${r.combined_num_ratings} ratings</div></div>
+              <div class="order-item"><div style="font-size:16px;font-weight:800;">${r.delivery_time_mins}m</div><div class="subtle">Avg Delivery</div></div>
+              <div class="order-item"><div style="font-size:16px;font-weight:800;">₹${r.delivery_fee}</div><div class="subtle">Fee • ${r.tax_percent}% tax</div></div>
+            </div>
+            <div class="subtle" style="margin-top:7px;">Menu: <strong>${r.menu_count} dishes</strong> (${r.veg_items} Veg • ${r.nonveg_items} Non-Veg) • Price ₹${r.price_range.min}–₹${r.price_range.max}</div>
+            <button type="button" id="riRateBtn" class="btn-select" style="width:100%;margin-top:10px;padding:8px;">⭐ Rate This Restaurant &amp; Delivery</button>
+          </div>
+          <div class="order-item">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Popular Menu Highlights</div>
+            ${(r.top_dishes || []).map(it => `<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0;"><span>${it.veg ? '🥗' : '🍗'} ${it.item_name}</span><strong>₹${it.price}${it.discount ? ` <span class="subtle">(-₹${it.discount})</span>` : ''}</strong></div>`).join('')}
+          </div>
+          <div class="order-item">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">Customer Ratings &amp; Reviews (${ur.count})</div>
+            ${ur.count > 0 ? `<div class="subtle" style="margin-bottom:6px;">Food Avg: <strong>★ ${ur.avg_food_rating}</strong> • Delivery Boy Avg: <strong>★ ${ur.avg_delivery_rating}</strong></div>` : '<div class="subtle">No user reviews yet — be the first to rate!</div>'}
+            ${(ur.reviews || []).map(rv => `
+              <div style="border-top:1px solid var(--border);padding-top:6px;margin-top:6px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;"><strong>${rv.user_name}</strong><span style="color:var(--price);">Food ★${rv.food_rating} • Rider ★${rv.delivery_rating}</span></div>
+                ${rv.comment ? `<div class="subtle" style="margin-top:2px;">"${rv.comment}"</div>` : ''}
+                <div class="subtle" style="font-size:10px;">Partner: ${rv.delivery_partner_name} • ${rv.created_at}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        bodyEl.querySelector('#riRateBtn').onclick = () => openRatingSheet('DIRECT', r.restaurant_name, r.app, '');
+      }
+
+      picker.querySelector('#riSel').onchange = (e) => {
+        const [rn, ra] = e.target.value.split('|');
+        loadDetails(rn, ra);
+      };
+      if (initial) loadDetails(initial, initialApp);
+    }
+
+    function openRatingSheet(orderId, restaurantName, app, partnerName = '') {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      let foodStars = 5, delStars = 5;
+
+      function starRow(id, val) {
+        return `<div id="${id}" style="display:flex;gap:8px;font-size:26px;cursor:pointer;margin-top:4px;">${[1,2,3,4,5].map(n => `<span data-v="${n}" style="color:${n <= val ? '#fbbf24' : 'var(--muted)'};">★</span>`).join('')}</div>`;
+      }
+
+      overlay.innerHTML = `
+        <div class="sheet">
+          <h2>⭐ Rate Your Order</h2>
+          <div class="subtle">${restaurantName} (${app})${partnerName ? ` • Rider: ${partnerName}` : ''}</div>
+          <div class="order-item" style="margin-top:10px;">
+            <strong style="font-size:12.5px;">Restaurant &amp; Food Quality</strong>
+            ${starRow('foodStars', foodStars)}
+          </div>
+          <div class="order-item" style="margin-top:8px;">
+            <strong style="font-size:12.5px;">Delivery Boy / Partner Service</strong>
+            ${starRow('delStars', delStars)}
+          </div>
+          <input id="rateName" placeholder="Your name (optional)" value="Customer" />
+          <input id="rateComment" placeholder="Share feedback (e.g. hot food, fast rider!)" />
+          <div class="sheet-actions">
+            <button type="button" class="btn-cancel" id="rateCancel">Cancel</button>
+            <button type="button" class="btn-yes" id="rateSubmit">Submit Rating</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.querySelector('#rateCancel').onclick = () => overlay.remove();
+
+      function bindStars(id, setter) {
+        const box = overlay.querySelector('#' + id);
+        box.querySelectorAll('span').forEach(sp => {
+          sp.onclick = () => {
+            const v = Number(sp.dataset.v);
+            setter(v);
+            box.querySelectorAll('span').forEach(s2 => {
+              s2.style.color = Number(s2.dataset.v) <= v ? '#fbbf24' : 'var(--muted)';
+            });
+          };
+        });
+      }
+      bindStars('foodStars', v => { foodStars = v; });
+      bindStars('delStars', v => { delStars = v; });
+
+      overlay.querySelector('#rateSubmit').onclick = async () => {
+        const res = await fetch('/ratings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            order_id: orderId,
+            restaurant_name: restaurantName,
+            app,
+            food_rating: foodStars,
+            delivery_rating: delStars,
+            delivery_partner_name: partnerName,
+            comment: overlay.querySelector('#rateComment').value.trim(),
+            user_name: overlay.querySelector('#rateName').value.trim() || 'Customer',
+          }),
+        });
+        if (res.ok) {
+          showToast('⭐ Thank you! Rating saved!');
+          overlay.remove();
+        } else {
+          showToast('Could not save rating.');
+        }
+      };
     }
 
     saveCart();
