@@ -352,5 +352,34 @@ class TestLocalTrainedAI(unittest.TestCase):
         self.assertFalse(o1["is_food_request"])
 
 
+class TestMealTwinEngine(unittest.TestCase):
+    def test_timing_advisor_rain_increases_pressure(self):
+        from mealtwin import get_timing_advisor
+
+        clear = get_timing_advisor(check_time="15:30", weather="clear")
+        rain = get_timing_advisor(check_time="15:30", weather="heavy_rain")
+        self.assertGreater(rain["pressure_index"], clear["pressure_index"])
+        self.assertGreater(rain["extra_eta_mins"], clear["extra_eta_mins"])
+
+    def test_taste_dna_computes_five_axes(self):
+        from mealtwin import compute_taste_dna
+
+        dna = compute_taste_dna([
+            {"item_name": "Jolada Rotti", "category": "Karnataka", "veg": True, "price": 120, "discount": 15, "delivery_time_mins": 20},
+            {"item_name": "Chicken Biryani", "category": "Biryani", "veg": False, "price": 150, "discount": 30, "delivery_time_mins": 18},
+        ])
+        self.assertFalse(dna["empty"])
+        self.assertEqual(len(dna["axes"]), 5)
+        self.assertIn("persona", dna)
+
+    def test_meal_impact_returns_burn_and_eco_grade(self):
+        from mealtwin import get_meal_impact
+
+        imp = get_meal_impact("Chicken Biryani", quantity=2, veg=False, category="Biryani")
+        self.assertGreater(imp["burn"]["walk_mins"], imp["burn"]["jog_mins"])
+        self.assertEqual(imp["eco"]["grade"], "B")
+        self.assertIsNotNone(imp["eco"]["greener_swap"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

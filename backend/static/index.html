@@ -620,6 +620,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" onclick="openMealTwinLab(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🧬 MealTwin Lab (Unique!)</button>
       <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
       <button class="drawer-btn" onclick="openSurpriseSheet(); closeDrawer();">🎲 Surprise Me! (Mood Picker)</button>
       <button class="drawer-btn" onclick="openComboSheet(); closeDrawer();">🍱 Smart Budget Combo Builder</button>
@@ -1021,6 +1022,10 @@
             <button class="starter" onclick="openSurpriseSheet()">
               <strong>🎲 Surprise Me!</strong>
               <span>Mood-based food picker</span>
+            </button>
+            <button class="starter" onclick="openMealTwinLab()">
+              <strong>🧬 MealTwin Lab</strong>
+              <span>Taste DNA • Surge • Eco</span>
             </button>
             <button class="starter" onclick="openMenuBrowser()">
               <strong>🍽 Full Menu</strong>
@@ -1870,13 +1875,16 @@
               <button type="button" class="recipe-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
                 👨‍🍳 Recipe
               </button>
-              <button type="button" class="split-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(59,130,246,0.15);color:#93c5fd;font-size:11.5px;font-weight:700;cursor:pointer;">
-                👥 Split Bill
+              <button type="button" class="split-trigger" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(59,130,246,0.15);color:#93c5fd;font-size:11px;font-weight:700;cursor:pointer;">
+                👥 Split
               </button>
-              <button type="button" class="dl-receipt" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11.5px;font-weight:700;cursor:pointer;">
-                ⬇ Receipt
+              <button type="button" class="impact-trigger" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:11px;font-weight:700;cursor:pointer;">
+                🔥 Eco
               </button>
-              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11.5px;font-weight:700;text-align:center;text-decoration:none;">
+              <button type="button" class="dl-receipt" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;">
+                ⬇ Bill
+              </button>
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11px;font-weight:700;text-align:center;text-decoration:none;">
                 ChatGPT ↗
               </a>
             </div>
@@ -1888,6 +1896,7 @@
         startLiveTracker(body);
         body.querySelector('.dl-receipt').onclick = () => downloadOrderReceipt(receipt);
         body.querySelector('.split-trigger').onclick = () => openSplitBillSheet(receipt.order_id, `${orderedDish} × ${receipt.item.quantity}`, Number(receipt.item.total));
+        body.querySelector('.impact-trigger').onclick = () => openMealTwinLab('impact', orderedDish, receipt.item.quantity);
         body.querySelector('.recipe-trigger').onclick = async () => {
           addUserMessage(`How is ${orderedDish} prepared?`);
           const rBody = showThinking();
@@ -3812,6 +3821,186 @@
       });
       overlay.querySelector('#cbVeg').onchange = (e) => { veg = e.target.checked; build(); };
       build();
+    }
+
+    // ==================== WORLD-FIRST ORIGINAL: MEALTWIN LAB ====================
+    function buildRadarSvg(axes) {
+      const cx = 120, cy = 112, r = 74;
+      const pts = (scaleFn) => axes.map((a, i) => {
+        const ang = (-Math.PI / 2) + (i * 2 * Math.PI / axes.length);
+        const rad = scaleFn(a.score) * r;
+        return `${(cx + Math.cos(ang) * rad).toFixed(1)},${(cy + Math.sin(ang) * rad).toFixed(1)}`;
+      }).join(' ');
+      const grid = [0.33, 0.66, 1.0].map(f =>
+        `<polygon points="${pts(() => f)}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>`
+      ).join('');
+      const spokes = axes.map((a, i) => {
+        const ang = (-Math.PI / 2) + (i * 2 * Math.PI / axes.length);
+        const x = cx + Math.cos(ang) * r;
+        const y = cy + Math.sin(ang) * r;
+        const lx = cx + Math.cos(ang) * (r + 22);
+        const ly = cy + Math.sin(ang) * (r + 18);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.2)"/><text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle">${a.label} ${a.score}</text>`;
+      }).join('');
+      return `<svg viewBox="0 0 240 224" style="width:100%;max-width:250px;display:block;margin:4px auto;">${grid}${spokes}<polygon points="${pts(s => s / 100)}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/></svg>`;
+    }
+
+    function openMealTwinLab(initialTab = 'timing', defaultDish = '', defaultQty = 1) {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.style.padding = '10px';
+
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:520px;max-height:92dvh;overflow-y:auto;border-radius:22px;border:1px solid var(--border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <h2 style="margin:0;font-size:17px;">🧬 MealTwin Lab</h2>
+              <div class="subtle">Surge Advisor • Taste DNA • Burn &amp; Eco Footprint</div>
+            </div>
+            <button type="button" class="icon-btn" id="mtClose">✕</button>
+          </div>
+          <div id="mtTabs" style="display:flex;gap:6px;margin-top:12px;">
+            <button type="button" data-mt="timing" class="btn-yes" style="flex:1;padding:7px 8px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">⚡ Timing</button>
+            <button type="button" data-mt="dna" class="btn-cancel" style="flex:1;padding:7px 8px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">🧬 Taste DNA</button>
+            <button type="button" data-mt="impact" class="btn-cancel" style="flex:1;padding:7px 8px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">🔥 Burn &amp; Eco</button>
+          </div>
+          <div id="mtBody" style="margin-top:12px;"></div>
+        </div>
+      `;
+      overlay.querySelector('#mtClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      const bodyEl = overlay.querySelector('#mtBody');
+      const tabs = Array.from(overlay.querySelectorAll('#mtTabs button'));
+
+      function setTab(which) {
+        tabs.forEach(b => { b.className = b.dataset.mt === which ? 'btn-yes' : 'btn-cancel'; });
+        if (which === 'timing') loadTiming('clear');
+        else if (which === 'dna') loadDna();
+        else loadImpact(defaultDish || localStorage.getItem('last_ordered_dish') || 'Chicken Biryani', defaultQty || 1);
+      }
+
+      async function loadTiming(weather) {
+        bodyEl.innerHTML = '<div class="subtle">Analyzing live kitchen load...</div>';
+        const ct = document.getElementById('fTime').value.trim();
+        const params = new URLSearchParams({ weather });
+        if (ct) params.set('check_time', ct);
+        const res = await fetch(`/timing-advisor?${params.toString()}`);
+        const d = await res.json();
+        const col = d.color === 'green' ? '#6ee7b7' : (d.color === 'red' ? '#fca5a5' : '#fde68a');
+        bodyEl.innerHTML = `
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            ${[['clear','☀ Clear'],['rain','🌧 Rain'],['heavy_rain','⛈ Heavy Rain']].map(([k,lbl]) =>
+              `<button type="button" data-w="${k}" class="${weather===k?'btn-yes':'btn-cancel'}" style="flex:1;padding:6px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
+            ).join('')}
+          </div>
+          <div class="order-item" style="border-color:${col};">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:${col};font-size:13.5px;">${d.verdict}</strong>
+              <span style="font-size:20px;font-weight:800;color:${col};">${d.pressure_index}/100</span>
+            </div>
+            <div style="height:8px;border-radius:999px;background:var(--surface);margin:8px 0;overflow:hidden;">
+              <div style="width:${d.pressure_index}%;height:100%;background:${col};transition:width 0.5s ease;"></div>
+            </div>
+            <div style="font-size:12.5px;line-height:1.4;">${d.advice}</div>
+            <div class="subtle" style="margin-top:5px;">${d.time_slot} • ${d.open_restaurants}/${d.total_restaurants} open • ${d.closing_soon_count} closing soon</div>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;">Fastest Kitchens Right Now</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${(d.fastest_now || []).map(f => `
+              <div class="order-item" style="display:flex;justify-content:space-between;align-items:center;">
+                <div><strong>${f.restaurant_name}</strong><div class="subtle">${f.app} • ${f.location} • ★ ${f.rating}</div></div>
+                <span class="tag">~${f.est_mins} mins</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="subtle" style="margin-top:8px;">ℹ️ ${d.note}</div>
+        `;
+        bodyEl.querySelectorAll('[data-w]').forEach(b => { b.onclick = () => loadTiming(b.dataset.w); });
+      }
+
+      async function loadDna() {
+        bodyEl.innerHTML = '<div class="subtle">Building your personal Taste DNA...</div>';
+        let orderItems = [];
+        try {
+          const or = await fetch('/orders');
+          const od = await or.json();
+          (od.orders || []).forEach(o => {
+            if (Array.isArray(o.items)) orderItems.push(...o.items);
+            else if (o.item) orderItems.push(o.item);
+          });
+        } catch {}
+        const combined = [...getFavorites(), ...cartItems, ...orderItems];
+        const res = await fetch('/taste-dna', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: combined }),
+        });
+        const dna = await res.json();
+        const rec = dna.recommended;
+        bodyEl.innerHTML = `
+          <div class="order-item" style="text-align:center;">
+            <span class="tag">🧬 ${dna.sample_size} item(s) analyzed</span>
+            <div style="font-size:19px;font-weight:800;margin-top:6px;color:var(--price);">${dna.persona}</div>
+            <div class="subtle" style="margin-top:3px;">${dna.tagline}</div>
+            ${buildRadarSvg(dna.axes)}
+          </div>
+          ${rec ? `
+            <div style="font-size:11px;font-weight:700;color:var(--muted);margin:10px 0 6px;text-transform:uppercase;">Untried Match For Your DNA</div>
+            <div class="card" style="padding:10px;display:flex;gap:10px;align-items:center;">
+              <img src="${rec.image_url}" alt="${rec.item_name}" style="width:68px;height:52px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;font-weight:700;">${rec.item_name}</div>
+                <div class="subtle">${rec.restaurant_name} [${rec.app}] • Rs.${Number(rec.total).toFixed(2)}</div>
+              </div>
+              <button type="button" class="btn-select" id="dnaOrder" style="padding:7px 12px;font-size:11.5px;">Order</button>
+            </div>
+          ` : ''}
+        `;
+        const dnaBtn = bodyEl.querySelector('#dnaOrder');
+        if (dnaBtn) dnaBtn.onclick = () => { overlay.remove(); openSheet(rec); };
+      }
+
+      async function loadImpact(dish, qty) {
+        bodyEl.innerHTML = '<div class="subtle">Calculating burn & eco footprint...</div>';
+        const res = await fetch(`/impact?dish=${encodeURIComponent(dish)}&quantity=${qty}`);
+        const imp = await res.json();
+        const gradeColor = imp.eco.grade.startsWith('A') ? '#6ee7b7' : (imp.eco.grade.startsWith('B') ? '#fde68a' : '#fca5a5');
+        bodyEl.innerHTML = `
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <input id="impDish" value="${dish}" placeholder="Enter any dish..." style="flex:1;margin:0;padding:8px 10px;font-size:13px;" />
+            <input id="impQty" type="number" min="1" value="${qty}" style="width:64px;margin:0;padding:8px;font-size:13px;" />
+            <button type="button" id="impGo" class="btn-select" style="padding:8px 12px;">Calc</button>
+          </div>
+          <div class="order-item" style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>🔥 ${imp.dish} × ${imp.quantity}</strong>
+              <span class="tag">${imp.calories_kcal} kcal</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;">
+              <div class="order-item"><div style="font-size:19px;font-weight:800;">🚶 ${imp.burn.walk_mins}m</div><div class="subtle">Walk</div></div>
+              <div class="order-item"><div style="font-size:19px;font-weight:800;">🏃 ${imp.burn.jog_mins}m</div><div class="subtle">Jog</div></div>
+              <div class="order-item"><div style="font-size:19px;font-weight:800;">🚴 ${imp.burn.cycle_mins}m</div><div class="subtle">Cycle</div></div>
+            </div>
+          </div>
+          <div class="order-item" style="border-color:${gradeColor};">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>🌍 Eco Footprint</strong><div class="subtle">Est. ${imp.eco.co2e_kg} kg CO₂e</div></div>
+              <div style="font-size:26px;font-weight:800;color:${gradeColor};">${imp.eco.grade}</div>
+            </div>
+            ${imp.eco.greener_swap ? `<div style="margin-top:8px;font-size:12.5px;color:#6ee7b7;font-weight:600;">🌱 ${imp.eco.greener_swap}</div>` : '<div style="margin-top:6px;font-size:12px;color:#6ee7b7;">🌱 Already a low-footprint eco choice!</div>'}
+          </div>
+          <div class="subtle" style="margin-top:8px;">ℹ️ ${imp.note}</div>
+        `;
+        bodyEl.querySelector('#impGo').onclick = () => {
+          loadImpact(bodyEl.querySelector('#impDish').value.trim() || 'Chicken Biryani', Math.max(1, Number(bodyEl.querySelector('#impQty').value || 1)));
+        };
+      }
+
+      tabs.forEach(b => { b.onclick = () => setTab(b.dataset.mt); });
+      setTab(initialTab);
     }
 
     saveCart();

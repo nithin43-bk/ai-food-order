@@ -31,6 +31,7 @@ if str(BACKEND_DIR) not in sys.path:
 from ai_parser import handle_food_query  # noqa: E402
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from local_ai import add_training_example, get_ai_status  # noqa: E402
+from mealtwin import compute_taste_dna, get_meal_impact, get_timing_advisor  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
@@ -125,6 +126,10 @@ def _find_exact_open_item(restaurant_name: str, app_name: str, item_name: str, c
 class LearnRequest(BaseModel):
     alias: str = Field(..., min_length=2, description="New food name/spelling/Kanglish word to remember")
     target_dish: str = Field(..., min_length=2, description="Existing dish name from dummy Swiggy/Zomato JSON")
+
+
+class TasteDnaRequest(BaseModel):
+    items: list[dict] = Field(default_factory=list, description="User's ordered/cart/favorite items")
 
 
 class TrainAiRequest(BaseModel):
@@ -704,6 +709,26 @@ def nutrition_endpoint(dish: str, category: str = "") -> dict:
     if not dish.strip():
         raise HTTPException(status_code=400, detail="Dish name is required.")
     return estimate_nutrition(dish.strip(), category=category)
+
+
+@app.get("/timing-advisor")
+def timing_advisor_endpoint(check_time: Optional[str] = None, weather: str = "clear") -> dict:
+    """Unique 'Wait-or-Order Now?' demand & weather surge advisor."""
+    return get_timing_advisor(check_time=check_time, weather=weather)
+
+
+@app.post("/taste-dna")
+def taste_dna_endpoint(payload: TasteDnaRequest) -> dict:
+    """Compute a 5-axis Taste DNA fingerprint from the user's real history/favorites."""
+    return compute_taste_dna(payload.items)
+
+
+@app.get("/impact")
+def meal_impact_endpoint(dish: str, quantity: int = 1, veg: Optional[bool] = None, category: str = "") -> dict:
+    """Approximate Earn-Your-Meal burn time (walk/jog/cycle) + CO2e eco grade."""
+    if not dish.strip():
+        raise HTTPException(status_code=400, detail="Dish name is required.")
+    return get_meal_impact(dish.strip(), quantity=quantity, veg=veg, category=category)
 
 
 @app.get("/ai-status")

@@ -24,6 +24,10 @@ An independent, multilingual, AI-powered food ordering & comparison web/mobile d
 - **Visual Price-Duel Bar + Savings Callout:** Side-by-side Swiggy vs Zomato price bar highlighting exact savings (`Save up to Rs.XX`).
 - **4-Stage Live Delivery Tracker & Downloadable Receipt:** Animated progress tracker (`Confirmed → Preparing → On Way → Delivered`) + 1-tap `⬇ Receipt` (`.txt`).
 - **Live Analytics Dashboard (`📊`), Saved Favorites (`♥`), & `🥗 Veg Only` Filter:** Real metrics from `GET /analytics`, top live discount deals, saved favorite dishes, and official `GET /about` reference card.
+- **MealTwin Lab (World-First Unique Innovation):**
+  - **Order Timing & Weather Surge Advisor (`GET /timing-advisor`):** Peak-hour + simulated weather (Clear / Rain / Heavy Rain) demand score, wait-or-order verdict, and fastest open kitchens.
+  - **5-Axis Taste DNA Radar (`POST /taste-dna`):** Generates an SVG palate fingerprint (`Spice`, `Sweet`, `Savory`, `Fresh`, `Karnataka`) from your orders & favorites plus an untried menu match.
+  - **Earn-Your-Meal Burn & Eco CO₂e Footprint (`GET /impact`):** Approximate walk/jog/cycle burn time, CO₂e eco grade, and greener open-menu swap suggestion (labeled as educational estimates).
 - **Installable PWA + Flutter Source (`frontend/`):** Works 24×7 on phones with laptop OFF via Render, plus ready Flutter code for future APK builds.
 
 ## Enable Real AI Vision & Unlimited AI Chat (1-Minute Setup)
@@ -38,7 +42,7 @@ An independent, multilingual, AI-powered food ordering & comparison web/mobile d
 ```powershell
 py -m pip install -r backend/requirements.txt
 Copy-Item backend\.env.example backend\.env   # optional for local AI
-py backend/test_backend.py                    # 21/21 automated tests
+py backend/test_backend.py                    # 32/32 automated tests
 py -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -58,6 +62,9 @@ py -m uvicorn backend.main:app --reload --host 0.0.0.0 --port 8000
 | `GET` | `/orders` | Session dummy order history |
 | `GET` | `/learned` / `POST /learn` | Shared self-learning dish aliases |
 | `GET` | `/detect-location` / `/reverse-geocode` | Live location & readable address lookup |
+| `GET` | `/timing-advisor` | Peak-hour & weather surge advisor + fastest open kitchens |
+| `POST` | `/taste-dna` | 5-axis Taste DNA radar fingerprint & untried dish match |
+| `GET` | `/impact` | Approximate burn time, eco CO₂e grade & greener swap |
 
 ## Build Flutter Android APK (Optional, Later)
 
