@@ -35,6 +35,7 @@ from mealtwin import compute_taste_dna, get_meal_impact, get_timing_advisor  # n
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
+from voice_engine import LANG_TO_BCP47, process_voice_command  # noqa: E402
 from search import (  # noqa: E402
     _build_result,
     get_all_menu_item_names,
@@ -750,3 +751,47 @@ def ai_train_endpoint(payload: TrainAiRequest) -> dict:
 def list_dummy_orders() -> dict:
     """Return all dummy orders placed during this server session."""
     return {"count": len(DUMMY_ORDERS), "orders": DUMMY_ORDERS}
+
+
+class VoiceCommandRequest(BaseModel):
+    transcript: str = Field(..., min_length=1, description="Spoken text converted via speech recognition")
+    language_hint: Optional[str] = Field(default=None, description="Optional BCP-47 hint (e.g. kn-IN, hi-IN, ta-IN)")
+    cart_items: list[dict] = Field(default_factory=list, description="Current frontend cart items")
+    last_item: Optional[dict] = Field(default=None, description="Last offered dish for follow-up 'add/yes' commands")
+    awaiting_add_confirm: bool = Field(default=False, description="True if assistant just asked 'Add to cart?'")
+    check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time")
+
+
+@app.get("/voice/languages")
+def voice_languages_endpoint() -> dict:
+    """List supported multilingual voice ordering locales."""
+    return {
+        "languages": [
+            {"code": "auto", "name": "Auto Detect", "bcp47": "en-IN"},
+            {"code": "english", "name": "English", "bcp47": "en-IN"},
+            {"code": "kannada", "name": "ಕನ್ನಡ (Kannada)", "bcp47": "kn-IN"},
+            {"code": "hindi", "name": "हिन्दी (Hindi)", "bcp47": "hi-IN"},
+            {"code": "telugu", "name": "తెలుగు (Telugu)", "bcp47": "te-IN"},
+            {"code": "tamil", "name": "தமிழ் (Tamil)", "bcp47": "ta-IN"},
+            {"code": "malayalam", "name": "മലയാളം (Malayalam)", "bcp47": "ml-IN"},
+            {"code": "marathi", "name": "मराठी (Marathi)", "bcp47": "mr-IN"},
+            {"code": "bengali", "name": "বাংলা (Bengali)", "bcp47": "bn-IN"},
+            {"code": "gujarati", "name": "ગુજરાતી (Gujarati)", "bcp47": "gu-IN"},
+            {"code": "punjabi", "name": "ਪੰਜਾਬੀ (Punjabi)", "bcp47": "pa-IN"},
+            {"code": "urdu", "name": "اردو (Urdu)", "bcp47": "ur-PK"},
+        ],
+        "bcp47_map": LANG_TO_BCP47,
+    }
+
+
+@app.post("/voice/command")
+def voice_command_endpoint(payload: VoiceCommandRequest) -> dict:
+    """Understand multilingual voice command and execute real DB search / cart guidance."""
+    return process_voice_command(
+        transcript=payload.transcript,
+        language_hint=payload.language_hint,
+        cart_items=payload.cart_items,
+        last_item=payload.last_item,
+        awaiting_add_confirm=payload.awaiting_add_confirm,
+        check_time=payload.check_time,
+    )

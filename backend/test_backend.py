@@ -381,5 +381,73 @@ class TestMealTwinEngine(unittest.TestCase):
         self.assertIsNotNone(imp["eco"]["greener_swap"])
 
 
+class TestMultilingualVoiceOrdering(unittest.TestCase):
+    def test_detects_all_major_languages(self):
+        from voice_engine import detect_voice_language
+
+        samples = {
+            "english": "I want to order one chicken biryani",
+            "kannada": "ನನಗೆ ಒಂದು ಚಿಕನ್ ಬಿರಿಯಾನಿ ಬೇಕು",
+            "hindi": "मुझे एक चिकन बिरयानी चाहिए",
+            "tamil": "எனக்கு ஒரு சிக்கன் பிரியாணி வேண்டும்",
+            "telugu": "నాకు ఒక చికెన్ బిర్యానీ కావాలి",
+            "malayalam": "എനിക്ക് ഒരു ചിക്കൻ ബിരിയാണി വേണം",
+            "marathi": "मला एक मसाला डोसा पाहिजे",
+            "bengali": "আমার একটা চিকেন বিরিয়ানি চাই",
+            "gujarati": "મારે એક મસાલા ઢોસા જોઈએ છે",
+            "punjabi": "ਮੈਨੂੰ ਇੱਕ ਚਿਕਨ ਬਿਰਯਾਨੀ ਚਾਹੀਦੀ ਹੈ",
+            "urdu": "مجھے ایک چکن بریانی چاہیے",
+            "kanglish": "nange eradu chicken biryani beku",
+        }
+        for expected, text in samples.items():
+            self.assertEqual(detect_voice_language(text), expected, f"Failed for {text}")
+
+    def test_prompt_voice_examples_find_real_menu_items(self):
+        from voice_engine import process_voice_command
+
+        examples = [
+            "I want to order one chicken biryani.",
+            "ನನಗೆ ಒಂದು ಚಿಕನ್ ಬಿರಿಯಾನಿ ಬೇಕು.",
+            "मुझे एक चिकन बिरयानी चाहिए।",
+            "எனக்கு ஒரு சிக்கன் பிரியாணி வேண்டும்.",
+            "నాకు ఒక చికెన్ బిర్యానీ కావాలి.",
+        ]
+        for msg in examples:
+            res = process_voice_command(msg, check_time="13:00")
+            self.assertEqual(res["action"], "search_food", msg)
+            self.assertIsNotNone(res["best_match"], msg)
+            self.assertIn("chicken biryani", res["best_match"]["item_name"].lower())
+            self.assertTrue(res["ask_add_confirm"])
+
+    def test_kannada_masala_dosa_voice_response_format(self):
+        from voice_engine import process_voice_command
+
+        res = process_voice_command("ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು.", check_time="09:00")
+        self.assertEqual(res["detected_language"], "kannada")
+        self.assertEqual(res["speech_lang"], "kn-IN")
+        self.assertIn("ಲಭ್ಯವಿದೆ", res["reply_text"])
+        self.assertIn("Cart ಗೆ ಸೇರಿಸಬೇಕಾ?", res["reply_text"])
+        self.assertGreater(res["best_match"]["price"], 0)
+
+    def test_voice_cart_management_commands(self):
+        from voice_engine import process_voice_command
+
+        offer = process_voice_command("I want one chicken biryani", check_time="13:00")["best_match"]
+        # Confirm yes adds item
+        r_yes = process_voice_command("yes", last_item=offer, awaiting_add_confirm=True)
+        self.assertEqual(r_yes["action"], "add_to_cart")
+
+        cart = [{**offer, "quantity": 1}]
+        self.assertEqual(process_voice_command("increase quantity", cart_items=cart)["action"], "increase_qty")
+        self.assertEqual(process_voice_command("decrease quantity", cart_items=cart)["action"], "decrease_qty")
+        self.assertEqual(process_voice_command("show my cart", cart_items=cart)["action"], "show_cart")
+        r_tot = process_voice_command("tell me the total price", cart_items=cart)
+        self.assertEqual(r_tot["action"], "total_price")
+        self.assertGreater(r_tot["cart_summary"]["total"], 0)
+        self.assertEqual(process_voice_command("proceed to checkout", cart_items=cart)["action"], "checkout")
+        self.assertEqual(process_voice_command("remove this item", cart_items=cart)["action"], "remove_from_cart")
+        self.assertEqual(process_voice_command("clear my cart", cart_items=cart)["action"], "clear_cart")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

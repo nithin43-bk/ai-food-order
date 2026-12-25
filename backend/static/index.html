@@ -320,6 +320,21 @@
     .dots span:nth-child(3) { animation-delay: 0.4s; }
     @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
     @keyframes scanbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
+    @keyframes voicePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
+    .mic-active { background: #ef4444 !important; color: #fff !important; animation: voicePulse 1.2s infinite; }
+    .voice-bar {
+      display: none; flex-direction: column; gap: 6px;
+      padding: 9px 11px; margin-bottom: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 14px;
+    }
+    .voice-bar.show { display: flex; }
+    .voice-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .voice-select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; outline: none;
+    }
     .scan-loader {
       width: 100%; height: 6px; border-radius: 999px;
       background: var(--surface-soft); overflow: hidden; border: 1px solid var(--border);
@@ -585,6 +600,34 @@
         <label>Max ₹ <input id="fBudget" type="number" min="1" placeholder="Any" /></label>
         <label>Time <input id="fTime" type="text" placeholder="HH:MM" /></label>
         <label style="cursor:pointer;gap:5px;"><input id="fVeg" type="checkbox" style="width:auto;" /> 🥗 Veg</label>
+      </div>
+
+      <div id="voiceBar" class="voice-bar" aria-live="polite">
+        <div class="voice-bar-row">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span id="voiceStateDot" style="font-size:12px;">🎙️</span>
+            <strong id="voiceStatusText" style="font-size:12px;">Voice Ordering Ready</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="voiceLangSelect" class="voice-select" title="Voice Language" onchange="onVoiceLangChange(this.value)">
+              <option value="auto">Auto Detect</option>
+              <option value="en-IN">English</option>
+              <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="te-IN">తెలుగు (Telugu)</option>
+              <option value="ta-IN">தமிழ் (Tamil)</option>
+              <option value="ml-IN">മലയാളം (Malayalam)</option>
+              <option value="mr-IN">मराठी (Marathi)</option>
+              <option value="bn-IN">বাংলা (Bengali)</option>
+              <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+              <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
+              <option value="ur-PK">اردو (Urdu)</option>
+            </select>
+            <button type="button" id="voiceAutoSpeakBtn" class="voice-select" style="cursor:pointer;" onclick="toggleVoiceAutoSpeak()" title="Toggle AI voice reply">🔊 On</button>
+            <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:13px;" onclick="closeVoiceBar()" title="Close voice bar">✕</button>
+          </div>
+        </div>
+        <div id="voiceLiveText" class="subtle" style="min-height:15px;">Tap 🎤 and speak naturally in your language (e.g. "one chicken biryani", "ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು").</div>
       </div>
 
       <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;"></div>
@@ -3273,30 +3316,300 @@
     }
 
     // ==================== PRO EDITION: VOICE, TRACKER, RECEIPT, DASHBOARD, FAVORITES, ABOUT ====================
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        showToast('Voice input requires Chrome or Edge.');
+    const VOICE_STATE = {
+      recognizing: false,
+      recognition: null,
+      autoSpeak: localStorage.getItem('voice_auto_speak') !== '0',
+      langPref: localStorage.getItem('voice_lang_pref') || 'auto',
+      lastItem: null,
+      awaitingAddConfirm: false,
+    };
+
+    const VOICE_BCP47_MAP = {
+      english: 'en-IN', kannada: 'kn-IN', kanglish: 'kn-IN', hindi: 'hi-IN', hinglish: 'hi-IN',
+      telugu: 'te-IN', tamil: 'ta-IN', malayalam: 'ml-IN', marathi: 'mr-IN',
+      bengali: 'bn-IN', gujarati: 'gu-IN', punjabi: 'pa-IN', urdu: 'ur-PK',
+    };
+
+    function syncVoiceControls() {
+      const sel = document.getElementById('voiceLangSelect');
+      const spk = document.getElementById('voiceAutoSpeakBtn');
+      if (sel) sel.value = VOICE_STATE.langPref;
+      if (spk) spk.textContent = VOICE_STATE.autoSpeak ? '🔊 On' : '🔇 Off';
+    }
+
+    function onVoiceLangChange(val) {
+      VOICE_STATE.langPref = val || 'auto';
+      localStorage.setItem('voice_lang_pref', VOICE_STATE.langPref);
+      const live = document.getElementById('voiceLiveText');
+      if (live) live.textContent = `Voice language set to ${val === 'auto' ? 'Auto Detect' : val}. Tap 🎤 to speak!`;
+    }
+
+    function toggleVoiceAutoSpeak() {
+      VOICE_STATE.autoSpeak = !VOICE_STATE.autoSpeak;
+      localStorage.setItem('voice_auto_speak', VOICE_STATE.autoSpeak ? '1' : '0');
+      syncVoiceControls();
+      if (!VOICE_STATE.autoSpeak && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function closeVoiceBar() {
+      if (VOICE_STATE.recognizing && VOICE_STATE.recognition) {
+        try { VOICE_STATE.recognition.stop(); } catch {}
+      }
+      const bar = document.getElementById('voiceBar');
+      if (bar) bar.classList.remove('show');
+    }
+
+    function setVoiceUi(status, message, isListening = false, dot = '🎙️') {
+      const bar = document.getElementById('voiceBar');
+      const btn = document.getElementById('micBtn');
+      const st = document.getElementById('voiceStatusText');
+      const lv = document.getElementById('voiceLiveText');
+      const dt = document.getElementById('voiceStateDot');
+      if (bar) bar.classList.add('show');
+      if (st) st.textContent = status;
+      if (lv && message !== undefined) lv.textContent = message;
+      if (dt) dt.textContent = dot;
+      if (btn) {
+        btn.classList.toggle('mic-active', isListening);
+        btn.textContent = isListening ? '⏹' : '🎤';
+      }
+    }
+
+    function appendVoiceUserBubble(text, langLabel) {
+      clearWelcome();
+      const wrap = document.createElement('div');
+      wrap.className = 'user-wrap';
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-user';
+      bubble.textContent = `🎤 ${text}`;
+      const meta = document.createElement('span');
+      meta.className = 'subtle';
+      meta.textContent = langLabel;
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      chatEl.appendChild(wrap);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function appendVoiceAssistantReply(data) {
+      clearWelcome();
+      const row = document.createElement('div');
+      row.className = 'msg-bot';
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = '🎙️';
+
+      const body = document.createElement('div');
+      body.className = 'bot-body';
+
+      const header = document.createElement('div');
+      header.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+      const badge = document.createElement('span');
+      badge.className = 'tag';
+      badge.textContent = `${data.detected_language.toUpperCase()} • ${data.speech_lang}`;
+      const replayBtn = document.createElement('button');
+      replayBtn.type = 'button';
+      replayBtn.className = 'edit-btn';
+      replayBtn.textContent = '🔊 Speak';
+      replayBtn.onclick = () => speakText(data.reply_text, data.speech_lang);
+      header.appendChild(badge);
+      header.appendChild(replayBtn);
+      body.appendChild(header);
+
+      const txt = document.createElement('div');
+      txt.className = 'bot-text';
+      txt.textContent = data.reply_text;
+      body.appendChild(txt);
+
+      if (Array.isArray(data.results) && data.results.length > 0) {
+        const cards = document.createElement('div');
+        cards.className = 'cards';
+        data.results.slice(0, 4).forEach((opt) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = `
+            <div class="card-top">
+              <span class="tag">${opt.veg ? '🥗 VEG' : '🍗 NON-VEG'} • ★ ${opt.rating}</span>
+              <span class="app-pill ${String(opt.app || '').toLowerCase()}">${opt.app}</span>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <img src="${opt.image_url}" alt="${opt.item_name}" style="width:74px;height:56px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <div class="rest-name" style="font-size:14.5px;">${opt.item_name}</div>
+                <div class="dish-line">${opt.restaurant_name} • ${opt.location}</div>
+                <div class="subtle">Item ₹${Number(opt.price).toFixed(2)} • Total ₹${Number(opt.total).toFixed(2)} • ${opt.delivery_time_mins} mins</div>
+              </div>
+            </div>
+            <div class="card-bottom">
+              <div class="price">₹${Number(opt.price).toFixed(2)}</div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-cancel" data-act="cart" style="padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">+ Cart</button>
+                <button type="button" class="btn-select" data-act="order" style="padding:6px 12px;font-size:11.5px;">Order Now</button>
+              </div>
+            </div>
+          `;
+          card.querySelector('[data-act="cart"]').onclick = () => addToCart(opt);
+          card.querySelector('[data-act="order"]').onclick = () => openSheet(opt);
+          cards.appendChild(card);
+        });
+        body.appendChild(cards);
+      }
+
+      if (data.ask_add_confirm && data.best_match) {
+        const qa = document.createElement('div');
+        qa.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;';
+        const yesBtn = document.createElement('button');
+        yesBtn.type = 'button';
+        yesBtn.className = 'btn-select';
+        yesBtn.textContent = '✓ Add to Cart';
+        yesBtn.onclick = () => handleVoiceTranscript('add this item to my cart');
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.className = 'btn-cancel';
+        noBtn.style.cssText = 'padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;';
+        noBtn.textContent = 'No, Thanks';
+        noBtn.onclick = () => handleVoiceTranscript('no');
+        qa.appendChild(yesBtn);
+        qa.appendChild(noBtn);
+        body.appendChild(qa);
+      }
+
+      row.appendChild(avatar);
+      row.appendChild(body);
+      chatEl.appendChild(row);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    async function handleVoiceTranscript(transcript) {
+      const clean = String(transcript || '').trim();
+      if (!clean) {
+        setVoiceUi('Unclear speech', 'Could not hear clearly — please try again or type your dish.', false, '⚠️');
         return;
       }
-      const btn = document.getElementById('micBtn');
+      const hint = VOICE_STATE.langPref === 'auto' ? null : VOICE_STATE.langPref;
+      appendVoiceUserBubble(clean, hint ? `Voice (${hint})` : 'Voice (Auto Detect)');
+      setVoiceUi('Understanding...', `Processing "${clean}"`, false, '⏳');
+
+      try {
+        const res = await fetch('/voice/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            transcript: clean,
+            language_hint: hint,
+            cart_items: cartItems,
+            last_item: VOICE_STATE.lastItem,
+            awaiting_add_confirm: VOICE_STATE.awaitingAddConfirm,
+            check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Voice command failed.');
+
+        activeLang = data.detected_language || activeLang;
+        VOICE_STATE.awaitingAddConfirm = Boolean(data.ask_add_confirm);
+        if (data.best_match) VOICE_STATE.lastItem = data.best_match;
+
+        // Execute real frontend cart mutations
+        if (data.action === 'add_to_cart' && data.cart_target) {
+          const addCount = Math.max(1, Number(data.quantity || 1));
+          for (let k = 0; k < addCount; k++) addToCart(data.cart_target);
+        } else if (data.action === 'remove_from_cart' && typeof data.cart_index === 'number') {
+          cartItems.splice(data.cart_index, 1);
+          saveCart();
+        } else if ((data.action === 'increase_qty' || data.action === 'decrease_qty') && typeof data.cart_index === 'number') {
+          if (cartItems[data.cart_index]) {
+            const nq = Number(data.new_quantity);
+            if (nq <= 0) cartItems.splice(data.cart_index, 1);
+            else cartItems[data.cart_index].quantity = nq;
+            saveCart();
+          }
+        } else if (data.action === 'clear_cart') {
+          cartItems = [];
+          saveCart();
+        } else if (data.action === 'show_cart' || data.action === 'checkout') {
+          openCartSheet();
+        }
+
+        appendVoiceAssistantReply(data);
+        setVoiceUi('Ready', data.reply_text, false, '✅');
+        if (VOICE_STATE.autoSpeak) speakText(data.reply_text, data.speech_lang);
+      } catch (err) {
+        setVoiceUi('Voice Error', `Error: ${err.message}. You can also type manually.`, false, '⚠️');
+      }
+    }
+
+    function startVoiceInput() {
+      syncVoiceControls();
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setVoiceUi('Not Supported', 'Speech recognition requires Chrome or Edge. Please use text input below.', false, '⚠️');
+        return;
+      }
+      if (VOICE_STATE.recognizing && VOICE_STATE.recognition) {
+        try { VOICE_STATE.recognition.stop(); } catch {}
+        return;
+      }
       const rec = new SR();
-      const langMap = { kannada: 'kn-IN', hindi: 'hi-IN', tamil: 'ta-IN', telugu: 'te-IN', malayalam: 'ml-IN' };
-      rec.lang = langMap[activeLang] || 'en-IN';
-      rec.interimResults = false;
+      VOICE_STATE.recognition = rec;
+      const chosenLang = VOICE_STATE.langPref === 'auto'
+        ? (VOICE_BCP47_MAP[activeLang] || 'en-IN')
+        : VOICE_STATE.langPref;
+      rec.lang = chosenLang;
+      rec.interimResults = true;
+      rec.continuous = false;
       rec.maxAlternatives = 1;
-      btn.textContent = '🔴';
-      showToast(`Listening (${rec.lang})... speak your food!`);
+
+      let finalTranscript = '';
+      VOICE_STATE.recognizing = true;
+      setVoiceUi(`Listening (${chosenLang})...`, 'Speak now — e.g. "I want one chicken biryani" or "Show my cart"', true, '🔴');
+
       rec.onresult = (e) => {
-        const transcript = (e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
-        if (transcript) {
-          msgInput.value = transcript;
-          handleSend(new Event('submit'));
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = (e.results[i][0] && e.results[i][0].transcript) || '';
+          if (e.results[i].isFinal) finalTranscript += piece + ' ';
+          else interim += piece;
+        }
+        const preview = (finalTranscript + interim).trim();
+        if (preview) {
+          msgInput.value = preview;
+          setVoiceUi(`Listening (${chosenLang})...`, `Heard: "${preview}"`, true, '🔴');
         }
       };
-      rec.onerror = () => showToast('Could not capture voice — please try again.');
-      rec.onend = () => { btn.textContent = '🎤'; };
-      rec.start();
+
+      rec.onerror = (e) => {
+        VOICE_STATE.recognizing = false;
+        const code = e && e.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setVoiceUi('Mic Permission Needed', 'Please allow microphone access in your browser site settings, or type manually.', false, '🔒');
+        } else if (code === 'no-speech') {
+          setVoiceUi('No Speech Detected', 'Could not hear anything — tap 🎤 and speak closer to your mic.', false, '⚠️');
+        } else if (code === 'network') {
+          setVoiceUi('Network Error', 'Speech recognition needs internet connection. Please try again.', false, '⚠️');
+        } else {
+          setVoiceUi('Could Not Hear', 'Speech was unclear. Tap 🎤 to try again or type below.', false, '⚠️');
+        }
+      };
+
+      rec.onend = () => {
+        VOICE_STATE.recognizing = false;
+        const btn = document.getElementById('micBtn');
+        if (btn) { btn.classList.remove('mic-active'); btn.textContent = '🎤'; }
+        const text = finalTranscript.trim();
+        if (text) {
+          msgInput.value = '';
+          handleVoiceTranscript(text);
+        }
+      };
+
+      try {
+        rec.start();
+      } catch {
+        VOICE_STATE.recognizing = false;
+        setVoiceUi('Mic Busy', 'Could not start microphone — tap 🎤 again.', false, '⚠️');
+      }
     }
 
     function startLiveTracker(container) {
@@ -3564,18 +3877,23 @@
     }
 
     // ==================== INNOVATIVE IDEAS: SURPRISE, COMBO, NUTRITION, SPLIT BILL, TTS ====================
-    function speakText(text) {
+    function speakText(text, langOverride = null) {
       if (!('speechSynthesis' in window)) {
         showToast('Voice read-aloud not supported in this browser.');
         return;
       }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const langMap = { kannada: 'kn-IN', hindi: 'hi-IN', tamil: 'ta-IN', telugu: 'te-IN', malayalam: 'ml-IN' };
-      utter.lang = langMap[activeLang] || 'en-IN';
-      utter.rate = 1.0;
+      const utter = new SpeechSynthesisUtterance(String(text || ''));
+      const targetLang = langOverride || VOICE_BCP47_MAP[activeLang] || 'en-IN';
+      utter.lang = targetLang;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const exact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase());
+      const prefix = targetLang.split('-')[0].toLowerCase();
+      const partial = exact || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (partial) utter.voice = partial;
+      utter.rate = 0.98;
       window.speechSynthesis.speak(utter);
-      showToast('🔊 Reading aloud...');
+      showToast(`🔊 Speaking (${targetLang})...`);
     }
 
     async function openNutritionSheet(dish, category = '') {
