@@ -20,7 +20,7 @@ from typing import Optional
 import requests
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -30,7 +30,9 @@ BACKEND_DIR = Path(__file__).parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from ai_brain import answer_any_question  # noqa: E402
 from ai_parser import handle_food_query  # noqa: E402
+from food_photos import resolve_real_food_photo  # noqa: E402
 from digital_twin import build_food_digital_twin, simulate_meal_twin  # noqa: E402
 from order_tracking import (  # noqa: E402
     assign_delivery_partner,
@@ -520,10 +522,25 @@ def learn_alias_endpoint(payload: LearnRequest) -> dict:
 
 
 @app.get("/dish-image")
-def dish_image_endpoint(name: str, category: str = "Karnataka") -> Response:
-    """Serve a crisp SVG artwork thumbnail for any real menu dish."""
-    svg = build_dish_image_svg(name, category=category)
-    return Response(content=svg, media_type="image/svg+xml")
+def dish_image_endpoint(name: str, category: str = "Karnataka", svg: bool = False):
+    """Serve a real royalty-free food photograph (cached) with crisp SVG fallback."""
+    if not svg:
+        real_url = resolve_real_food_photo(name, category=category)
+        if real_url:
+            return RedirectResponse(url=real_url, status_code=302, headers={"Cache-Control": "public, max-age=86400"})
+    content = build_dish_image_svg(name, category=category)
+    return Response(content=content, media_type="image/svg+xml")
+
+
+class AiAskRequest(BaseModel):
+    question: str = Field(..., min_length=1)
+    language: str = Field(default="english")
+
+
+@app.post("/ai/ask")
+def ai_ask_endpoint(payload: AiAskRequest) -> dict:
+    """Answer ANY question — math, live clock, CSE/AI, Wikipedia GK, or OpenAI/Gemini."""
+    return answer_any_question(payload.question, language=payload.language)
 
 
 @app.post("/analyze-food-image")

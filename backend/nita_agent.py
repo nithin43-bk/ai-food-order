@@ -28,6 +28,7 @@ from datetime import datetime
 from difflib import SequenceMatcher
 from typing import Any, Callable, Optional
 
+from ai_brain import answer_any_question
 from digital_twin import build_food_digital_twin, simulate_meal_twin
 from image_search import _attach_visual_and_desc
 from mealtwin import get_meal_impact, get_timing_advisor
@@ -691,6 +692,16 @@ class NitaBrain:
             plan.append({"tool": "general_ai_help", "args": {"query": stripped, "language": lang}})
             return {"intent": "general_ai_help", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
+        # ── GENERAL KNOWLEDGE / MATH / TIME / ANY QUESTION (NO LIMITS!) ──
+        is_general_q = (
+            bool(re.search(r"^(?:who is|who was|what is|what are|when was|where is|why is|explain|define|calculate|solve|compute|tell me about|history of|capital of|what time|today's date|todays date|what day|tell me a joke)\b", low))
+            or bool(re.search(r"\d+\s*(?:[+\-*/×÷%]|% of)\s*\d+", low))
+            or any(w in low for w in ("artificial intelligence", "machine learning", "deep learning", "fastapi", "flutter", "database", "dbms", "operating system", "who built you", "who made you", "who created you"))
+        )
+        if is_general_q and not dishes and not restaurant:
+            plan.append({"tool": "ask_ai_brain", "args": {"question": stripped, "language": lang}})
+            return {"intent": "general_qa", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
         # ── FALLBACK: TRY REAL FOOD SEARCH (supports typos/aliases/new items!) ──
         plan.append({"tool": "search_food", "args": {"dish": stripped, "quantity": qty_global, "budget": budget, "price_target": price_target, "spice": spice, "veg_only": veg_only, "sort_by": sort_by, "auto_add": False}})
         return {"intent": "search_food_fallback", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
@@ -755,6 +766,7 @@ class NitaOrchestrator:
             ToolSpec("settings_control", "Toggle theme, veg mode, language, or voice setting", "settings", False, self._tool_settings),
             ToolSpec("general_ai_help", "Respond to greetings, wake phrase & general AI.ORDER questions", "assistant", False, self._tool_general_help),
             ToolSpec("list_features", "Return complete categorized list of all AI.ORDER features for voice & UI", "assistant", False, self._tool_list_features),
+            ToolSpec("ask_ai_brain", "Answer any general knowledge, math, time, coding, or AI question without limits", "assistant", False, self._tool_ask_ai_brain),
             ToolSpec("payment_blocked", "Safely block real payment attempts in demo mode", "security", True, self._tool_payment_blocked),
             ToolSpec("cancel_pending", "Cancel a pending confirmation safely", "security", False, self._tool_cancel_pending),
         ]
@@ -1104,6 +1116,11 @@ class NitaOrchestrator:
         else:
             summary = "AI.ORDER has 18 background features ready anytime: Swiggy vs Zomato Compare, SquadCart Live Group Order, Official 345-Dish Menu, Daily Deals, Monthly Budget Tracker, AI Digital Twin, MealTwin Lab, Live Tracking & Rider Info, Hotel Ratings, 30-Game Arcade, Photo Scanner, Smart Combo, Mood Picker, Favorites, Analytics, Login, Theme & GPS. Just say the name of any feature to open it!"
         return {"features": features, "summary": summary}
+
+    def _tool_ask_ai_brain(self, args: dict, state: dict) -> dict:
+        res = answer_any_question(args.get("question") or "", language=args.get("language") or state["ctx"].preferred_language)
+        src = res.get("source") or "TARA Brain"
+        return {"qa": res, "summary": f"{res['answer']} ({src})"}
 
     def _tool_general_help(self, args: dict, state: dict) -> dict:
         lang = args.get("language") or state["ctx"].preferred_language

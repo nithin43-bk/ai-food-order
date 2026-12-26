@@ -1670,24 +1670,33 @@
         card.className = 'card';
         const appCls = opt.app.toLowerCase() === 'swiggy' ? 'swiggy' : 'zomato';
         const score = opt.value_score !== undefined ? ` • ${opt.value_score}` : '';
+        const safeName = encodeURIComponent(opt.item_name || '');
+        const safeCat = encodeURIComponent(opt.category || 'Karnataka');
+        const photoSrc = `/dish-image?name=${safeName}&category=${safeCat}`;
+        const svgFallback = `/dish-image?name=${safeName}&category=${safeCat}&svg=1`;
         card.innerHTML = `
           <div class="card-top">
             <span class="tag">${label}${score}</span>
             <span class="app-pill ${appCls}">${opt.app}</span>
           </div>
-          <div class="rest-name">${opt.item_name} × ${opt.quantity}</div>
-          <div class="dish-line">${opt.restaurant_name} ${opt.is_nearby ? '<span style="font-size:10.5px;color:#6ee7b7;font-weight:600;">• 📍 Nearby</span>' : ''} • ${opt.veg ? 'VEG' : 'NON-VEG'}${opt.location ? ` • ${opt.location}` : ''}</div>
+          <div style="display:flex;gap:12px;align-items:flex-start;margin:4px 0 6px;">
+            <img src="${photoSrc}" alt="${opt.item_name}" loading="lazy" onerror="this.onerror=null;this.src='${svgFallback}'" style="width:88px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--border);flex-shrink:0;background:var(--surface);" />
+            <div style="flex:1;min-width:0;">
+              <div class="rest-name">${opt.item_name} × ${opt.quantity}</div>
+              <div class="dish-line">${opt.restaurant_name} ${opt.is_nearby ? '<span style="font-size:10.5px;color:#6ee7b7;font-weight:600;">• 📍 Nearby</span>' : ''} • ${opt.veg ? 'VEG' : 'NON-VEG'}${opt.location ? ` • ${opt.location}` : ''}</div>
+              <div class="stats" style="margin-top:5px;">
+                <span>★ ${opt.rating} (${opt.num_ratings})</span>
+                <span>⏱ ${opt.delivery_time_mins} mins</span>
+              </div>
+            </div>
+          </div>
           <div class="breakdown">
             Rs.${opt.price} × ${opt.quantity} = Rs.${opt.subtotal}
             + Fee Rs.${opt.delivery_fee}
             + Tax (${opt.tax_percent}%) Rs.${opt.tax}
             - Discount Rs.${opt.discount}
           </div>
-          <div class="stats">
-            <span>★ ${opt.rating} (${opt.num_ratings})</span>
-            <span>⏱ ${opt.delivery_time_mins} mins</span>
-            <span>🕒 ${opt.opening_hours}</span>
-          </div>
+          <div class="subtle" style="margin-top:4px;">🕒 ${opt.opening_hours}</div>
           <div class="card-bottom">
             <span class="price">Rs.${Number(opt.total).toFixed(2)}</span>
             <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
@@ -1927,11 +1936,26 @@
           return;
         }
 
-        // 3. Offline food search comparison fallback
+        // 3. Offline food search comparison fallback OR unlimited AI Knowledge Brain
         const errData = await aiRes.json().catch(() => ({}));
         const parsed = simpleParse(message);
-        if (parsed.offTopic) {
-          renderComparisonInto(botBody, null, null, t('offTopic'));
+        const looksGeneral = parsed.offTopic || /^(who is|who was|what is|what are|when was|where is|why is|explain|define|calculate|solve|tell me about|history of|capital of|what time|today's date|what day)/i.test(message.trim()) || /\d+\s*[+\-*/×÷%]\s*\d+/.test(message);
+        if (looksGeneral) {
+          const qaRes = await fetch('/ai/ask', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: message, language: activeLang }),
+          });
+          const qa = await qaRes.json();
+          botBody.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="tag">🧠 ${qa.source || 'TARA Brain'}</span>
+              <button type="button" class="edit-btn qa-speak">🔊 Speak</button>
+            </div>
+            <div class="bot-text">${miaEsc(qa.answer || 'No answer available.')}</div>
+            ${qa.url ? `<a href="${qa.url}" target="_blank" rel="noopener noreferrer" class="subtle" style="color:var(--price);">Read more on Wikipedia ↗</a>` : ''}
+          `;
+          botBody.querySelector('.qa-speak').onclick = () => speakText(qa.answer, VOICE_BCP47_MAP[activeLang] || 'en-IN');
           return;
         }
 
