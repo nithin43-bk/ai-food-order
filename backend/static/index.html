@@ -630,6 +630,25 @@
       background: rgba(30,41,59,0.75); border: 1px solid rgba(56,189,248,0.28); color: #bae6fd;
     }
     .nita-chip:hover { background: rgba(14,165,233,0.25); }
+    .tara-auto-pill {
+      position: fixed; left: 12px; bottom: 88px; z-index: 27;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: rgba(9, 15, 32, 0.88);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe; cursor: pointer; max-width: calc(100vw - 90px);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    }
+    .tara-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: #94a3b8;
+    }
+    .tara-dot.live { background: #10b981; box-shadow: 0 0 8px #10b981; animation: voicePulse 1.4s infinite; }
+    .tara-dot.wait { background: #fbbf24; }
+    .tara-dot.busy { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
   </style>
 </head>
 <body>
@@ -715,6 +734,11 @@
       </div>
     </div>
   </div>
+
+  <button type="button" id="taraAutoPill" class="tara-auto-pill" onclick="toggleTaraHandsFree()" title="Tap to toggle hands-free voice control">
+    <span id="taraAutoDot" class="tara-dot wait"></span>
+    <span id="taraAutoText">Starting TARA hands-free...</span>
+  </button>
 
   <button type="button" class="nita-fab" onclick="openNitaStudio()" title="Talk to TARA (Universal AI Assistant)">TARA</button>
 
@@ -3702,6 +3726,7 @@
     }
 
     function startVoiceInput() {
+      if (typeof stopTaraBg === 'function') stopTaraBg();
       syncVoiceControls();
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
@@ -5138,6 +5163,7 @@
     }
 
     async function toggleNitaVoice() {
+      if (typeof stopTaraBg === 'function') stopTaraBg();
       // Voice interruption: cancel ongoing TTS immediately when user taps mic
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       if (NITA_UI.listening) { stopNitaVoice(); return; }
@@ -5399,12 +5425,253 @@
       } catch {}
     }
 
+    // ==================== ALWAYS-ON HANDS-FREE TARA (NO CLICK NEEDED!) ====================
+    const TARA_BG = {
+      enabled: localStorage.getItem('tara_handsfree') !== '0',
+      rec: null,
+      active: false,
+      busy: false,
+      followUpUntil: 0,
+      restartTimer: null,
+      denied: false,
+      wakeRe: /(tara|thara|taara|ತಾರಾ|तारा|தாரா|తారా|താര|mia|miya|nita|neeta|ಮಿಯಾ|ನೀತಾ)/i,
+    };
+
+    function setTaraPill(mode, text) {
+      const dot = document.getElementById('taraAutoDot');
+      const lbl = document.getElementById('taraAutoText');
+      if (dot) dot.className = 'tara-dot' + (mode ? ' ' + mode : '');
+      if (lbl) lbl.textContent = text;
+    }
+
+    function closeAnyOpenOverlay() {
+      let closed = false;
+      const studio = document.getElementById('nitaStudio');
+      if (studio && studio.classList.contains('show')) { closeNitaStudio(); closed = true; }
+      const drawer = document.getElementById('drawerBg');
+      if (drawer && drawer.classList.contains('show')) { closeDrawer(); closed = true; }
+      document.querySelectorAll('.overlay.show').forEach(el => {
+        if (el.id === 'overlay') closeSheet();
+        else el.remove();
+        closed = true;
+      });
+      return closed;
+    }
+
+    function stopTaraBg() {
+      clearTimeout(TARA_BG.restartTimer);
+      TARA_BG.active = false;
+      if (TARA_BG.rec) {
+        try { TARA_BG.rec.onend = null; TARA_BG.rec.stop(); } catch {}
+        TARA_BG.rec = null;
+      }
+    }
+
+    function scheduleTaraRestart(delayMs = 550) {
+      clearTimeout(TARA_BG.restartTimer);
+      if (!TARA_BG.enabled || TARA_BG.denied || TARA_BG.busy) return;
+      TARA_BG.restartTimer = setTimeout(() => {
+        if (!TARA_BG.enabled || TARA_BG.denied || TARA_BG.busy) return;
+        if (VOICE_STATE.recognizing || NITA_UI.listening) {
+          scheduleTaraRestart(1200);
+          return;
+        }
+        startTaraBgListener();
+      }, delayMs);
+    }
+
+    async function executeTaraHandsFree(command) {
+      TARA_BG.busy = true;
+      stopTaraBg();
+      const low = command.toLowerCase().trim();
+      setTaraPill('busy', `TARA: "${command.slice(0, 28)}"`);
+
+      // Instant voice close/back for ANY open modal or drawer
+      if (/^(?:(?:hello|hey|ok|hi)?\s*(?:tara|thara|taara|ತಾರಾ)?[,\s]*)?(?:close|back|go back|exit|home|band madu|ಮುಚ್ಚಿ)[!.\s]*$/i.test(low)) {
+        const didClose = closeAnyOpenOverlay();
+        const msg = didClose ? 'Closed! What else can I open?' : 'You are already on the home screen.';
+        speakHandsFreeReply(msg, 'en-IN');
+        return;
+      }
+
+      let recentOrders = [];
+      try {
+        const lastRec = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
+        if (lastRec && lastRec.order_id && lastRec.item) recentOrders.push(lastRec);
+      } catch {}
+
+      try {
+        const res = await fetch('/tara/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            command,
+            session_id: NITA_UI.sessionId,
+            cart_items: cartItems,
+            recent_orders: recentOrders,
+            user_location: localStorage.getItem('saved_location') || 'Bengaluru',
+            check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
+          }),
+        });
+        const data = await res.json();
+
+        // Execute real app navigation, cart updates, settings & food results directly!
+        if (data.intent === 'navigate_screen' || data.intent === 'search_restaurant' || data.intent === 'show_cart' || data.intent === 'track_order') {
+          closeAnyOpenOverlay();
+        }
+        applyNitaSideEffects(data);
+
+        // Show reply & food cards right in chat so user sees everything without opening TARA Studio
+        clearWelcome();
+        appendVoiceUserBubble(command, `TARA Hands-Free (${data.detected_language})`);
+        appendVoiceAssistantReply({
+          detected_language: data.detected_language,
+          speech_lang: data.speech_lang,
+          reply_text: data.reply_text,
+          results: data.results || [],
+          best_match: (data.results && data.results[0]) || null,
+          ask_add_confirm: false,
+        });
+        if (data.requires_confirmation) {
+          showToast(`🔒 ${data.confirmation_prompt || 'Say Yes to confirm or No to cancel'}`);
+        }
+        TARA_BG.followUpUntil = Date.now() + 9000;
+        speakHandsFreeReply(data.reply_text, data.speech_lang);
+      } catch (err) {
+        setTaraPill('wait', 'TARA retry listening...');
+        TARA_BG.busy = false;
+        scheduleTaraRestart(1200);
+      }
+    }
+
+    function speakHandsFreeReply(text, langCode) {
+      if (!('speechSynthesis' in window) || !text) {
+        TARA_BG.busy = false;
+        setTaraPill('live', 'TARA On — Say "Hello Tara"');
+        scheduleTaraRestart(500);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = langCode || 'en-IN';
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefix = u.lang.split('-')[0].toLowerCase();
+      const match = voices.find(v => v.lang && v.lang.toLowerCase() === u.lang.toLowerCase()) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      if (match) u.voice = match;
+      let resumed = false;
+      const done = () => {
+        if (resumed) return;
+        resumed = true;
+        TARA_BG.busy = false;
+        setTaraPill('live', Date.now() < TARA_BG.followUpUntil ? 'Listening follow-up...' : 'TARA On — Say "Hello Tara"');
+        scheduleTaraRestart(450);
+      };
+      u.onend = done;
+      u.onerror = done;
+      setTimeout(done, 12000); // Safety guard if browser doesn't fire onend
+      window.speechSynthesis.speak(u);
+    }
+
+    function startTaraBgListener() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setTaraPill('', 'Voice needs Chrome/Edge');
+        return;
+      }
+      if (!TARA_BG.enabled || TARA_BG.denied || TARA_BG.busy || TARA_BG.active) return;
+      if (VOICE_STATE.recognizing || NITA_UI.listening) { scheduleTaraRestart(1500); return; }
+
+      const rec = new SR();
+      TARA_BG.rec = rec;
+      rec.continuous = true;
+      rec.interimResults = false;
+      const chosen = (document.getElementById('nitaLang') && document.getElementById('nitaLang').value) || 'auto';
+      rec.lang = chosen === 'auto' ? (VOICE_BCP47_MAP[activeLang] || 'en-IN') : chosen;
+
+      rec.onstart = () => {
+        TARA_BG.active = true;
+        setTaraPill('live', Date.now() < TARA_BG.followUpUntil ? 'Listening follow-up...' : 'TARA On — Say "Hello Tara"');
+      };
+
+      rec.onresult = (e) => {
+        const res = e.results[e.results.length - 1];
+        if (!res || !res.isFinal) return;
+        const transcript = (res[0] && res[0].transcript || '').trim();
+        if (!transcript) return;
+
+        // Interrupt TTS if user starts addressing TARA
+        if (TARA_BG.wakeRe.test(transcript) || Date.now() < TARA_BG.followUpUntil) {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          executeTaraHandsFree(transcript);
+        }
+      };
+
+      rec.onerror = (e) => {
+        TARA_BG.active = false;
+        const code = e && e.error;
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          TARA_BG.denied = true;
+          setTaraPill('wait', 'Tap here to allow Mic for TARA');
+          return;
+        }
+        if (code === 'audio-capture') {
+          setTaraPill('wait', 'No mic detected');
+          return;
+        }
+        scheduleTaraRestart(900);
+      };
+
+      rec.onend = () => {
+        TARA_BG.active = false;
+        scheduleTaraRestart(550);
+      };
+
+      try {
+        rec.start();
+      } catch {
+        TARA_BG.active = false;
+        setTaraPill('wait', 'Tap anywhere to start TARA voice');
+      }
+    }
+
+    function toggleTaraHandsFree() {
+      if (TARA_BG.denied) {
+        TARA_BG.denied = false;
+        TARA_BG.enabled = true;
+        localStorage.setItem('tara_handsfree', '1');
+        startTaraBgListener();
+        return;
+      }
+      TARA_BG.enabled = !TARA_BG.enabled;
+      localStorage.setItem('tara_handsfree', TARA_BG.enabled ? '1' : '0');
+      if (TARA_BG.enabled) {
+        setTaraPill('live', 'TARA On — Say "Hello Tara"');
+        startTaraBgListener();
+      } else {
+        stopTaraBg();
+        setTaraPill('', 'TARA Paused (tap to turn on)');
+      }
+    }
+
+    function armTaraOnFirstInteraction() {
+      if (!TARA_BG.enabled || TARA_BG.active || TARA_BG.denied) return;
+      startTaraBgListener();
+    }
+
     saveCart();
     loadSavedTheme();
     updateLocBar();
     renderWelcome();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+    }
+    // Auto-start hands-free TARA immediately when app opens (+ unlock silently on first touch if browser requires gesture)
+    if (TARA_BG.enabled) {
+      startTaraBgListener();
+      window.addEventListener('pointerdown', armTaraOnFirstInteraction, { once: true });
+      window.addEventListener('keydown', armTaraOnFirstInteraction, { once: true });
+    } else {
+      setTaraPill('', 'TARA Paused (tap to turn on)');
     }
   </script>
 </body>
