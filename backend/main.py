@@ -965,17 +965,18 @@ class NitaExecuteRequest(BaseModel):
     user_confirmed: bool = Field(default=False)
 
 
+@app.get("/tara/status")
 @app.get("/mia/status")
 @app.get("/nita/status")
 def nita_status_endpoint() -> dict:
-    """Return MIA capabilities, dynamic tool registry & security rules."""
+    """Return TARA capabilities, dynamic tool registry & security rules."""
     tools = NITA.registry.list_metadata()
     return {
         "app_name": "AI.ORDER",
-        "assistant": "MIA",
-        "full_name": "My Intelligent Assistant",
+        "assistant": "TARA",
+        "full_name": "Smart Voice & Task Assistant",
         "status": "online",
-        "wake_phrase": "Hello Mia",
+        "wake_phrase": "Hello Tara",
         "supported_languages": ["english", "kannada", "kanglish", "hindi", "hinglish", "telugu", "tamil", "malayalam", "marathi", "bengali", "gujarati", "punjabi", "urdu"],
         "tool_count": len(tools),
         "tools": tools,
@@ -989,10 +990,11 @@ def nita_status_endpoint() -> dict:
     }
 
 
+@app.post("/tara/execute")
 @app.post("/mia/execute")
 @app.post("/nita/execute")
 def nita_execute_endpoint(payload: NitaExecuteRequest) -> dict:
-    """Run MIA autonomous multi-step AI agent pipeline on any natural command."""
+    """Run TARA autonomous multi-step AI agent pipeline on any natural command."""
     merged_orders = list(DUMMY_ORDERS) if DUMMY_ORDERS else list(payload.recent_orders or [])
     return NITA.execute(
         command=payload.command,
@@ -1006,17 +1008,19 @@ def nita_execute_endpoint(payload: NitaExecuteRequest) -> dict:
     )
 
 
+@app.get("/tara/history")
 @app.get("/mia/history")
 @app.get("/nita/history")
 def nita_history_endpoint(session_id: str = "default") -> dict:
-    """Return MIA action execution history for a session."""
+    """Return TARA action execution history for a session."""
     ctx = NITA.context_mgr.get(session_id)
     return {"session_id": ctx.session_id, "history": list(reversed(ctx.action_history))}
 
 
+@app.post("/tara/context/reset")
 @app.post("/mia/context/reset")
 @app.post("/nita/context/reset")
 def nita_reset_endpoint(session_id: str = "default") -> dict:
-    """Reset MIA conversational context for a session."""
+    """Reset TARA conversational context for a session."""
     ctx = NITA.context_mgr.reset(session_id)
     return {"reset": True, "session_id": ctx.session_id}

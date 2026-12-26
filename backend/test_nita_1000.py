@@ -29,7 +29,7 @@ def generate_1000_plus_cases() -> list[tuple[str, set[str], str]]:
     """
     cases: list[tuple[str, set[str], str]] = []
 
-    wakes = ["", "Hello Mia, ", "Hey Mia, ", "Hi Nita, ", "Ok Mia, "]
+    wakes = ["", "Hello Tara, ", "Hey Tara, ", "Hi Tara, ", "Ok Tara, "]
     dishes = [
         "chicken biryani", "veg biryani", "masala dosa", "idli vada", "ragi mudde",
         "jolada rotti", "bisi bele bath", "pizza", "burger", "cold coffee",
@@ -200,7 +200,7 @@ class TestNita1000Diverse(unittest.TestCase):
                 orders=sample_orders,
                 check_time="13:00",
             )
-            self.assertEqual(res["assistant"], "MIA")
+            self.assertEqual(res["assistant"], "TARA")
             self.assertEqual(len(res["stages"]), 6)
             if res["intent"] in allowed:
                 passed += 1

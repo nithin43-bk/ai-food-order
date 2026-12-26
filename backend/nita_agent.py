@@ -152,7 +152,7 @@ class DynamicToolRegistry:
 
 # ─────────────────────────── 4. NITA AI BRAIN (NLU & PLANNER) ───────────────────────────
 WAKE_PHRASE_RE = re.compile(
-    r"^\s*(?:hello|hey|hi|ok|okay|yo|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*[,.\s]*\b(?:mia|miya|meeya|maya|nita|neeta|nitha|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता|நீதா|నీతా)\b[,.:!\-\s]*",
+    r"^\s*(?:hello|hey|hi|ok|okay|yo|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*[,.\s]*\b(?:tara|thara|taara|mia|miya|meeya|maya|nita|neeta|nitha|ತಾರಾ|तारा|தாரா|తారా|താര|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता|நீதா|నీతా)\b[,.:!\-\s]*",
     re.IGNORECASE,
 )
 
@@ -186,20 +186,37 @@ COMMON_FOOD_NOUNS = [
 RESTAURANT_STOP_WORDS = {"open", "show", "find", "in", "at", "from", "the", "restaurant", "hotel", "near", "me"}
 
 SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
+    (("what if", "simulator", "twin sim", "sim open"), "digital_twin_sim"),
+    (("digital twin", "my twin", "ಡಿಜಿಟಲ್ ಟ್ವಿನ್"), "digital_twin"),
+    (("taste dna", "radar", "palate"), "taste_dna"),
+    (("timing advisor", "surge", "rain surge", "wait or order"), "timing"),
+    (("eco", "burn time", "co2", "footprint", "impact"), "eco"),
+    (("mealtwin", "meal twin"), "mealtwin"),
+    (("nutrition", "calories", "protein", "macros", "kcal"), "nutrition"),
     (("cart", "basket", "bag", "ಕಾರ್ಟ್", "कार्ट"), "cart"),
-    (("digital twin", "what if", "simulator", "twin sim"), "digital_twin"),
-    (("mealtwin", "taste dna", "timing advisor", "eco lab", "surge"), "mealtwin"),
-    (("menu browser", "full menu", "browse menu", "all categories", "all food", "ಮೆನು"), "menu"),
-    (("game", "games", "arcade", "play", "ಗೇಮ್"), "games"),
-    (("theme", "color", "colour", "dark mode", "light mode", "ಥೀಮ್"), "theme"),
-    (("analytics", "dashboard", "stats", "report"), "analytics"),
-    (("favorite", "favourite", "saved"), "favorites"),
-    (("restaurant", "hotels", "reviews", "ratings"), "restaurants"),
-    (("combo", "bundle"), "combo"),
-    (("surprise", "mood picker"), "surprise"),
-    (("about", "references"), "about"),
-    (("home", "ai.order", "app", "start"), "home"),
+    (("camera", "photo", "scan food", "image search", "upload photo", "upload image", "scanner", "ಫೋಟೋ"), "camera"),
+    (("location", "gps", "address", "area", "ಸ್ಥಳ", "लोकेशन"), "location"),
+    (("filter", "filters", "veg filter"), "filters"),
+    (("voice bar", "microphone", "mic"), "voice"),
+    (("drawer", "sidebar", "order history", "past orders", "learned", "settings menu"), "drawer"),
+    (("track", "tracking", "delivery boy", "rider", "ಟ್ರ್ಯಾಕ್"), "tracking"),
+    (("menu browser", "full menu", "browse menu", "all categories", "categories", "all food", "menu", "ಮೆನು", "मेनू"), "menu"),
+    (("game", "games", "arcade", "play game", "mini games", "ಗೇಮ್", "गेम"), "games"),
+    (("theme", "color", "colour", "dark mode", "light mode", "palette", "ಥೀಮ್", "थीम"), "theme"),
+    (("analytics", "dashboard", "stats", "report", "train ai", "ai status"), "analytics"),
+    (("favorite", "favourite", "saved", "liked"), "favorites"),
+    (("restaurant", "restaurants", "hotel", "hotels", "reviews", "ratings", "ಹೋಟೆಲ್", "होटल"), "restaurants"),
+    (("combo", "bundle", "budget combo"), "combo"),
+    (("surprise", "mood picker", "mood", "random"), "surprise"),
+    (("about", "references", "swiggy link", "zomato link"), "about"),
+    (("home", "ai.order", "new chat", "start page", "front page", "main screen", "app"), "home"),
 ]
+
+OPEN_VERBS = (
+    "open", "go to", "show", "switch to", "launch", "navigate", "take me", "visit", "view", "check",
+    "tege", "tegeyo", "torsi", "torisi", "togu", "kholo", "dikhao", "chala", "start",
+    "ತೆರೆಯಿರಿ", "ತೋರಿಸಿ", "ಓಪನ್", "खोलो", "दिखाओ", "திற", "తెరవండి",
+)
 
 
 def strip_wake_phrase(text: str) -> tuple[str, bool]:
@@ -209,9 +226,9 @@ def strip_wake_phrase(text: str) -> tuple[str, bool]:
     if m:
         stripped = raw[m.end():].strip(" ,.!:-")
         return stripped, True
-    # Also detect standalone Kannada/Hindi wake phrase anywhere at start
-    if re.search(r"\b(?:mia|miya|meeya|nita|neeta|nitha)\b", raw[:22], re.IGNORECASE) or any(w in raw[:20] for w in ("ಮಿಯಾ", "मिया", "மியா", "మియా", "ನೀತಾ", "नीता")):
-        cleaned = re.sub(r"^(?:hello|hey|hi|ok|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*(?:mia|miya|meeya|nita|neeta|nitha|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता)[,.:!\-\s]*", "", raw, flags=re.IGNORECASE).strip()
+    # Also detect standalone regional wake phrase anywhere at start
+    if re.search(r"\b(?:tara|thara|taara|mia|miya|meeya|nita|neeta|nitha)\b", raw[:22], re.IGNORECASE) or any(w in raw[:20] for w in ("ತಾರಾ", "तारा", "தாரா", "తారా", "താര", "ಮಿಯಾ", "मिया", "மியா", "మియా", "ನೀತಾ", "नीता")):
+        cleaned = re.sub(r"^(?:hello|hey|hi|ok|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*(?:tara|thara|taara|mia|miya|meeya|nita|neeta|nitha|ತಾರಾ|तारा|தாரா|తారా|താര|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता)[,.:!\-\s]*", "", raw, flags=re.IGNORECASE).strip()
         return cleaned, True
     return raw, False
 
@@ -401,10 +418,15 @@ def _extract_meal_slot(text: str) -> Optional[str]:
 
 def _detect_screen_target(text: str) -> Optional[str]:
     low = text.lower()
-    if any(w in low for w in ("open", "go to", "show", "switch to", "launch", "navigate", "take me")):
+    if any(w in low or w in text for w in OPEN_VERBS):
         for keys, target in SCREEN_KEYWORDS:
-            if any(k in low for k in keys):
+            if any(k in low or k in text for k in keys):
                 return target
+    # Even bare single-word feature names like "games", "cart", "digital twin", "mealtwin", "favorites"
+    stripped = low.strip(" .!?")
+    for keys, target in SCREEN_KEYWORDS:
+        if stripped in keys:
+            return target
     return None
 
 
@@ -629,6 +651,15 @@ class NitaBrain:
             intent_name = "multi_item_cart" if len(dishes) > 1 else ("order_food" if wants_add else "search_food")
             return {"intent": intent_name, "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
+        # ── APP NAVIGATION (Universal Opener: opens ANY screen/feature!) ──
+        # Check before restaurant/fallback so "open games", "open camera", "open digital twin", etc. ALWAYS open!
+        nav_target = _detect_screen_target(stripped)
+        if nav_target and not (nav_target == "restaurants" and restaurant):
+            # Avoid hijacking "open cart" or "find a restaurant under 500"
+            if nav_target != "restaurants" or not budget:
+                plan.append({"tool": "navigate_screen", "args": {"screen": nav_target}})
+                return {"intent": "navigate_screen", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
         # ── RESTAURANT UNDER BUDGET / SEARCH ──
         if budget and any(w in low for w in ("restaurant", "hotel", "place", "eat", "food", "under", "below")):
             plan.append({"tool": "find_restaurants_under_budget", "args": {"budget": budget, "veg_only": veg_only}})
@@ -637,12 +668,6 @@ class NitaBrain:
         if restaurant:
             plan.append({"tool": "search_restaurant", "args": {"restaurant": restaurant}})
             return {"intent": "search_restaurant", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
-
-        # ── APP NAVIGATION ──
-        nav_target = _detect_screen_target(stripped)
-        if nav_target:
-            plan.append({"tool": "navigate_screen", "args": {"screen": nav_target}})
-            return {"intent": "navigate_screen", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
         # ── CONTEXT FOLLOW-UP: "add this / add it" ──
         if re.search(r"\b(?:add this|add it|add that|take that|buy this)\b", low) and ctx.last_item:
@@ -1037,12 +1062,12 @@ class NitaOrchestrator:
     def _tool_general_help(self, args: dict, state: dict) -> dict:
         lang = args.get("language") or state["ctx"].preferred_language
         if lang == "kannada":
-            return {"summary": "ಹಲೋ! ನಾನು ಮಿಯಾ (MIA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಬೆಲೆ ಹೋಲಿಸಲು, Cart ನಿಭಾಯಿಸಲು ಅಥವಾ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಹೇಳಿ!"}
+            return {"summary": "ಹಲೋ! ನಾನು ತಾರಾ (TARA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಯಾವುದೇ ಪೇಜ್ ಓಪನ್ ಮಾಡಲು, Cart ನಿಭಾಯಿಸಲು ಅಥವಾ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಹೇಳಿ!"}
         if lang == "kanglish":
-            return {"summary": "Hey! Naanu MIA — AI.ORDER na smart assistant. Food search, price compare, cart manage, illa order track madoke heli!"}
+            return {"summary": "Hey! Naanu TARA — AI.ORDER na smart assistant. App alli enu beku heli, open maadi kodtini! Food search, games, menu, cart, track, digital twin — ella ready!"}
         if lang == "hindi":
-            return {"summary": "नमस्ते! मैं मिया (MIA) हूँ — AI.ORDER की AI असिस्टेंट। खाना खोजने, कीमत तुलना करने, कार्ट मैनेज करने या ऑर्डर ट्रैक करने के लिए बोलें!"}
-        return {"summary": "Hello! I'm MIA (My Intelligent Assistant) for AI.ORDER. Ask me to find food, compare prices, open restaurants, customize spice, manage your cart, or track orders!"}
+            return {"summary": "नमस्ते! मैं तारा (TARA) हूँ — AI.ORDER की AI असिस्टेंट। ऐप में कुछ भी खोलने, खाना खोजने या ऑर्डर ट्रैक करने के लिए बोलें!"}
+        return {"summary": "Hello! I'm TARA, your AI.ORDER assistant. Ask me to open any feature in the app — menu, cart, camera, games, digital twin, MealTwin, tracking, themes, hotels — or order food!"}
 
     def _tool_payment_blocked(self, args: dict, state: dict) -> dict:
         return {"summary": "Real payments are safely disabled in AI.ORDER demo mode. No money was charged."}
@@ -1082,7 +1107,7 @@ class NitaOrchestrator:
             "stage": "understanding",
             "label": "Understanding",
             "status": "done",
-            "detail": f"Intent: {understood['intent']} • Lang: {lang}" + (" • Wake: Hello Mia" if understood["had_wake"] else ""),
+            "detail": f"Intent: {understood['intent']} • Lang: {lang}" + (" • Wake: Hello Tara" if understood["had_wake"] else ""),
         })
 
         # Stage 3: Planning
@@ -1095,9 +1120,9 @@ class NitaOrchestrator:
         })
 
         if not plan:
-            msg = "Sorry, I couldn't understand that clearly. Try saying: 'Hello Mia, find the best biryani under ₹300' or 'Track my order'."
+            msg = "Sorry, I couldn't understand that clearly. Try saying: 'Hello Tara, open games' or 'Find chicken biryani under ₹300'."
             return {
-                "assistant": "MIA",
+                "assistant": "TARA",
                 "command": clean,
                 "intent": understood["intent"],
                 "detected_language": lang,
@@ -1205,7 +1230,7 @@ class NitaOrchestrator:
         ])
 
         history_entry = {
-            "id": f"MIA-{uuid.uuid4().hex[:5].upper()}",
+            "id": f"TARA-{uuid.uuid4().hex[:5].upper()}",
             "time": datetime.now().strftime("%H:%M:%S"),
             "command": clean,
             "intent": understood["intent"],
@@ -1215,7 +1240,7 @@ class NitaOrchestrator:
         self.context_mgr.record_history(ctx, history_entry)
 
         return {
-            "assistant": "MIA",
+            "assistant": "TARA",
             "command": clean,
             "intent": understood["intent"],
             "had_wake": understood["had_wake"],
