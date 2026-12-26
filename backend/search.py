@@ -314,6 +314,20 @@ def search_food(
     else:
         filtered = []
 
+    # Heavy phonetic spell-fix fallback (e.g. "chkn bryni" -> "Chicken Biryani", "paner butr masla" -> "Paneer Butter Masala")
+    if not filtered:
+        try:
+            from smart_chat import smart_spellfix_dish
+            fixed_dish = smart_spellfix_dish(raw_query)
+            if fixed_dish and fixed_dish.lower() != clean_query:
+                retry = search_food(fixed_dish, check_time=check_time, auto_learn=False)
+                if retry.get("results"):
+                    retry["spell_corrected_from"] = raw_query
+                    retry["resolved_query"] = fixed_dish.lower()
+                    return retry
+        except Exception:
+            pass
+
     auto_learned = False
     if auto_learn and close_matches:
         top_score, top_item = close_matches[0]

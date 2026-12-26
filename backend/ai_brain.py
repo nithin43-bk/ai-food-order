@@ -206,7 +206,16 @@ def answer_any_question(question: str, language: str = "english") -> dict:
     if llm:
         return llm
 
-    # 3. Fast Built-in Knowledge Base
+    # 3. Playful / Funny Chat Banter (English, Kanglish, Kannada, Hindi)
+    try:
+        from smart_chat import get_funny_chat_reply
+        funny = get_funny_chat_reply(q, language)
+        if funny:
+            return {"answer": funny, "engine": "funny_chat", "source": "TARA Comedy Mode"}
+    except Exception:
+        pass
+
+    # 4. Fast Built-in Knowledge Base
     low = q.lower()
     for keys, ans in QUICK_KNOWLEDGE:
         if any(k in low for k in keys):

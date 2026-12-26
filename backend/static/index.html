@@ -1939,7 +1939,7 @@
         // 3. Offline food search comparison fallback OR unlimited AI Knowledge Brain
         const errData = await aiRes.json().catch(() => ({}));
         const parsed = simpleParse(message);
-        const looksGeneral = parsed.offTopic || /^(who is|who was|what is|what are|when was|where is|why is|explain|define|calculate|solve|tell me about|history of|capital of|what time|today's date|what day)/i.test(message.trim()) || /\d+\s*[+\-*/×÷%]\s*\d+/.test(message);
+        const looksGeneral = parsed.offTopic || /^(who is|who was|what is|what are|when was|where is|why is|explain|define|calculate|solve|tell me about|history of|capital of|what time|today's date|what day|maga|guru|macha|bro|boss|roast|marry|love you|diet|gym|exam|monday|sleepy|broke|no money|duddu illa|month end|haha|hehe|lol|rofl|joke|comedy)/i.test(message.trim()) || /\b(joke|roast me|marry me|love you|duddu illa|no money|diet|gym|month end|haha+|lol+|rofl)\b/i.test(message) || /\d+\s*[+\-*/×÷%]\s*\d+/.test(message);
         if (looksGeneral) {
           const qaRes = await fetch('/ai/ask', {
             method: 'POST',

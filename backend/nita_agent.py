@@ -30,6 +30,7 @@ from typing import Any, Callable, Optional
 
 from ai_brain import answer_any_question
 from digital_twin import build_food_digital_twin, simulate_meal_twin
+from smart_chat import get_funny_chat_reply, normalize_command_typos
 from image_search import _attach_visual_and_desc
 from mealtwin import get_meal_impact, get_timing_advisor
 from order_tracking import (
@@ -440,6 +441,9 @@ class NitaBrain:
 
     def understand_and_plan(self, raw_text: str, ctx: SessionContext, language_hint: Optional[str] = None) -> dict:
         stripped, had_wake = strip_wake_phrase(raw_text)
+        # Auto-correct heavy spelling mistakes in commands & dish names ("opn gams", "chkn bryni", "masla doosa")
+        if stripped:
+            stripped = normalize_command_typos(stripped)
         lang = detect_voice_language(stripped or raw_text, hint=language_hint or ctx.preferred_language)
         speech_lang = LANG_TO_BCP47.get(lang, "en-IN")
         low = stripped.lower().strip()
@@ -679,6 +683,12 @@ class NitaBrain:
             plan.append({"tool": "add_to_cart", "args": {"item": ctx.last_item, "quantity": qty_global, "spice": spice}})
             return {"intent": "add_to_cart", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
+        # ── FUNNY / PLAYFUL BANTER (English, Kanglish, Kannada, Hindi) ──
+        funny_reply = get_funny_chat_reply(stripped, lang)
+        if funny_reply and not dishes:
+            plan.append({"tool": "funny_chat", "args": {"reply": funny_reply}})
+            return {"intent": "funny_chat", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
         # ── FULL FEATURE DIRECTORY / INFORMATION ("what features do you have?", "features heli") ──
         if (
             any(w in low for w in ("feature", "features", "capabilities", "what can you do", "all options", "everything", "guide", "information", "info about app", "yav feature", "en ide", "enu ide", "fucher"))
@@ -767,6 +777,7 @@ class NitaOrchestrator:
             ToolSpec("general_ai_help", "Respond to greetings, wake phrase & general AI.ORDER questions", "assistant", False, self._tool_general_help),
             ToolSpec("list_features", "Return complete categorized list of all AI.ORDER features for voice & UI", "assistant", False, self._tool_list_features),
             ToolSpec("ask_ai_brain", "Answer any general knowledge, math, time, coding, or AI question without limits", "assistant", False, self._tool_ask_ai_brain),
+            ToolSpec("funny_chat", "Reply playfully & humorously in user's language", "assistant", False, self._tool_funny_chat),
             ToolSpec("payment_blocked", "Safely block real payment attempts in demo mode", "security", True, self._tool_payment_blocked),
             ToolSpec("cancel_pending", "Cancel a pending confirmation safely", "security", False, self._tool_cancel_pending),
         ]
@@ -1116,6 +1127,9 @@ class NitaOrchestrator:
         else:
             summary = "AI.ORDER has 18 background features ready anytime: Swiggy vs Zomato Compare, SquadCart Live Group Order, Official 345-Dish Menu, Daily Deals, Monthly Budget Tracker, AI Digital Twin, MealTwin Lab, Live Tracking & Rider Info, Hotel Ratings, 30-Game Arcade, Photo Scanner, Smart Combo, Mood Picker, Favorites, Analytics, Login, Theme & GPS. Just say the name of any feature to open it!"
         return {"features": features, "summary": summary}
+
+    def _tool_funny_chat(self, args: dict, state: dict) -> dict:
+        return {"summary": args.get("reply") or "Haha nice one! 😄"}
 
     def _tool_ask_ai_brain(self, args: dict, state: dict) -> dict:
         res = answer_any_question(args.get("question") or "", language=args.get("language") or state["ctx"].preferred_language)
