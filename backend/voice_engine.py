@@ -20,6 +20,70 @@ from image_search import _attach_visual_and_desc
 from pricing import calculate_price
 from search import search_food
 
+# Official preview payment methods (NO real card/PIN/bank details collected)
+PAYMENT_METHODS: list[str] = [
+    "UPI",
+    "Cash on Delivery",
+    "Card",
+    "Wallet / Net Banking",
+]
+
+
+def normalize_payment_method(value: Optional[str]) -> str:
+    """Normalize any user/client payment method string to one of PAYMENT_METHODS."""
+    raw = (value or "").strip().lower()
+    if not raw:
+        return "UPI"
+    if any(k in raw for k in ("cod", "cash", "ನಗದು", "ಕ್ಯಾಶ್", "कैश", "नकद", "క్యాష్", "ரொக்கம்", "ക്യാഷ്")):
+        return "Cash on Delivery"
+    if any(k in raw for k in ("wallet", "net bank", "netbank", "amazon pay", "ವಾಲೆಟ್", "ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್", "वॉलेट", "नेट बैंकिंग", "వాలెట్", "வாலட்", "വാലറ്റ്")):
+        return "Wallet / Net Banking"
+    if any(k in raw for k in ("card", "debit", "credit", "visa", "master", "rupay", "ಕಾರ್ಡ್", "कार्ड", "కార్డ్", "கார்டு", "കാർഡ്")):
+        return "Card"
+    if any(k in raw for k in ("upi", "gpay", "google pay", "phonepe", "phone pe", "paytm", "bhim", "ಯುಪಿಐ", "ಜಿಪೇ", "ಫೋನ್‌ಪೇ", "यूपीआई", "జీపే", "யூபிஐ", "യുപിഐ")):
+        return "UPI"
+    return "UPI"
+
+
+def detect_payment_method(text: str) -> Optional[str]:
+    """Detect an explicitly spoken payment method in EN/KN/Kanglish/HI/TE/TA/ML."""
+    low = (text or "").strip().lower()
+    if not low:
+        return None
+    if re.search(r"\b(?:cod|cash on delivery|pay on delivery|hand cash|cash payment|by cash|with cash|in cash)\b", low) or any(
+        k in low for k in ("ಕ್ಯಾಶ್ ಆನ್ ಡೆಲಿವರಿ", "ಕ್ಯಾಶ್", "ನಗದು", "कैश ऑन डिलीवरी", "नकद", "క్యాష్ ఆన్ డెలివరీ", "ரொக்கம்", "ക്യാഷ് ഓൺ ഡെലിവറി")
+    ):
+        return "Cash on Delivery"
+    if re.search(r"\b(?:wallet|net\s*banking|online banking|amazon pay|mobikwik|freecharge)\b", low) or any(
+        k in low for k in ("ವಾಲೆಟ್", "ನೆಟ್ ಬ್ಯಾಂಕಿಂಗ್", "वॉलेट", "नेट बैंकिंग", "వాలెట్", "வாலட்", "വാലറ്റ്")
+    ):
+        return "Wallet / Net Banking"
+    if re.search(r"\b(?:debit card|credit card|card payment|by card|with card|via card|use card|select card|visa|mastercard|rupay)\b", low) or any(
+        k in low for k in ("ಕಾರ್ಡ್", "कार्ड", "కార్డ్", "கார்டு", "കാർഡ്")
+    ):
+        return "Card"
+    if re.search(r"\b(?:upi|gpay|google pay|phone\s*pe|paytm|bhim)\b", low) or any(
+        k in low for k in ("ಯುಪಿಐ", "ಜಿಪೇ", "ಫೋನ್‌ಪೇ", "ಪೇಟಿಎಂ", "यूपीआई", "गूगल पे", "फोनपे", "पेटीएम", "యూపీఐ", "జీపే", "யூபிஐ", "യുപിഐ")
+    ):
+        return "UPI"
+    return None
+
+
+def _payment_reply(lang: str, method: str) -> str:
+    """Friendly confirmation message confirming selected preview payment mode."""
+    if lang == "kannada":
+        return f"ಪಾವತಿ ವಿಧಾನ '{method}' ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. (ಪ್ರಿವ್ಯೂ ಮೋಡ್: ಯಾವುದೇ ನಿಜವಾದ ಹಣ ಕಟ್ ಆಗುವುದಿಲ್ಲ.)"
+    if lang == "kanglish":
+        return f"Payment method '{method}' select agide! (Preview mode: nijavada hana cut agalla.)"
+    if lang == "hindi":
+        return f"पेमेंट मेथड '{method}' सेलेक्ट हो गया है। (प्रीव्यू मोड: कोई असली पैसे नहीं कटेंगे।)"
+    if lang == "tamil":
+        return f"கட்டண முறை '{method}' தேர்ந்தெடுக்கப்பட்டது. (முன்னோட்ட முறை: உண்மையான பணம் எடுக்கப்படாது.)"
+    if lang == "telugu":
+        return f"పేమెంట్ విధానం '{method}' ఎంపిక చేయబడింది. (ప్రివ్యూ మోడ్: నిజమైన డబ్బు కట్ అవ్వదు.)"
+    return f"Payment method set to '{method}'. (Preview mode — no real money will be charged.)"
+
+
 # BCP-47 speech recognition & text-to-speech locales
 LANG_TO_BCP47: dict[str, str] = {
     "english": "en-IN",
@@ -262,6 +326,9 @@ def detect_voice_action(text: str, awaiting_add_confirm: bool = False) -> str:
 
     if _has_any(text, ("proceed to checkout", "checkout", "place order", "place my order", "pay now", "buy now", "ಚೆಕ್‌ಔಟ್", "चेकआउट", "செக் அவுట్", "చెక్అవుట్", "చెక్ అవుట్", "ചെക്ക്ഔട്ട്", "চেকআউট", "ચેકઆઉટ", "ਚੈੱਕਆਊਟ", "چیک آؤٹ")):
         return "checkout"
+
+    if detect_payment_method(text) and not _has_any(text, ("biryani", "dosa", "idli", "pizza", "burger", "noodles", "roti", "rotti", "rice", "curry", "tea", "coffee", "juice")):
+        return "set_payment"
 
     if _has_any(text, ("total price", "total cost", "total amount", "grand total", "how much is my cart", "cart total", "bill", "ಒಟ್ಟು ಬೆಲೆ", "ಮೊತ್ತ", "कुल कीमत", "कुल बिल", "மொத்த விலை", "మొత్తం ధర", "ആകെ വില", "एकूण किंमत", "মোট দাম", "કુલ કિંમત", "ਕੁੱਲ ਕੀਮਤ", "کل قیمت", "eshtu", "kitna")):
         if _has_any(text, ("total", "bill", "cart", "price", "amount", "ಒಟ್ಟು", "कुल", "மொத்த", "మొత్తం", "ആകെ", "एकूण", "মোট", "કુલ", "ਕੁੱਲ", "کل", "eshtu", "kitna")):
@@ -585,22 +652,41 @@ def process_voice_command(
             "ask_add_confirm": False,
         }
 
+    if action == "set_payment":
+        pm = detect_payment_method(text) or "UPI"
+        return {
+            "detected_language": lang,
+            "speech_lang": speech_lang,
+            "action": "set_payment",
+            "payment_method": pm,
+            "reply_text": _payment_reply(lang, pm),
+            "results": [],
+            "best_match": None,
+            "ask_add_confirm": False,
+        }
+
     if action == "checkout":
+        pm = detect_payment_method(text)
         if cur_qty == 0:
             return {
                 "detected_language": lang,
                 "speech_lang": speech_lang,
                 "action": "empty_cart",
+                "payment_method": pm,
                 "reply_text": _msg(lang, "empty_cart"),
                 "results": [],
                 "best_match": None,
                 "ask_add_confirm": False,
             }
+        reply = _msg(lang, "checkout", qty=cur_qty, total=cur_total)
+        if pm:
+            reply = f"{reply} {_payment_reply(lang, pm)}"
         return {
             "detected_language": lang,
             "speech_lang": speech_lang,
             "action": "checkout",
-            "reply_text": _msg(lang, "checkout", qty=cur_qty, total=cur_total),
+            "payment_method": pm,
+            "reply_text": reply,
             "cart_summary": {"count": cur_qty, "total": cur_total},
             "results": [],
             "best_match": None,

@@ -632,6 +632,41 @@
     .sheet input:focus { border-color: var(--accent); }
     .sheet .err { color: #fca5a5; font-size: 12px; margin-top: 6px; }
     .sheet-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+    .pay-card {
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .pay-card:hover { border-color: var(--border-strong); background: var(--surface); }
+    .pay-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent-border), 0 6px 18px var(--accent-glow);
+    }
+    .pay-card .pay-ico { font-size: 18px; flex-shrink: 0; }
+    .pay-card .pay-lbl { font-size: 12px; font-weight: 700; line-height: 1.15; }
+    .pay-card .pay-sub { font-size: 10px; color: var(--muted); line-height: 1.2; margin-top: 1px; }
+    .pay-voice-btn {
+      background: var(--surface-soft);
+      color: var(--price);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pay-voice-btn.listening { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fca5a5; }
     .sheet-actions button {
       flex: 1; padding: 11px; border-radius: 999px;
       font-size: 14px; font-weight: 700; cursor: pointer;
@@ -960,6 +995,7 @@
         <button type="button" onclick="pickArea('HSR Layout, Bengaluru')" class="tag" style="cursor:pointer;">HSR Layout</button>
         <button type="button" onclick="pickArea('Malleshwaram, Bengaluru')" class="tag" style="cursor:pointer;">Malleshwaram</button>
       </div>
+      <div id="sheetPayMount"></div>
       <div id="sheetErr" class="err"></div>
       <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:#d4d4d4;">Do you confirm placing this order?</p>
       <div class="sheet-actions">
@@ -2117,6 +2153,122 @@
       );
     }
 
+    const PAYMENT_OPTIONS = [
+      { id: 'UPI', icon: '⚡', label: 'UPI', sub: 'GPay • PhonePe • Paytm' },
+      { id: 'Cash on Delivery', icon: '💵', label: 'Cash on Delivery', sub: 'Pay at doorstep' },
+      { id: 'Card', icon: '💳', label: 'Card (Demo)', sub: 'Credit / Debit preview' },
+      { id: 'Wallet / Net Banking', icon: '🏦', label: 'Wallet / Bank', sub: 'Online preview' },
+    ];
+
+    function getSelectedPaymentMethod() {
+      const saved = localStorage.getItem('aiorder_payment_method') || 'UPI';
+      return PAYMENT_OPTIONS.some(p => p.id === saved) ? saved : 'UPI';
+    }
+
+    function setSelectedPaymentMethod(method, announce = false) {
+      const raw = String(method || '').toLowerCase();
+      let norm = 'UPI';
+      if (raw.includes('cod') || raw.includes('cash') || raw.includes('ನಗದು') || raw.includes('ಕ್ಯಾಶ್') || raw.includes('कैश')) norm = 'Cash on Delivery';
+      else if (raw.includes('wallet') || raw.includes('bank') || raw.includes('ವಾಲೆಟ್') || raw.includes('वॉलेट')) norm = 'Wallet / Net Banking';
+      else if (raw.includes('card') || raw.includes('debit') || raw.includes('credit') || raw.includes('ಕಾರ್ಡ್') || raw.includes('कार्ड')) norm = 'Card';
+      else if (raw.includes('upi') || raw.includes('gpay') || raw.includes('phonepe') || raw.includes('paytm') || raw.includes('bhim')) norm = 'UPI';
+      localStorage.setItem('aiorder_payment_method', norm);
+      ['sheetPayMount', 'cartPayMount'].forEach(id => {
+        if (document.getElementById(id)) renderPaymentPicker(id);
+      });
+      if (announce) {
+        if (typeof showToast === 'function') showToast(`💳 Payment method: ${norm} (Preview • No real charge)`);
+        if (typeof speakText === 'function') {
+          speakText(`Payment method set to ${norm}. No real money will be charged.`, 'en-IN');
+        }
+      }
+      return norm;
+    }
+
+    function detectLocalPaymentVoice(text) {
+      const low = String(text || '').toLowerCase();
+      if (/\b(cod|cash on delivery|cash|hand cash|pay on delivery)\b/.test(low) || low.includes('ಕ್ಯಾಶ್') || low.includes('ನಗದು') || low.includes('कैश') || low.includes('नकद')) return 'Cash on Delivery';
+      if (/\b(wallet|net\s*bank|online bank|amazon pay)\b/.test(low) || low.includes('ವಾಲೆಟ್') || low.includes('वॉलेट')) return 'Wallet / Net Banking';
+      if (/\b(card|debit|credit|visa|master|rupay)\b/.test(low) || low.includes('ಕಾರ್ಡ್') || low.includes('कार्ड')) return 'Card';
+      if (/\b(upi|gpay|google pay|phone\s*pe|paytm|bhim)\b/.test(low) || low.includes('ಯುಪಿಐ') || low.includes('यूपीआई')) return 'UPI';
+      return null;
+    }
+
+    function renderPaymentPicker(mountId) {
+      const el = document.getElementById(mountId);
+      if (!el) return;
+      const active = getSelectedPaymentMethod();
+      el.innerHTML = `
+        <div class="pay-head">
+          <span style="font-size:12px;color:#a3a3a3;font-weight:600;">Payment Method <span style="color:var(--price);">• ${active}</span></span>
+          <button type="button" class="pay-voice-btn" id="${mountId}_vbtn" onclick="listenPaymentVoice('${mountId}')">🎤 Speak Payment</button>
+        </div>
+        <div class="pay-grid">
+          ${PAYMENT_OPTIONS.map(opt => `
+            <button type="button" class="pay-card ${opt.id === active ? 'active' : ''}" data-pm="${opt.id}">
+              <span class="pay-ico">${opt.icon}</span>
+              <span>
+                <div class="pay-lbl">${opt.label}</div>
+                <div class="pay-sub">${opt.sub}</div>
+              </span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="${mountId}_status" class="subtle" style="margin-top:5px;font-size:10.5px;">Preview mode: No real card/PIN needed • No real payment charged.</div>
+      `;
+      el.querySelectorAll('.pay-card').forEach(btn => {
+        btn.onclick = () => {
+          const chosen = setSelectedPaymentMethod(btn.getAttribute('data-pm'), false);
+          const st = document.getElementById(`${mountId}_status`);
+          if (st) st.textContent = `✓ Selected ${chosen} (Preview mode — no real money charged).`;
+        };
+      });
+    }
+
+    function listenPaymentVoice(mountId) {
+      if (typeof stopTaraBg === 'function') stopTaraBg();
+      const btn = document.getElementById(`${mountId}_vbtn`);
+      const st = document.getElementById(`${mountId}_status`);
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        const typed = prompt('Type payment method: UPI, Cash on Delivery (COD), Card, or Wallet');
+        if (typed) {
+          const found = detectLocalPaymentVoice(typed);
+          if (found) setSelectedPaymentMethod(found, true);
+        }
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = (document.getElementById('voiceLangSelect')?.value && document.getElementById('voiceLangSelect').value !== 'auto')
+          ? document.getElementById('voiceLangSelect').value
+          : 'en-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        if (btn) { btn.classList.add('listening'); btn.textContent = '🔴 Listening...'; }
+        if (st) st.textContent = 'Say: "UPI", "Cash on Delivery", "Card", or "Wallet"...';
+        rec.onresult = (ev) => {
+          const spoken = ev.results?.[0]?.[0]?.transcript || '';
+          const found = detectLocalPaymentVoice(spoken);
+          if (found) {
+            setSelectedPaymentMethod(found, true);
+            if (st) st.textContent = `✓ Heard "${spoken}" → Selected ${found} (No real charge).`;
+          } else {
+            if (st) st.textContent = `Heard "${spoken}". Please say UPI, COD, Card, or Wallet.`;
+          }
+        };
+        rec.onerror = (ev) => {
+          if (st) st.textContent = `Mic error (${ev.error || 'blocked'}). Tap a payment option above.`;
+        };
+        rec.onend = () => {
+          if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤 Speak Payment'; }
+        };
+        rec.start();
+      } catch (e) {
+        if (st) st.textContent = 'Voice unavailable here. Please tap a payment option above.';
+      }
+    }
+
     function openSheet(opt) {
       selectedOption = opt;
       document.getElementById('sheetTitle').textContent = t('confirmTitle');
@@ -2137,6 +2289,7 @@
         </div>
         <div style="font-size:18px;font-weight:700;color:#ffb74d;margin-top:6px;">${t('total')}: Rs.${Number(opt.total).toFixed(2)}</div>
       `;
+      renderPaymentPicker('sheetPayMount');
       document.getElementById('overlay').classList.add('show');
       detectLocation(false);
     }
@@ -2169,6 +2322,7 @@
             quantity: selectedOption.quantity,
             location: loc,
             confirmation: 'Yes',
+            payment_method: getSelectedPaymentMethod(),
             check_time: selectedCheckTime,
           }),
         });
@@ -2187,7 +2341,8 @@
             <div>${receipt.item.restaurant_name} [${receipt.item.app}]</div>
             <div>${t('deliverTo')}: ${receipt.location}</div>
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
-            <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+            <div style="font-size:11.5px;color:#fbbf24;margin-top:3px;">💳 Payment: <strong>${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
+            <div style="font-size:11.5px;color:#a7f3d0;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
             <div class="tracker-wrap" style="margin-top:9px;padding:9px;border-radius:11px;background:rgba(0,0,0,0.20);border:1px solid rgba(52,211,153,0.28);">
               <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#d1fae5;">
                 <span class="trk-s">✓ Confirmed</span>
@@ -3130,6 +3285,7 @@
                 <span style="color:var(--price);">Rs.${grandTotal.toFixed(2)}</span>
               </div>
               <input id="cartLocInput" placeholder="Delivery location (e.g. BTM Layout, Bengaluru)" value="${savedLoc}" />
+              <div id="cartPayMount"></div>
               <div id="cartErr" class="err"></div>
               <div class="sheet-actions">
                 <button type="button" class="btn-cancel" id="cartClear">Clear Cart</button>
@@ -3143,6 +3299,7 @@
           </div>
         `;
         overlay.querySelector('#cartClose').onclick = () => overlay.remove();
+        if (document.getElementById('cartPayMount')) renderPaymentPicker('cartPayMount');
 
         const bodyEl = overlay.querySelector('#cartBody');
         cartItems.forEach((c, i) => {
@@ -3204,6 +3361,7 @@
                   })),
                   location: loc,
                   confirmation: 'Yes',
+                  payment_method: getSelectedPaymentMethod(),
                   check_time: document.getElementById('fTime').value.trim() || null,
                 }),
               });
@@ -3225,7 +3383,8 @@
                   ${listHtml}
                   <div style="margin-top:4px;">${t('deliverTo')}: ${receipt.location}</div>
                   <div><strong>Grand ${t('total')}: Rs.${Number(receipt.grand_total).toFixed(2)}</strong></div>
-                  <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
+                  <div style="font-size:11.5px;color:#fbbf24;margin-top:3px;">💳 Payment: <strong>${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
+                  <div style="font-size:11.5px;color:#a7f3d0;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
                   <button type="button" class="game-trigger" style="margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:12.5px;font-weight:800;cursor:pointer;">
                     🎮 Play 30 Games While Waiting!
                   </button>
@@ -3830,7 +3989,10 @@
         } else if (data.action === 'clear_cart') {
           cartItems = [];
           saveCart();
+        } else if (data.action === 'set_payment' && data.payment_method) {
+          setSelectedPaymentMethod(data.payment_method, false);
         } else if (data.action === 'show_cart' || data.action === 'checkout') {
+          if (data.payment_method) setSelectedPaymentMethod(data.payment_method, false);
           openCartSheet();
         }
 
@@ -3945,6 +4107,7 @@
         `Order ID   : ${receipt.order_id}`,
         `Time       : ${receipt.placed_at}`,
         `Status     : ${receipt.status}`,
+        `Payment Mode: ${receipt.payment_method || getSelectedPaymentMethod()}`,
         `Payment    : ${receipt.payment_status}`,
         `Location   : ${receipt.location}`,
         '------------------------------',
@@ -5435,6 +5598,9 @@
         if (act.type === 'set_location' && act.location) {
           localStorage.setItem('saved_location', act.location);
           updateLocBar();
+        } else if (act.type === 'set_payment_method' && act.payment_method) {
+          setSelectedPaymentMethod(act.payment_method, false);
+          showToast(`💳 Payment method: ${act.payment_method} (No real charge)`);
         } else if (act.type === 'open_cart') {
           openCartSheet();
         } else if (act.type === 'open_tracking') {

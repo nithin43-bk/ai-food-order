@@ -47,7 +47,9 @@ from voice_engine import (
     DISH_PHRASE_MAP,
     LANG_TO_BCP47,
     NUMBER_MAP,
+    detect_payment_method,
     detect_voice_language,
+    normalize_payment_method,
 )
 
 # ─────────────────────────── 1. CONTEXT MANAGER ───────────────────────────
@@ -61,6 +63,7 @@ class SessionContext:
     last_item: Optional[dict] = None
     last_results: list[dict] = field(default_factory=list)
     last_spice: Optional[str] = None
+    payment_method: str = "UPI"
     pending_action: Optional[dict] = None
     action_history: list[dict] = field(default_factory=list)
     updated_at: str = field(default_factory=lambda: datetime.now().strftime("%H:%M:%S"))
@@ -529,15 +532,29 @@ class NitaBrain:
         plan: list[dict] = []
 
         # ── SECURITY / PAYMENT GUARD ──
+        detected_pm = detect_payment_method(stripped)
         if re.search(r"\b(?:pay now|make payment|upi|card payment|debit card|credit card|pay rs|pay ₹)\b", low):
+            if detected_pm:
+                entities["payment_method"] = detected_pm
             return {
                 "intent": "payment_request",
                 "had_wake": had_wake,
                 "language": lang,
                 "speech_lang": speech_lang,
                 "entities": entities,
-                "plan": [{"tool": "payment_blocked", "args": {}}],
+                "plan": [{"tool": "payment_blocked", "args": {"payment_method": detected_pm}}],
             }
+
+        # ── PAYMENT METHOD SELECTION (voice / text: COD, GPay, PhonePe, Paytm, Wallet, Card) ──
+        if detected_pm and (
+            not dishes
+            or any(w in low for w in ("payment", "pay via", "pay with", "pay by", "pay using", "select", "choose", "use", "mode", "method", "checkout", "place order"))
+        ):
+            entities["payment_method"] = detected_pm
+            plan.append({"tool": "set_payment_method", "args": {"payment_method": detected_pm}})
+            if any(w in low for w in ("checkout", "place order", "place my order", "confirm order", "proceed to checkout")):
+                plan.append({"tool": "checkout_request", "args": {"payment_method": detected_pm}})
+            return {"intent": "set_payment_method", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
         # ── ADDRESS UPDATE ──
         if address:
@@ -765,6 +782,7 @@ class NitaOrchestrator:
             ToolSpec("clear_cart", "Clear all cart items (requires confirmation)", "cart", True, self._tool_clear_cart),
             ToolSpec("cart_total", "Calculate exact cart total using JSON prices/fees/taxes", "cart", False, self._tool_cart_total),
             ToolSpec("checkout_request", "Initiate dummy order checkout (requires Yes confirmation)", "order", True, self._tool_checkout_request),
+            ToolSpec("set_payment_method", "Select preview payment method (UPI, Cash on Delivery, Card, Wallet / Net Banking)", "order", False, self._tool_set_payment_method),
             ToolSpec("track_order", "Show live 4-stage delivery tracker & demo rider info", "order", False, self._tool_track_order),
             ToolSpec("repeat_last_order", "Load the user's last order for quick re-add", "order", False, self._tool_repeat_last_order),
             ToolSpec("show_order_history", "Display session & past dummy orders", "order", False, self._tool_order_history),
@@ -992,9 +1010,28 @@ class NitaOrchestrator:
             total += max(0.0, round(sub + float(c.get("delivery_fee") or 0) + tax - float(c.get("discount") or 0), 2))
         return {"total": round(total, 2), "summary": f"Exact cart total is ₹{total:.2f} across {len(state['cart_items'])} item line(s)."}
 
+    def _tool_set_payment_method(self, args: dict, state: dict) -> dict:
+        pm = normalize_payment_method(args.get("payment_method"))
+        state["ctx"].payment_method = pm
+        state["ui_actions"].append({"type": "set_payment_method", "payment_method": pm})
+        lang = state["ctx"].preferred_language
+        if lang == "kannada":
+            msg = f"ಪಾವತಿ ವಿಧಾನ '{pm}' ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. (ಪ್ರಿವ್ಯೂ ಮೋಡ್: ನಿಜವಾದ ಹಣ ಕಟ್ ಆಗುವುದಿಲ್ಲ.)"
+        elif lang == "kanglish":
+            msg = f"Payment method '{pm}' select madide! (Preview mode: nijavada hana cut agalla.)"
+        elif lang == "hindi":
+            msg = f"पेमेंट मेथड '{pm}' सेलेक्ट हो गया है। (प्रीव्यू मोड: कोई असली पैसे नहीं कटेंगे।)"
+        else:
+            msg = f"Payment method set to {pm}. (Preview mode — no real money will be charged.)"
+        return {"payment_method": pm, "summary": msg}
+
     def _tool_checkout_request(self, args: dict, state: dict) -> dict:
+        pm = args.get("payment_method") or state["ctx"].payment_method or "UPI"
+        pm = normalize_payment_method(pm)
+        state["ctx"].payment_method = pm
+        state["ui_actions"].append({"type": "set_payment_method", "payment_method": pm})
         state["ui_actions"].append({"type": "open_cart"})
-        return {"summary": "Opening checkout sheet for final order confirmation (no real payment)."}
+        return {"payment_method": pm, "summary": f"Opening checkout sheet with payment method {pm} for final confirmation (no real payment)."}
 
     def _tool_track_order(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
@@ -1147,6 +1184,12 @@ class NitaOrchestrator:
         return {"summary": "Hello! I'm TARA, your AI.ORDER assistant. Ask me to open any feature in the app — menu, cart, camera, games, digital twin, MealTwin, tracking, themes, hotels — or order food!"}
 
     def _tool_payment_blocked(self, args: dict, state: dict) -> dict:
+        pm = args.get("payment_method")
+        if pm:
+            norm = normalize_payment_method(pm)
+            state["ctx"].payment_method = norm
+            state["ui_actions"].append({"type": "set_payment_method", "payment_method": norm})
+            return {"payment_method": norm, "summary": f"Real payments are safely disabled in AI.ORDER demo mode. Selected '{norm}' as your preview payment method — no money was charged."}
         return {"summary": "Real payments are safely disabled in AI.ORDER demo mode. No money was charged."}
 
     def _tool_cancel_pending(self, args: dict, state: dict) -> dict:

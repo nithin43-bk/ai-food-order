@@ -69,7 +69,12 @@ from squad_rooms import (  # noqa: E402
     verify_token,
     vote_squad_poll,
 )
-from voice_engine import LANG_TO_BCP47, process_voice_command  # noqa: E402
+from voice_engine import (  # noqa: E402
+    LANG_TO_BCP47,
+    PAYMENT_METHODS,
+    normalize_payment_method,
+    process_voice_command,
+)
 from search import (  # noqa: E402
     _build_result,
     get_all_menu_item_names,
@@ -127,6 +132,7 @@ class OrderRequest(BaseModel):
     quantity: int = Field(default=1, ge=1)
     location: str = Field(..., min_length=1, description="Delivery location or address")
     confirmation: str = Field(..., description="Must be 'Yes' to place the dummy order")
+    payment_method: Optional[str] = Field(default="UPI", description="Payment method: UPI, Cash on Delivery, Card, Wallet / Net Banking")
     check_time: Optional[str] = Field(default=None, description="Optional HH:MM test time")
 
 
@@ -188,6 +194,7 @@ class CartOrderRequest(BaseModel):
     items: list[CartItemRequest] = Field(..., min_length=1)
     location: str = Field(..., min_length=1)
     confirmation: str = Field(..., description="Must be 'Yes' to place dummy order")
+    payment_method: Optional[str] = Field(default="UPI", description="Payment method: UPI, Cash on Delivery, Card, Wallet / Net Banking")
     check_time: Optional[str] = Field(default=None)
 
 
@@ -203,6 +210,7 @@ def health_check() -> dict:
     return {
         "status": "ok",
         "dummy_mode": True,
+        "payment_methods": PAYMENT_METHODS,
         "message": "AI Food Ordering backend is running (Swiggy & Zomato dummy data only).",
     }
 
@@ -403,10 +411,12 @@ def place_dummy_order(payload: OrderRequest) -> dict:
     priced_item = calculate_price(raw_item, quantity=payload.quantity)
 
     order_id = f"ORD-{uuid.uuid4().hex[:6].upper()}"
+    pm = normalize_payment_method(payload.payment_method)
     order = {
         "order_id": order_id,
         "status": "CONFIRMED",
         "is_dummy_order": True,
+        "payment_method": pm,
         "payment_status": "NO REAL PAYMENT",
         "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "location": location,
@@ -605,10 +615,12 @@ def place_cart_dummy_order(payload: CartOrderRequest) -> dict:
         grand_total = round(grand_total + priced["total"], 2)
 
     order_id = f"ORD-{uuid.uuid4().hex[:6].upper()}"
+    pm = normalize_payment_method(payload.payment_method)
     order = {
         "order_id": order_id,
         "status": "CONFIRMED",
         "is_dummy_order": True,
+        "payment_method": pm,
         "payment_status": "NO REAL PAYMENT",
         "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "location": location,
