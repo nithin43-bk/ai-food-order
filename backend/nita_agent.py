@@ -549,8 +549,8 @@ class NitaBrain:
             plan.append({"tool": "show_order_history", "args": {"current_only": "current" in low}})
             return {"intent": "show_order_history", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        # ── ORDER TRACKING (supports English, Kannada & Kanglish) ──
-        if any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ಟ್ರ್ಯಾಕ್", "ಎಲ್ಲಿದೆ")):
+        # ── ORDER TRACKING (supports English, Kannada & Kanglish — skip 'budget tracker'!) ──
+        if "budget tracker" not in low and any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ಟ್ರ್ಯಾಕ್", "ಎಲ್ಲಿದೆ")):
             plan.append({"tool": "track_order", "args": {}})
             return {"intent": "track_order", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
