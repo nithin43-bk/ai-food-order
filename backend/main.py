@@ -378,10 +378,10 @@ def place_dummy_order(payload: OrderRequest) -> dict:
     )
     priced_item = calculate_price(raw_item, quantity=payload.quantity)
 
-    order_id = f"DUMMY-{uuid.uuid4().hex[:6].upper()}"
+    order_id = f"ORD-{uuid.uuid4().hex[:6].upper()}"
     order = {
         "order_id": order_id,
-        "status": "CONFIRMED (DUMMY ORDER)",
+        "status": "CONFIRMED",
         "is_dummy_order": True,
         "payment_status": "NO REAL PAYMENT",
         "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -565,10 +565,10 @@ def place_cart_dummy_order(payload: CartOrderRequest) -> dict:
         priced_items.append(priced)
         grand_total = round(grand_total + priced["total"], 2)
 
-    order_id = f"DUMMY-{uuid.uuid4().hex[:6].upper()}"
+    order_id = f"ORD-{uuid.uuid4().hex[:6].upper()}"
     order = {
         "order_id": order_id,
-        "status": "CONFIRMED (DUMMY ORDER)",
+        "status": "CONFIRMED",
         "is_dummy_order": True,
         "payment_status": "NO REAL PAYMENT",
         "placed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),

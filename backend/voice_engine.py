@@ -314,7 +314,7 @@ def _msg(lang: str, key: str, **kw) -> str:
             "show_cart": f"You have {qty} item(s) in your cart. Total price is {total_str} rupees.",
             "cleared": "Your cart has been cleared.",
             "total": f"Your cart total is {total_str} rupees for {qty} item(s).",
-            "checkout": f"Ready to checkout! Your total is {total_str} rupees. Please confirm Yes to place this dummy order.",
+            "checkout": f"Ready to checkout! Your total is {total_str} rupees. Please confirm Yes to place your order.",
             "cancelled": "Okay, I did not add that item. What else would you like to order?",
             "no_item": "Please search for a dish first so I know which item to update.",
             "unclear": "Sorry, I could not understand that clearly. Please try again or say a dish name like chicken biryani.",

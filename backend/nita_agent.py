@@ -93,7 +93,7 @@ class PermissionManager:
     """Security policy gate — always confirms sensitive or destructive actions."""
 
     SENSITIVE_TOOLS = {
-        "checkout_request": "Please confirm 'Yes' before placing this dummy order. No real payment will be charged.",
+        "checkout_request": "Please confirm 'Yes' to place your order. (No real payment will be charged.)",
         "clear_cart": "Are you sure you want to clear all items from your cart? Say 'Yes, confirm' or 'No'.",
         "cancel_order": "Are you sure you want to cancel this item/order? Say 'Yes, confirm' or 'No'.",
         "payment_blocked": "Real payments are disabled in AI.ORDER demo mode. Please confirm dummy order only.",
@@ -958,7 +958,7 @@ class NitaOrchestrator:
 
     def _tool_checkout_request(self, args: dict, state: dict) -> dict:
         state["ui_actions"].append({"type": "open_cart"})
-        return {"summary": "Opening cart checkout sheet for final dummy order confirmation (no real payment)."}
+        return {"summary": "Opening checkout sheet for final order confirmation (no real payment)."}
 
     def _tool_track_order(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
@@ -976,7 +976,7 @@ class NitaOrchestrator:
             state["ui_actions"].append({"type": "open_tracking"})
             return {"tracking": tr, "summary": f"Order {tr['order_id']}: {tr['stage_label']} (ETA ~{tr['eta_mins']}m, Rider: {tr['delivery_partner']['name']})."}
         state["ui_actions"].append({"type": "open_tracking"})
-        return {"summary": "No active order in this session yet — place a dummy order to start live tracking."}
+        return {"summary": "No active order yet — place an order to start live tracking."}
 
     def _tool_repeat_last_order(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
@@ -993,7 +993,7 @@ class NitaOrchestrator:
     def _tool_order_history(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
         if not orders:
-            return {"summary": "No dummy orders placed in this session yet."}
+            return {"summary": "No orders placed in this session yet."}
         if args.get("current_only"):
             o = orders[-1]
             it = o.get("item") or {}
@@ -1024,9 +1024,9 @@ class NitaOrchestrator:
     def _tool_expense_analysis(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
         if not orders:
-            return {"summary": "No spending yet — place dummy orders to analyze food expenses."}
+            return {"summary": "No spending yet — place an order to analyze food expenses."}
         totals = [float(o.get("grand_total") or (o.get("item") or {}).get("total") or 0) for o in orders]
-        return {"summary": f"Spent ₹{sum(totals):.2f} across {len(orders)} dummy order(s) (Avg ₹{sum(totals)/len(totals):.2f}/order)."}
+        return {"summary": f"Spent ₹{sum(totals):.2f} across {len(orders)} order(s) (Avg ₹{sum(totals)/len(totals):.2f}/order)."}
 
     def _tool_recipe_guide(self, args: dict, state: dict) -> dict:
         rec = get_dish_preparation(args.get("dish") or "Chicken Biryani", language=args.get("language") or "english")
@@ -1202,7 +1202,7 @@ class NitaOrchestrator:
 
         # Always ask confirmation before final order placement if NITA added items autonomously
         if state["added_items"] and not requires_confirmation:
-            confirmation_prompt = f"Added {', '.join(state['added_items'])} to your cart. Ready to proceed to checkout? Please confirm 'Yes' before placing any dummy order or payment."
+            confirmation_prompt = f"Added {', '.join(state['added_items'])} to your cart. Ready to proceed to checkout? Please confirm 'Yes' to continue (no real payment)."
 
         summaries = [s["summary"] for s in steps_executed if s.get("summary")]
         if state["recovery_notes"]:

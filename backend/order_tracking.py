@@ -229,7 +229,7 @@ def build_tracking_status(
 
     if elapsed < 10:
         stage_idx, stage_label, progress_pct = 0, "Order Confirmed", 20
-        status_msg = "Restaurant has received your dummy order."
+        status_msg = "Restaurant has received your order."
         eta_left = base_eta_mins
     elif elapsed < 25:
         stage_idx, stage_label, progress_pct = 1, "Preparing Food", 50

@@ -903,9 +903,9 @@
       <button class="drawer-btn" onclick="openFavoritesSheet(); closeDrawer();">♥ Saved Favorites</button>
       <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 7 Mini-Games</button>
       <button class="drawer-btn" onclick="openAboutSheet(); closeDrawer();">ℹ️ About &amp; Official References</button>
-      <div class="drawer-section">Dummy Orders</div>
+      <div class="drawer-section">Recent Orders</div>
       <div id="ordersList" class="orders-list" style="max-height:160px;">
-        <div class="subtle">No dummy orders yet.</div>
+        <div class="subtle">No orders yet.</div>
       </div>
       <div class="drawer-section">Learned Food Names</div>
       <div id="learnedList" class="orders-list">
@@ -917,8 +917,8 @@
   <!-- Confirm dummy order sheet -->
   <div id="overlay" class="overlay" onclick="if(event.target===this) closeSheet()">
     <div class="sheet">
-      <h2 id="sheetTitle">Confirm Dummy Order</h2>
-      <div class="warn" id="sheetWarn">Demo mode: No real order, no real payment.</div>
+      <h2 id="sheetTitle">Confirm Order</h2>
+      <div class="warn" id="sheetWarn">Preview Mode: No real charge or payment.</div>
       <div id="sheetDetails"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">
         <span id="locLabel" style="font-size:12px;color:#a3a3a3;">Delivery Location</span>
@@ -935,7 +935,7 @@
         <button type="button" onclick="pickArea('Malleshwaram, Bengaluru')" class="tag" style="cursor:pointer;">Malleshwaram</button>
       </div>
       <div id="sheetErr" class="err"></div>
-      <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:#d4d4d4;">Do you confirm placing this dummy order?</p>
+      <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:#d4d4d4;">Do you confirm placing this order?</p>
       <div class="sheet-actions">
         <button id="cancelBtn" class="btn-cancel" onclick="closeSheet()">No, Cancel</button>
         <button id="confirmBtn" class="btn-yes" onclick="confirmOrder()">Yes, Order</button>
@@ -965,32 +965,32 @@
         offTopic: 'Sorry! I can only help with food ordering questions. Try: "2 chicken biryani under 400".',
         notFound: (d) => `No open restaurants found for "${d}" right now. If this is a food name, teach me once below so everyone gets instant results!`,
         orderBtn: 'Select & Order',
-        confirmTitle: 'Confirm Dummy Order',
-        confirmWarn: 'Demo mode: No real order, no real payment.',
+        confirmTitle: 'Confirm Order',
+        confirmWarn: 'Preview mode: No real charge or payment.',
         locLabel: 'Delivery Location',
-        askConfirm: 'Do you confirm placing this dummy order?',
+        askConfirm: 'Do you confirm placing this order?',
         cancelBtn: 'No, Cancel',
         yesBtn: 'Yes, Order',
-        confirmed: 'Dummy order confirmed!',
+        confirmed: 'Order confirmed!',
         deliverTo: 'Deliver to',
         total: 'Total',
         recipeIntro: (d) => `Here is how ${d} is prepared step by step:`,
         ingredientsLbl: 'Key Ingredients',
         stepsLbl: 'Preparation Steps',
-        noOrderYet: 'You have not ordered yet — type any dish name like "how is ragi mudde prepared?" or place a dummy order first!',
+        noOrderYet: 'You have not ordered yet — type any dish name like "how is ragi mudde prepared?" or place an order first!',
       },
       kannada: {
         comparing: (q, d, b) => `ಖಂಡಿತ! Swiggy ಮತ್ತು Zomato ನಲ್ಲಿ ${q} × ${d}${b ? ` (Rs.${b} ಒಳಗೆ)` : ''} ಹೋಲಿಕೆ ಮಾಡುತ್ತಿದ್ದೇನೆ:`,
         offTopic: 'ಕ್ಷಮಿಸಿ! ನಾನು ಕೇವಲ ಆಹಾರ ಆರ್ಡರ್ ಪ್ರಶ್ನೆಗಳಿಗೆ ಮಾತ್ರ ಸಹಾಯ ಮಾಡುತ್ತೇನೆ.',
         notFound: (d) => `"${d}" ಈಗ ತೆರೆದಿರುವ ಹೋಟೆಲ್‌ಗಳಲ್ಲಿ ಸಿಗಲಿಲ್ಲ. ಕೆಳಗೆ ಈ ಆಹಾರವನ್ನು ಒಮ್ಮೆ ಕಲಿಸಿ!`,
         orderBtn: 'ಆಯ್ಕೆ ಮಾಡಿ & ಆರ್ಡರ್',
-        confirmTitle: 'ಡಮ್ಮಿ ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ',
-        confirmWarn: 'ಡೆಮೋ ಮೋಡ್: ನಿಜವಾದ ಆರ್ಡರ್ ಅಥವಾ ಪೇಮೆಂಟ್ ಇಲ್ಲ.',
+        confirmTitle: 'ಆರ್ಡರ್ ದೃಢೀಕರಿಸಿ',
+        confirmWarn: 'ಪ್ರಿವ್ಯೂ ಮೋಡ್: ನಿಜವಾದ ಪೇಮೆಂಟ್ ಇಲ್ಲ.',
         locLabel: 'ಡೆಲಿವರಿ ಸ್ಥಳ',
-        askConfirm: 'ಈ ಡಮ್ಮಿ ಆರ್ಡರ್ ಮಾಡಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುತ್ತೀರಾ?',
+        askConfirm: 'ಈ ಆರ್ಡರ್ ಮಾಡಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುತ್ತೀರಾ?',
         cancelBtn: 'ಇಲ್ಲ, ರದ್ದು',
         yesBtn: 'ಹೌದು, ಆರ್ಡರ್',
-        confirmed: 'ಡಮ್ಮಿ ಆರ್ಡರ್ ದೃಢಪಟ್ಟಿದೆ!',
+        confirmed: 'ಆರ್ಡರ್ ದೃಢಪಟ್ಟಿದೆ!',
         deliverTo: 'ಡೆಲಿವರಿ ಸ್ಥಳ',
         total: 'ಒಟ್ಟು',
         recipeIntro: (d) => `${d} ಹಂತ-ಹಂತವಾಗಿ ತಯಾರಿಸುವ ವಿಧಾನ ಇಲ್ಲಿದೆ:`,
@@ -1003,13 +1003,13 @@
         offTopic: 'Sorry! Naanu bari food ordering questions-ge matra help madtini.',
         notFound: (d) => `Eega open iruva hotels alli "${d}" sigalilla. Kelage ondu sari AI-ge kalisi!`,
         orderBtn: 'Select & Order',
-        confirmTitle: 'Dummy Order Confirm Madi',
-        confirmWarn: 'Demo mode: Real order illa, real payment illa.',
+        confirmTitle: 'Order Confirm Madi',
+        confirmWarn: 'Preview mode: Real payment illa.',
         locLabel: 'Delivery Location',
-        askConfirm: 'Ee dummy order place madoke confirm madtira?',
+        askConfirm: 'Ee order place madoke confirm madtira?',
         cancelBtn: 'Beda, Cancel',
         yesBtn: 'Yes, Order',
-        confirmed: 'Dummy order confirm aagide!',
+        confirmed: 'Order confirm aagide!',
         deliverTo: 'Deliver to',
         total: 'Total',
         recipeIntro: (d) => `${d} step-by-step hege ready madtare antha nodi:`,
@@ -1022,13 +1022,13 @@
         offTopic: 'क्षमा करें! मैं केवल फूड ऑर्डरिंग के सवालों में मदद कर सकता हूँ।',
         notFound: (d) => `"${d}" अभी खुले रेस्तरां में नहीं मिला। नीचे इस डिश का नाम सिखाएँ!`,
         orderBtn: 'चुनें और ऑर्डर करें',
-        confirmTitle: 'डमी ऑर्डर कन्फर्म करें',
-        confirmWarn: 'डेमो मोड: कोई असली ऑर्डर या पेमेंट नहीं।',
+        confirmTitle: 'ऑर्डर कन्फर्म करें',
+        confirmWarn: 'प्रीव्यू मोड: कोई असली पेमेंट नहीं।',
         locLabel: 'डिलीवरी लोकेशन',
-        askConfirm: 'क्या आप यह डमी ऑर्डर प्लेस करने की पुष्टि करते हैं?',
+        askConfirm: 'क्या आप यह ऑर्डर प्लेस करने की पुष्टि करते हैं?',
         cancelBtn: 'नहीं, रद्द करें',
         yesBtn: 'हाँ, ऑर्डर करें',
-        confirmed: 'डमी ऑर्डर कन्फर्म हो गया!',
+        confirmed: 'ऑर्डर कन्फर्म हो गया!',
         deliverTo: 'डिलीवरी पता',
         total: 'कुल',
         recipeIntro: (d) => `${d} बनाने की स्टेप-बाय-स्टेप विधि यहाँ है:`,
@@ -1041,13 +1041,13 @@
         offTopic: 'Sorry! Main sirf food ordering ke sawaalon mein madad karta hoon.',
         notFound: (d) => `"${d}" abhi open restaurants mein nahi mila. Neeche is food ka naam sikhao!`,
         orderBtn: 'Select & Order',
-        confirmTitle: 'Dummy Order Confirm Karein',
-        confirmWarn: 'Demo mode: Koi real order ya payment nahi.',
+        confirmTitle: 'Order Confirm Karein',
+        confirmWarn: 'Preview mode: Koi real payment nahi.',
         locLabel: 'Delivery Location',
-        askConfirm: 'Kya aap yeh dummy order confirm karte hain?',
+        askConfirm: 'Kya aap yeh order confirm karte hain?',
         cancelBtn: 'Nahi, Cancel',
         yesBtn: 'Yes, Order',
-        confirmed: 'Dummy order confirm ho gaya!',
+        confirmed: 'Order confirm ho gaya!',
         deliverTo: 'Deliver to',
         total: 'Total',
         recipeIntro: (d) => `${d} step-by-step kaise banate hain dekhiye:`,
@@ -1060,13 +1060,13 @@
         offTopic: 'மன்னிக்கவும்! உணவு ஆர்டர் கேள்விகளுக்கு மட்டுமே என்னால் உதவ முடியும்.',
         notFound: (d) => `"${d}" தற்போது திறந்துள்ள உணவகங்களில் இல்லை. கீழே கற்பிக்கவும்!`,
         orderBtn: 'தேர்வு & ஆர்டர்',
-        confirmTitle: 'டம்மி ஆர்டரை உறுதிப்படுத்தவும்',
-        confirmWarn: 'டெமோ முறை: உண்மையான ஆர்டர் அல்லது கட்டணம் இல்லை.',
+        confirmTitle: 'ஆர்டரை உறுதிப்படுத்தவும்',
+        confirmWarn: 'முன்னோட்ட முறை: உண்மையான கட்டணம் இல்லை.',
         locLabel: 'டெலிவரி இடம்',
-        askConfirm: 'இந்த டம்மி ஆர்டரை உறுதிப்படுத்துகிறீர்களா?',
+        askConfirm: 'இந்த ஆர்டரை உறுதிப்படுத்துகிறீர்களா?',
         cancelBtn: 'வேண்டாம்',
         yesBtn: 'ஆம், ஆர்டர்',
-        confirmed: 'டம்மி ஆர்டர் உறுதிப்படுத்தப்பட்டது!',
+        confirmed: 'ஆர்டர் உறுதிப்படுத்தப்பட்டது!',
         deliverTo: 'டெலிவரி',
         total: 'மொத்தம்',
         recipeIntro: (d) => `${d} செய்முறை படிப்படியாக:`,
@@ -1079,13 +1079,13 @@
         offTopic: 'క్షమించండి! నేను కేవలం ఫుడ్ ఆర్డరింగ్ ప్రశ్నలకు మాత్రమే సహాయం చేయగలను.',
         notFound: (d) => `"${d}" ప్రస్తుతం తెరిచి ఉన్న రెస్టారెంట్లలో దొరకలేదు. క్రింద నేర్పండి!`,
         orderBtn: 'ఎంచుకొని ఆర్డర్',
-        confirmTitle: 'డమ్మీ ఆర్డర్ నిర్ధారించండి',
-        confirmWarn: 'డెమో మోడ్: నిజమైన ఆర్డర్ లేదా చెల్లింపు లేదు.',
+        confirmTitle: 'ఆర్డర్ నిర్ధారించండి',
+        confirmWarn: 'ప్రివ్యూ మోడ్: నిజమైన చెల్లింపు లేదు.',
         locLabel: 'డెలివరీ స్థలం',
-        askConfirm: 'ఈ డమ్మీ ఆర్డర్‌ను నిర్ధారిస్తున్నారా?',
+        askConfirm: 'ఈ ఆర్డర్‌ను నిర్ధారిస్తున్నారా?',
         cancelBtn: 'వద్దు',
         yesBtn: 'అవును, ఆర్డర్',
-        confirmed: 'డమ్మీ ఆర్డర్ నిర్ధారించబడింది!',
+        confirmed: 'ఆర్డర్ నిర్ధారించబడింది!',
         deliverTo: 'డెలివరీ',
         total: 'మొత్తం',
         recipeIntro: (d) => `${d} తయారుచేసే విధానం దశలవారీగా:`,
@@ -1098,13 +1098,13 @@
         offTopic: 'ക്ഷമിക്കണം! ഭക്ഷണം ഓർഡർ ചെയ്യുന്ന ചോദ്യങ്ങൾക്ക് മാത്രമേ സഹായിക്കാനാകൂ.',
         notFound: (d) => `"${d}" ഇപ്പോൾ തുറന്ന ഹോട്ടലുകളിൽ ലഭ്യമല്ല. താഴെ പഠിപ്പിക്കുക!`,
         orderBtn: 'തിരഞ്ഞെടുത്ത് ഓർഡർ',
-        confirmTitle: 'ഡമ്മി ഓർഡർ സ്ഥിരീകരിക്കുക',
-        confirmWarn: 'ഡെമോ മോഡ്: യഥാർത്ഥ ഓർഡറോ പേയ്‌മെന്റോ ഇല്ല.',
+        confirmTitle: 'ഓർഡർ സ്ഥിരീകരിക്കുക',
+        confirmWarn: 'പ്രിവ്യൂ മോഡ്: യഥാർത്ഥ പേയ്‌മെന്റില്ല.',
         locLabel: 'ഡെലിവറി സ്ഥലം',
-        askConfirm: 'ഈ ഡമ്മി ഓർഡർ സ്ഥിരീകരിക്കുന്നുണ്ടോ?',
+        askConfirm: 'ഈ ഓർഡർ സ്ഥിരീകരിക്കുന്നുണ്ടോ?',
         cancelBtn: 'വേണ്ട',
         yesBtn: 'അതെ, ഓർഡർ',
-        confirmed: 'ഡമ്മി ഓർഡർ സ്ഥിരീകരിച്ചു!',
+        confirmed: 'ഓർഡർ സ്ഥിരീകരിച്ചു!',
         deliverTo: 'ഡെലിവറി',
         total: 'ആകെ',
         recipeIntro: (d) => `${d} തയ്യാറാക്കുന്ന വിധം ഘട്ടം ഘട്ടമായി:`,
@@ -2910,7 +2910,7 @@
         const res = await fetch('/orders');
         const data = await res.json();
         if (!data.orders || data.orders.length === 0) {
-          el.innerHTML = '<div class="subtle">No dummy orders yet.</div>';
+          el.innerHTML = '<div class="subtle">No orders yet.</div>';
           return;
         }
         el.innerHTML = data.orders.slice().reverse().map(o => `
@@ -3890,7 +3890,7 @@
       const steps = [
         { pct: '48%', idx: 1, msg: '🍳 Restaurant is preparing your food (demo tracker)...' },
         { pct: '76%', idx: 2, msg: '🛵 Delivery partner picked up your order (demo tracker)...' },
-        { pct: '100%', idx: 3, msg: '🎉 Delivered! Enjoy your meal (dummy demo completed).' },
+        { pct: '100%', idx: 3, msg: '🎉 Delivered! Enjoy your meal!' },
       ];
       steps.forEach((st, n) => {
         setTimeout(() => {
@@ -3906,8 +3906,8 @@
     function downloadOrderReceipt(receipt) {
       const lines = [
         '==============================',
-        '   AI FOOD ORDER - RECEIPT',
-        '   (DUMMY EDUCATIONAL DEMO)',
+        '   AI.ORDER - ORDER RECEIPT',
+        '   (PREVIEW • NO REAL PAYMENT)',
         '==============================',
         `Order ID   : ${receipt.order_id}`,
         `Time       : ${receipt.placed_at}`,
@@ -4828,7 +4828,7 @@
           return;
         }
       } catch {}
-      showToast('Place a dummy order first to track live delivery!');
+      showToast('Place an order first to track live delivery!');
       openRestaurantInfoSheet('', '');
     }
 
