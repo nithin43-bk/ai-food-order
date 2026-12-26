@@ -9,7 +9,7 @@
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="icon" type="image/png" href="/static/icon-192.png" />
   <link rel="apple-touch-icon" href="/static/icon-192.png" />
-  <title>AI.ORDER • NITA Autonomous Assistant</title>
+  <title>AI.ORDER • MIA Smart Assistant</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -638,7 +638,7 @@
       <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
       <div class="header-title">
         <span class="brand-grad">AI.ORDER</span>
-        <button type="button" class="header-pill" onclick="openNitaStudio()" style="cursor:pointer;background:rgba(14,165,233,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.5);">● NITA</button>
+        <button type="button" class="header-pill" onclick="openNitaStudio()" style="cursor:pointer;background:rgba(14,165,233,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.5);">● MIA</button>
       </div>
       <div style="display:flex;align-items:center;gap:1px;">
         <button class="icon-btn" onclick="openMenuBrowser()" aria-label="Menu Browser" title="Browse All Menu Categories">🍽</button>
@@ -716,17 +716,17 @@
     </div>
   </div>
 
-  <button type="button" class="nita-fab" onclick="openNitaStudio()" title="Talk to NITA (Neural Intelligent Task Assistant)">NITA</button>
+  <button type="button" class="nita-fab" onclick="openNitaStudio()" title="Talk to MIA (My Intelligent Assistant)">MIA</button>
 
-  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="NITA AI Assistant">
+  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="MIA AI Assistant">
     <div class="nita-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
-          <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px;">AI.ORDER • <span style="color:#38bdf8;">NITA</span></div>
-          <div style="font-size:11px;color:#94a3b8;">Neural Intelligent Task Assistant • Autonomous AI Agent</div>
+          <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px;">AI.ORDER • <span style="color:#38bdf8;">MIA</span> <span class="tag" style="vertical-align:middle;">24 Tools</span></div>
+          <div style="font-size:11px;color:#94a3b8;">My Intelligent Assistant • Say "Hello Mia" in English / ಕನ್ನಡ / Hindi</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select id="nitaLang" class="voice-select" title="NITA Language">
+          <select id="nitaLang" class="voice-select" title="MIA Language">
             <option value="auto">Auto (EN/KN+)</option>
             <option value="en-IN">English</option>
             <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
@@ -740,21 +740,23 @@
       </div>
 
       <div class="nita-orb-wrap">
-        <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt NITA"><span>NITA</span></div>
-        <div id="nitaStateLabel" style="font-size:13px;font-weight:700;color:#7dd3fc;">Ready — Say "Hello Nita" or tap the orb</div>
+        <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt MIA"><span>MIA</span></div>
+        <div id="nitaStateLabel" style="font-size:13px;font-weight:700;color:#7dd3fc;">Ready — Say "Hello Mia" or tap the orb</div>
+        <div id="miaContextPill" class="subtle" style="min-height:14px;color:#93c5fd;"></div>
         <canvas id="nitaWave" width="520" height="54" style="width:100%;max-width:520px;height:50px;border-radius:12px;background:rgba(2,6,23,0.65);border:1px solid rgba(56,189,248,0.2);"></canvas>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" id="nitaMicBtn" class="btn-select" onclick="toggleNitaVoice()" style="padding:8px 18px;font-size:12.5px;">🎤 Speak to NITA</button>
+          <button type="button" id="nitaMicBtn" class="btn-select" onclick="toggleNitaVoice()" style="padding:8px 18px;font-size:12.5px;">🎤 Speak to MIA</button>
           <button type="button" id="nitaContBtn" class="nita-chip" onclick="toggleNitaContinuous()">🔁 Continuous: Off</button>
           <button type="button" id="nitaWakeBtn" class="nita-chip" onclick="toggleNitaWakeMode()">👂 Wake Word: Off</button>
           <button type="button" id="nitaSpeakBtn" class="nita-chip" onclick="toggleNitaAutoSpeak()">🔊 Voice Reply: On</button>
+          <button type="button" class="nita-chip" onclick="resetMiaMemory()">🧹 Reset Memory</button>
         </div>
         <div style="display:flex;gap:6px;width:100%;margin-top:4px;">
-          <input id="nitaCmdInput" placeholder='Type or speak: "Hello Nita, open Biriyani Zone, find ₹399 biriyani and make it spicy"' style="flex:1;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.3);background:#091022;color:#f8fafc;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
+          <input id="nitaCmdInput" placeholder='Type or speak: "Hello Mia, open Biriyani Zone, find ₹399 biriyani and make it spicy"' style="flex:1;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.3);background:#091022;color:#f8fafc;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
           <button type="button" class="btn-select" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" style="padding:0 16px;">Run</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Nita, open Biriyani Zone, find ₹399 biriyani and make it spicy')">Open Biriyani Zone • Spicy</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Mia, open Biriyani Zone, find ₹399 biriyani and make it spicy')">Open Biriyani Zone • Spicy</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('Add a burger and cold coffee to my cart')">Burger + Cold Coffee</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('Find a restaurant under ₹500')">Under ₹500</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('Track my food delivery')">Track Order</button>
@@ -777,7 +779,7 @@
       <div id="nitaTimeline" class="order-item" style="display:none;background:rgba(9,14,28,0.85);"></div>
       <div id="nitaHistory" class="order-item" style="background:rgba(9,14,28,0.8);">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:12px;color:#7dd3fc;">📜 NITA Action History</strong>
+          <strong style="font-size:12px;color:#7dd3fc;">📜 MIA Action History</strong>
           <button type="button" class="nita-chip" onclick="loadNitaHistory()" style="padding:3px 9px;font-size:10.5px;">Refresh</button>
         </div>
         <div id="nitaHistoryBody" class="subtle" style="margin-top:6px;">No autonomous actions executed yet.</div>
@@ -795,7 +797,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
-      <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ NITA Autonomous Assistant</button>
+      <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ MIA Voice AI Assistant</button>
       <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
       <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
       <button class="drawer-btn" onclick="openRestaurantInfoSheet('', ''); closeDrawer();">🏪 Restaurants, Ratings &amp; Reviews</button>
@@ -1203,8 +1205,8 @@
               <span>Mood-based food picker</span>
             </button>
             <button class="starter" onclick="openNitaStudio()" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(99,102,241,0.14));">
-              <strong>✨ Ask NITA Agent</strong>
-              <span>Hello Nita • Autonomous AI</span>
+              <strong>✨ Ask MIA AI</strong>
+              <span>Hello Mia • Smart Voice Agent</span>
             </button>
             <button class="starter" onclick="openDigitalTwin('profile')">
               <strong>🪞 AI Digital Twin</strong>
@@ -5028,7 +5030,7 @@
       const mic = document.getElementById('nitaMicBtn');
       if (orb) orb.className = 'nita-orb' + (state && state !== 'idle' ? ' ' + state : '');
       if (lbl && label) lbl.textContent = label;
-      if (mic) mic.textContent = state === 'listening' ? '⏹ Stop Listening' : '🎤 Speak to NITA';
+      if (mic) mic.textContent = state === 'listening' ? '⏹ Stop Listening' : '🎤 Speak to MIA';
     }
 
     function setNitaStageHighlight(activeStages) {
@@ -5087,6 +5089,20 @@
       } catch {}
     }
 
+    function miaEsc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    async function resetMiaMemory() {
+      await fetch(`/mia/context/reset?session_id=${encodeURIComponent(NITA_UI.sessionId)}`, { method: 'POST' });
+      const pill = document.getElementById('miaContextPill');
+      if (pill) pill.textContent = '';
+      showToast('🧹 MIA memory cleared!');
+      loadNitaHistory();
+    }
+
     function stopNitaVoice() {
       NITA_UI.listening = false;
       if (NITA_UI.recognition) {
@@ -5101,7 +5117,7 @@
         try { NITA_UI.audioCtx.close(); } catch {}
         NITA_UI.audioCtx = null; NITA_UI.analyser = null;
       }
-      setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Nita"');
+      setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Mia"');
     }
 
     function toggleNitaContinuous() {
@@ -5140,7 +5156,7 @@
 
       let heardFinal = '';
       NITA_UI.listening = true;
-      setNitaOrbState('listening', NITA_UI.wakeMode ? 'Listening for "Hello Nita"...' : `Listening (${rec.lang})...`);
+      setNitaOrbState('listening', NITA_UI.wakeMode ? 'Listening for "Hello Mia"...' : `Listening (${rec.lang})...`);
       setNitaStageHighlight('listening');
       enableMicAnalyser();
 
@@ -5168,8 +5184,8 @@
         const text = heardFinal.trim();
         stopNitaVoice();
         if (text) {
-          if (NITA_UI.wakeMode && !/(nita|neeta|nitha|ನೀತಾ|नीता)/i.test(text)) {
-            setNitaOrbState('idle', 'Waiting for wake phrase "Hello Nita"...');
+          if (NITA_UI.wakeMode && !/(mia|miya|meeya|maya|nita|neeta|nitha|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता)/i.test(text)) {
+            setNitaOrbState('idle', 'Waiting for wake phrase "Hello Mia"...');
             setTimeout(() => { if (NITA_UI.wakeMode && !NITA_UI.listening) toggleNitaVoice(); }, 500);
             return;
           }
@@ -5181,13 +5197,16 @@
     }
 
     function applyNitaSideEffects(data) {
-      // Execute real verified cart actions
+      // Execute real verified cart actions — KEEP EXACT JSON item_name so /cart/order NEVER 404s!
       (data.cart_actions || []).forEach(act => {
         if (act.type === 'add' && act.item) {
           const q = Math.max(1, Number(act.quantity || 1));
           const it = { ...act.item };
-          if (act.customization && act.customization.spice) it.item_name = `${it.item_name} (${act.customization.spice})`;
+          if (act.customization && act.customization.spice) it.spice_note = act.customization.spice;
           for (let i = 0; i < q; i++) addToCart(it);
+          if (it.spice_note) showToast(`🌶 Added ${it.item_name} (${it.spice_note}) to cart!`);
+        } else if (act.type === 'customize' && act.spice) {
+          showToast(`🌶 Preference noted: ${act.spice}`);
         } else if (act.type === 'remove' && typeof act.index === 'number') {
           cartItems.splice(act.index, 1); saveCart();
         } else if (act.type === 'set_qty' && typeof act.index === 'number' && cartItems[act.index]) {
@@ -5232,18 +5251,25 @@
       const cmd = String(rawCmd || '').trim();
       if (!cmd) return;
       document.getElementById('nitaCmdInput').value = cmd;
-      setNitaOrbState('thinking', 'NITA is understanding, planning & verifying...');
+      setNitaOrbState('thinking', 'MIA is understanding, planning & verifying...');
       setNitaStageHighlight('understanding');
+
+      let recentOrders = [];
+      try {
+        const lastRec = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
+        if (lastRec && lastRec.order_id && lastRec.item) recentOrders.push(lastRec);
+      } catch {}
 
       try {
         const langSel = document.getElementById('nitaLang').value;
-        const res = await fetch('/nita/execute', {
+        const res = await fetch('/mia/execute', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             command: cmd,
             session_id: NITA_UI.sessionId,
             cart_items: cartItems,
+            recent_orders: recentOrders,
             user_location: localStorage.getItem('saved_location') || 'Bengaluru',
             language_hint: langSel === 'auto' ? null : langSel,
             check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
@@ -5254,21 +5280,32 @@
         setNitaStageHighlight(data.stages || []);
         applyNitaSideEffects(data);
 
+        const ctxSnap = data.context_snapshot || {};
+        const pill = document.getElementById('miaContextPill');
+        if (pill) {
+          const parts = [ctxSnap.last_restaurant, ctxSnap.last_dish, ctxSnap.last_spice ? `🌶 ${ctxSnap.last_spice}` : ''].filter(Boolean);
+          pill.textContent = parts.length ? `Memory: ${parts.join(' • ')}` : '';
+        }
+
         const respEl = document.getElementById('nitaResponseCard');
         respEl.style.display = 'block';
         respEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="tag">${data.verified ? '✓ VERIFIED' : '⚠ RECOVERY'} • ${data.intent}</span>
-            <span class="subtle">${data.detected_language.toUpperCase()} • ${data.elapsed_ms} ms</span>
+            <span class="tag">${data.verified ? '✓ VERIFIED' : '⚠ RECOVERY'} • ${miaEsc(data.intent)}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" id="miaReplayBtn" class="nita-chip" style="padding:2px 8px;font-size:10.5px;">🔊 Replay</button>
+              <span class="subtle">${miaEsc(String(data.detected_language || '').toUpperCase())} • ${data.elapsed_ms} ms</span>
+            </div>
           </div>
-          <div style="font-size:14px;margin-top:6px;line-height:1.45;color:#f8fafc;">${data.reply_text}</div>
+          <div style="font-size:14px;margin-top:6px;line-height:1.45;color:#f8fafc;">${miaEsc(data.reply_text)}</div>
           ${data.requires_confirmation ? `
             <div style="display:flex;gap:8px;margin-top:10px;">
               <button type="button" id="nitaYes" class="btn-select" style="flex:1;padding:8px;">✓ Yes, Confirm</button>
               <button type="button" id="nitaNo" class="btn-cancel" style="flex:1;padding:8px;border-radius:999px;cursor:pointer;">✕ Cancel</button>
             </div>
-          ` : (data.confirmation_prompt ? `<div class="subtle" style="margin-top:6px;color:#fde68a;">🔒 ${data.confirmation_prompt}</div>` : '')}
+          ` : (data.confirmation_prompt ? `<div class="subtle" style="margin-top:6px;color:#fde68a;">🔒 ${miaEsc(data.confirmation_prompt)}</div>` : '')}
         `;
+        respEl.querySelector('#miaReplayBtn').onclick = () => speakText(data.reply_text, data.speech_lang);
         const yb = respEl.querySelector('#nitaYes');
         if (yb) yb.onclick = () => runNitaCommand('yes confirm', true);
         const nb = respEl.querySelector('#nitaNo');
@@ -5278,10 +5315,10 @@
         resWrap.innerHTML = (data.results || []).slice(0, 4).map((opt, idx) => `
           <div class="card" style="padding:10px;background:rgba(15,23,42,0.85);border-color:rgba(56,189,248,0.28);">
             <div style="display:flex;gap:10px;align-items:center;">
-              <img src="${opt.image_url}" alt="${opt.item_name}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <img src="${miaEsc(opt.image_url)}" alt="${miaEsc(opt.item_name)}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
               <div style="flex:1;min-width:0;">
-                <div style="font-size:13.5px;font-weight:700;">${opt.item_name}${opt.customization && opt.customization.spice ? ` <span class="tag">${opt.customization.spice}</span>` : ''}</div>
-                <div class="subtle">${opt.restaurant_name} [${opt.app}] • ★${opt.rating} • ${opt.delivery_time_mins}m</div>
+                <div style="font-size:13.5px;font-weight:700;">${miaEsc(opt.item_name)}${opt.customization && opt.customization.spice ? ` <span class="tag">${miaEsc(opt.customization.spice)}</span>` : ''}</div>
+                <div class="subtle">${miaEsc(opt.restaurant_name)} [${miaEsc(opt.app)}] • ★${opt.rating} • ${opt.delivery_time_mins}m</div>
                 <div style="color:#38bdf8;font-weight:800;font-size:13.5px;">₹${Number(opt.price).toFixed(2)} <span class="subtle">(Total ₹${Number(opt.total).toFixed(2)})</span></div>
               </div>
               <div style="display:flex;flex-direction:column;gap:4px;">
@@ -5297,19 +5334,29 @@
         const tl = document.getElementById('nitaTimeline');
         tl.style.display = 'block';
         tl.innerHTML = `<strong style="font-size:11.5px;color:#7dd3fc;">⚙ EXECUTION TIMELINE (${(data.steps_executed||[]).length} step)</strong>` +
-          (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:4px;">• <strong>${s.tool}</strong> [${s.status}] — ${s.summary}</div>`).join('');
+          (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:4px;">• <strong>${miaEsc(s.tool)}</strong> [${miaEsc(s.status)}] — ${miaEsc(s.summary)}</div>`).join('');
 
         setNitaOrbState('speaking', data.requires_confirmation ? 'Awaiting your confirmation' : 'Completed & Verified!');
-        if (NITA_UI.autoSpeak) speakText(data.reply_text, data.speech_lang);
-        loadNitaHistory();
-
-        if (NITA_UI.continuous && !data.requires_confirmation) {
-          setTimeout(() => {
-            if (document.getElementById('nitaStudio').classList.contains('show') && NITA_UI.continuous && !NITA_UI.listening) {
+        if (NITA_UI.autoSpeak && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(data.reply_text || ''));
+          u.lang = data.speech_lang || 'en-IN';
+          const voices = window.speechSynthesis.getVoices() || [];
+          const match = voices.find(v => v.lang && v.lang.toLowerCase() === u.lang.toLowerCase()) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(u.lang.split('-')[0].toLowerCase()));
+          if (match) u.voice = match;
+          u.onend = () => {
+            setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Mia"');
+            if (NITA_UI.continuous && !data.requires_confirmation && document.getElementById('nitaStudio').classList.contains('show') && !NITA_UI.listening) {
               toggleNitaVoice();
             }
-          }, 2600);
+          };
+          window.speechSynthesis.speak(u);
+        } else if (NITA_UI.continuous && !data.requires_confirmation) {
+          setTimeout(() => {
+            if (document.getElementById('nitaStudio').classList.contains('show') && NITA_UI.continuous && !NITA_UI.listening) toggleNitaVoice();
+          }, 900);
         }
+        loadNitaHistory();
       } catch (err) {
         setNitaOrbState('idle', `Error: ${err.message}`);
       }
@@ -5319,11 +5366,11 @@
       const box = document.getElementById('nitaHistoryBody');
       if (!box) return;
       try {
-        const res = await fetch(`/nita/history?session_id=${encodeURIComponent(NITA_UI.sessionId)}`);
+        const res = await fetch(`/mia/history?session_id=${encodeURIComponent(NITA_UI.sessionId)}`);
         const d = await res.json();
         const rows = d.history || [];
         if (!rows.length) { box.textContent = 'No autonomous actions executed yet.'; return; }
-        box.innerHTML = rows.slice(0, 6).map(r => `<div style="border-top:1px solid rgba(148,163,184,0.16);padding:4px 0;"><strong>${r.time}</strong> • ${r.command} <span class="tag">${r.intent}</span></div>`).join('');
+        box.innerHTML = rows.slice(0, 6).map(r => `<div style="border-top:1px solid rgba(148,163,184,0.16);padding:4px 0;"><strong>${miaEsc(r.time)}</strong> • ${miaEsc(r.command)} <span class="tag">${miaEsc(r.intent)}</span></div>`).join('');
       } catch {}
     }
 

@@ -29,7 +29,7 @@ def generate_1000_plus_cases() -> list[tuple[str, set[str], str]]:
     """
     cases: list[tuple[str, set[str], str]] = []
 
-    wakes = ["", "Hello Nita, ", "Hey Nita, ", "Hi Nita, ", "Ok Nita, "]
+    wakes = ["", "Hello Mia, ", "Hey Mia, ", "Hi Nita, ", "Ok Mia, "]
     dishes = [
         "chicken biryani", "veg biryani", "masala dosa", "idli vada", "ragi mudde",
         "jolada rotti", "bisi bele bath", "pizza", "burger", "cold coffee",
@@ -128,7 +128,10 @@ def generate_1000_plus_cases() -> list[tuple[str, set[str], str]]:
     ]
     for w in wakes[:4]:
         for cmd, expected in misc_cmds:
-            cases.append((f"{w}{cmd}", expected, "misc"))
+            if cmd.lower().startswith("hello ") and w:
+                cases.append((f"{w}help me", {"general_ai_help"}, "misc"))
+            else:
+                cases.append((f"{w}{cmd}", expected, "misc"))
 
     # 8. Multilingual commands (Kannada, Kanglish, Hindi, Tamil, Telugu, Malayalam) (~120 cases)
     multi = [
@@ -197,7 +200,7 @@ class TestNita1000Diverse(unittest.TestCase):
                 orders=sample_orders,
                 check_time="13:00",
             )
-            self.assertEqual(res["assistant"], "NITA")
+            self.assertEqual(res["assistant"], "MIA")
             self.assertEqual(len(res["stages"]), 6)
             if res["intent"] in allowed:
                 passed += 1

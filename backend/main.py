@@ -955,25 +955,27 @@ def submit_rating_endpoint(payload: RatingSubmitRequest) -> dict:
 
 
 class NitaExecuteRequest(BaseModel):
-    command: str = Field(..., min_length=1, description="Natural voice or text command for NITA")
+    command: str = Field(..., min_length=1, description="Natural voice or text command for MIA")
     session_id: str = Field(default="default")
     cart_items: list[dict] = Field(default_factory=list)
+    recent_orders: list[dict] = Field(default_factory=list, description="Optional client-persisted recent orders")
     user_location: Optional[str] = Field(default=None)
     language_hint: Optional[str] = Field(default=None)
     check_time: Optional[str] = Field(default=None)
     user_confirmed: bool = Field(default=False)
 
 
+@app.get("/mia/status")
 @app.get("/nita/status")
 def nita_status_endpoint() -> dict:
-    """Return NITA capabilities, dynamic tool registry & security rules."""
+    """Return MIA capabilities, dynamic tool registry & security rules."""
     tools = NITA.registry.list_metadata()
     return {
         "app_name": "AI.ORDER",
-        "assistant": "NITA",
-        "full_name": "Neural Intelligent Task Assistant",
+        "assistant": "MIA",
+        "full_name": "My Intelligent Assistant",
         "status": "online",
-        "wake_phrase": "Hello Nita",
+        "wake_phrase": "Hello Mia",
         "supported_languages": ["english", "kannada", "kanglish", "hindi", "hinglish", "telugu", "tamil", "malayalam", "marathi", "bengali", "gujarati", "punjabi", "urdu"],
         "tool_count": len(tools),
         "tools": tools,
@@ -987,14 +989,16 @@ def nita_status_endpoint() -> dict:
     }
 
 
+@app.post("/mia/execute")
 @app.post("/nita/execute")
 def nita_execute_endpoint(payload: NitaExecuteRequest) -> dict:
-    """Run NITA autonomous multi-step AI agent pipeline on any natural command."""
+    """Run MIA autonomous multi-step AI agent pipeline on any natural command."""
+    merged_orders = list(DUMMY_ORDERS) if DUMMY_ORDERS else list(payload.recent_orders or [])
     return NITA.execute(
         command=payload.command,
         session_id=payload.session_id,
         cart_items=payload.cart_items,
-        orders=DUMMY_ORDERS,
+        orders=merged_orders,
         user_location=payload.user_location,
         language_hint=payload.language_hint,
         check_time=payload.check_time,
@@ -1002,15 +1006,17 @@ def nita_execute_endpoint(payload: NitaExecuteRequest) -> dict:
     )
 
 
+@app.get("/mia/history")
 @app.get("/nita/history")
 def nita_history_endpoint(session_id: str = "default") -> dict:
-    """Return NITA action execution history for a session."""
+    """Return MIA action execution history for a session."""
     ctx = NITA.context_mgr.get(session_id)
     return {"session_id": ctx.session_id, "history": list(reversed(ctx.action_history))}
 
 
+@app.post("/mia/context/reset")
 @app.post("/nita/context/reset")
 def nita_reset_endpoint(session_id: str = "default") -> dict:
-    """Reset NITA conversational context for a session."""
+    """Reset MIA conversational context for a session."""
     ctx = NITA.context_mgr.reset(session_id)
     return {"reset": True, "session_id": ctx.session_id}

@@ -152,7 +152,7 @@ class DynamicToolRegistry:
 
 # ─────────────────────────── 4. NITA AI BRAIN (NLU & PLANNER) ───────────────────────────
 WAKE_PHRASE_RE = re.compile(
-    r"^\s*(?:hello|hey|hi|ok|okay|yo|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*[,.\s]*\b(?:nita|neeta|nitha|ನೀತಾ|नीता|நீதா|నీతా)\b[,.:!\-\s]*",
+    r"^\s*(?:hello|hey|hi|ok|okay|yo|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*[,.\s]*\b(?:mia|miya|meeya|maya|nita|neeta|nitha|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता|நீதா|నీతా)\b[,.:!\-\s]*",
     re.IGNORECASE,
 )
 
@@ -210,8 +210,8 @@ def strip_wake_phrase(text: str) -> tuple[str, bool]:
         stripped = raw[m.end():].strip(" ,.!:-")
         return stripped, True
     # Also detect standalone Kannada/Hindi wake phrase anywhere at start
-    if re.search(r"\b(?:nita|neeta|nitha)\b", raw[:22], re.IGNORECASE) or "ನೀತಾ" in raw[:18] or "नीता" in raw[:18]:
-        cleaned = re.sub(r"^(?:hello|hey|hi|ok|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*(?:nita|neeta|nitha|ನೀತಾ|नीता)[,.:!\-\s]*", "", raw, flags=re.IGNORECASE).strip()
+    if re.search(r"\b(?:mia|miya|meeya|nita|neeta|nitha)\b", raw[:22], re.IGNORECASE) or any(w in raw[:20] for w in ("ಮಿಯಾ", "मिया", "மியா", "మియా", "ನೀತಾ", "नीता")):
+        cleaned = re.sub(r"^(?:hello|hey|hi|ok|namaskara|namaste|ಹಲೋ|ಹಾಯ್|ನಮಸ್ಕಾರ)?\s*(?:mia|miya|meeya|nita|neeta|nitha|ಮಿಯಾ|मिया|மியா|మియా|ನೀತಾ|नीता)[,.:!\-\s]*", "", raw, flags=re.IGNORECASE).strip()
         return cleaned, True
     return raw, False
 
@@ -461,9 +461,20 @@ class NitaBrain:
             "meal_slot": meal_slot,
         }
 
-        # Handle pending confirmation replies ("yes" / "confirm" / "no" / "cancel")
+        # Handle pending confirmation ONLY for short direct replies (<= 4 words),
+        # so brand-new commands like "Cancel my cart item" or "Proceed to checkout" never get hijacked!
         if ctx.pending_action:
-            if re.search(r"\b(?:yes|yeah|yep|confirm|proceed|go ahead|sure|ok|okay|haudu|haan)\b", low) or "ಹೌದು" in stripped or "हाँ" in stripped:
+            norm_reply = re.sub(r"[,.!?\s]+", " ", low).strip()
+            word_count = len(norm_reply.split())
+            is_short_confirm = word_count <= 4 and (
+                bool(re.fullmatch(r"(?:yes|yeah|yep|confirm|yes confirm|yes please|sure confirm|proceed|go ahead|sure|ok|okay|haudu|haan)", norm_reply))
+                or stripped.strip(".! ") in ("ಹೌದು", "ಸರಿ", "हाँ", "जी हाँ")
+            )
+            is_short_cancel = word_count <= 4 and (
+                bool(re.fullmatch(r"(?:no|nope|cancel|no cancel|stop|never mind|beda|nahi)", norm_reply))
+                or stripped.strip(".! ") in ("ಬೇಡ", "ಇಲ್ಲ", "नहीं")
+            )
+            if is_short_confirm:
                 return {
                     "intent": "confirm_pending",
                     "had_wake": had_wake,
@@ -472,7 +483,7 @@ class NitaBrain:
                     "entities": entities,
                     "plan": [{"tool": ctx.pending_action["tool"], "args": {**ctx.pending_action.get("args", {}), "confirmed": True}}],
                 }
-            if re.search(r"\b(?:no|nope|cancel|stop|never mind|beda|nahi)\b", low) or "ಬೇಡ" in stripped or "नहीं" in stripped:
+            if is_short_cancel:
                 return {
                     "intent": "cancel_pending",
                     "had_wake": had_wake,
@@ -481,6 +492,8 @@ class NitaBrain:
                     "entities": entities,
                     "plan": [{"tool": "cancel_pending", "args": {}}],
                 }
+            # User moved on to a new explicit command — clear stale pending confirmation cleanly
+            ctx.pending_action = None
 
         plan: list[dict] = []
 
@@ -505,15 +518,15 @@ class NitaBrain:
             plan.append({"tool": "repeat_last_order", "args": {}})
             return {"intent": "repeat_last_order", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        # ── ORDER TRACKING ──
-        if any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ಟ್ರ್ಯಾಕ್")):
-            plan.append({"tool": "track_order", "args": {}})
-            return {"intent": "track_order", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
-
         # ── ORDER HISTORY / CURRENT ORDER ──
         if any(w in low for w in ("order history", "past orders", "previous orders", "my orders", "current order", "last order")):
             plan.append({"tool": "show_order_history", "args": {"current_only": "current" in low}})
             return {"intent": "show_order_history", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
+        # ── ORDER TRACKING (supports English, Kannada & Kanglish) ──
+        if any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ಟ್ರ್ಯಾಕ್", "ಎಲ್ಲಿದೆ")):
+            plan.append({"tool": "track_order", "args": {}})
+            return {"intent": "track_order", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
         # ── EXPENSE ANALYSIS ──
         if any(w in low for w in ("expense", "spent", "spending", "how much did i spend", "money spent", "budget summary", "food cost report")):
@@ -1024,8 +1037,12 @@ class NitaOrchestrator:
     def _tool_general_help(self, args: dict, state: dict) -> dict:
         lang = args.get("language") or state["ctx"].preferred_language
         if lang == "kannada":
-            return {"summary": "ಹಲೋ! ನಾನು ನೀತಾ (NITA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಬೆಲೆ ಹೋಲಿಸಲು, Cart ನಿಭಾಯಿಸಲು ಅಥವಾ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಹೇಳಿ!"}
-        return {"summary": "Hello! I'm NITA (Neural Intelligent Task Assistant) for AI.ORDER. Ask me to find food, compare prices, open restaurants, customize spice, manage your cart, or track orders!"}
+            return {"summary": "ಹಲೋ! ನಾನು ಮಿಯಾ (MIA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಬೆಲೆ ಹೋಲಿಸಲು, Cart ನಿಭಾಯಿಸಲು ಅಥವಾ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಹೇಳಿ!"}
+        if lang == "kanglish":
+            return {"summary": "Hey! Naanu MIA — AI.ORDER na smart assistant. Food search, price compare, cart manage, illa order track madoke heli!"}
+        if lang == "hindi":
+            return {"summary": "नमस्ते! मैं मिया (MIA) हूँ — AI.ORDER की AI असिस्टेंट। खाना खोजने, कीमत तुलना करने, कार्ट मैनेज करने या ऑर्डर ट्रैक करने के लिए बोलें!"}
+        return {"summary": "Hello! I'm MIA (My Intelligent Assistant) for AI.ORDER. Ask me to find food, compare prices, open restaurants, customize spice, manage your cart, or track orders!"}
 
     def _tool_payment_blocked(self, args: dict, state: dict) -> dict:
         return {"summary": "Real payments are safely disabled in AI.ORDER demo mode. No money was charged."}
@@ -1065,7 +1082,7 @@ class NitaOrchestrator:
             "stage": "understanding",
             "label": "Understanding",
             "status": "done",
-            "detail": f"Intent: {understood['intent']} • Lang: {lang}" + (" • Wake: Hello Nita" if understood["had_wake"] else ""),
+            "detail": f"Intent: {understood['intent']} • Lang: {lang}" + (" • Wake: Hello Mia" if understood["had_wake"] else ""),
         })
 
         # Stage 3: Planning
@@ -1078,9 +1095,9 @@ class NitaOrchestrator:
         })
 
         if not plan:
-            msg = "Sorry, I couldn't understand that clearly. Try saying: 'Find the best biryani under ₹300' or 'Track my order'."
+            msg = "Sorry, I couldn't understand that clearly. Try saying: 'Hello Mia, find the best biryani under ₹300' or 'Track my order'."
             return {
-                "assistant": "NITA",
+                "assistant": "MIA",
                 "command": clean,
                 "intent": understood["intent"],
                 "detected_language": lang,
@@ -1167,6 +1184,20 @@ class NitaOrchestrator:
             summaries.extend(state["recovery_notes"])
         reply_text = " ".join(summaries) if summaries else "Task completed."
 
+        # Natural localized voice summary when user searches food in Kannada/Hindi/Kanglish
+        if lang == "kannada" and state["results"] and understood["intent"] in ("search_food", "order_food"):
+            top = state["results"][0]
+            p_str = int(top["price"]) if float(top["price"]).is_integer() else round(float(top["price"]), 2)
+            reply_text = f"{top['item_name']} ({top['restaurant_name']}) ಲಭ್ಯವಿದೆ. ಬೆಲೆ ₹{p_str}. Cart ಗೆ ಸೇರಿಸಬೇಕಾ?"
+        elif lang == "hindi" and state["results"] and understood["intent"] in ("search_food", "order_food"):
+            top = state["results"][0]
+            p_str = int(top["price"]) if float(top["price"]).is_integer() else round(float(top["price"]), 2)
+            reply_text = f"{top['item_name']} ({top['restaurant_name']}) उपलब्ध है। कीमत ₹{p_str} है। क्या कार्ट में जोड़ दें?"
+        elif lang == "kanglish" and state["results"] and understood["intent"] in ("search_food", "order_food"):
+            top = state["results"][0]
+            p_str = int(top["price"]) if float(top["price"]).is_integer() else round(float(top["price"]), 2)
+            reply_text = f"{top['item_name']} ({top['restaurant_name']}) sigutte! Price ₹{p_str}. Cart ge serisbeka?"
+
         stages.extend([
             {"stage": "executing", "label": "Executing", "status": "awaiting_confirmation" if requires_confirmation else "done", "detail": f"{len(steps_executed)} tool call(s) executed"},
             {"stage": "verifying", "label": "Verifying", "status": "done" if all_verified else "warning", "detail": "All results verified against real JSON" if all_verified else "Some items unavailable — honest fallback returned"},
@@ -1174,7 +1205,7 @@ class NitaOrchestrator:
         ])
 
         history_entry = {
-            "id": f"NITA-{uuid.uuid4().hex[:5].upper()}",
+            "id": f"MIA-{uuid.uuid4().hex[:5].upper()}",
             "time": datetime.now().strftime("%H:%M:%S"),
             "command": clean,
             "intent": understood["intent"],
@@ -1184,7 +1215,7 @@ class NitaOrchestrator:
         self.context_mgr.record_history(ctx, history_entry)
 
         return {
-            "assistant": "NITA",
+            "assistant": "MIA",
             "command": clean,
             "intent": understood["intent"],
             "had_wake": understood["had_wake"],
