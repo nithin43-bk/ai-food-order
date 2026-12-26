@@ -9,126 +9,152 @@
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="icon" type="image/png" href="/static/icon-192.png" />
   <link rel="apple-touch-icon" href="/static/icon-192.png" />
-  <title>AI.ORDER • TARA Voice AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <title>AI.ORDER • Official Smart Food Platform</title>
   <style>
     :root {
       --bg: #0b0e14;
-      --bg-sidebar: #080a0f;
-      --surface: #171c26;
-      --surface-soft: #12161f;
-      --border: rgba(148, 163, 184, 0.16);
+      --bg-sidebar: #080b10;
+      --surface: #151b26;
+      --surface-soft: #10151f;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #f59e0b;
       --accent-end: #d97706;
       --accent-2: #10b981;
-      --accent-glow: rgba(245, 158, 11, 0.10);
-      --accent-soft: rgba(245, 158, 11, 0.12);
-      --accent-border: rgba(245, 158, 11, 0.30);
-      --accent-text: #0b0e14;
-      --header-bg: rgba(11, 14, 20, 0.92);
-      --sheet-bg: #131720;
-      --card-bg: #131720;
+      --accent-glow: rgba(245, 158, 11, 0.08);
+      --accent-soft: rgba(245, 158, 11, 0.10);
+      --accent-border: rgba(245, 158, 11, 0.28);
+      --accent-text: #090d14;
+      --header-bg: rgba(11, 14, 20, 0.88);
+      --sheet-bg: #111621;
+      --card-bg: #121824;
       --swiggy: #fc8019;
       --zomato: #e23744;
       --price: #fbbf24;
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    /* Sleek Official Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
 
     html, body {
       height: 100%;
-      background: #06070a;
+      background: #06080d;
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
     }
+
+    .price, .kpi-val, .tag { font-variant-numeric: tabular-nums; }
 
     .app {
       height: 100dvh;
-      max-width: 720px;
+      max-width: 780px;
       margin: 0 auto;
       background:
-        radial-gradient(ellipse 75% 32% at 50% 0%, var(--accent-glow), transparent 70%),
+        radial-gradient(ellipse 80% 34% at 50% 0%, var(--accent-glow), transparent 72%),
         var(--bg);
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
-      border-left: 1px solid rgba(255,255,255,0.06);
-      border-right: 1px solid rgba(255,255,255,0.06);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
     }
 
-    /* Frosted-glass Header */
+    /* Executive Frosted App Bar */
     header {
-      height: 56px;
-      padding: 0 8px;
+      height: 60px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
       border-bottom: 1px solid var(--border);
       background: var(--header-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       flex-shrink: 0;
+      z-index: 10;
     }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--text);
-      font-size: 17px;
+      font-size: 16px;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .icon-btn:hover { background: var(--surface); border-color: var(--border); }
+    .icon-btn:hover { background: var(--surface); border-color: var(--border); transform: translateY(-1px); }
+    .icon-btn:active { transform: scale(0.96); }
 
     .header-title {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 14.5px;
+      gap: 8px;
+      font-size: 15px;
       font-weight: 700;
-      letter-spacing: -0.2px;
+      letter-spacing: -0.3px;
       white-space: nowrap;
       min-width: 0;
     }
 
     .brand-grad {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
       color: var(--text);
       font-weight: 800;
-      letter-spacing: -0.3px;
+      letter-spacing: -0.5px;
+      font-size: 16px;
       white-space: nowrap;
     }
 
     .header-pill {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 2px 6px;
+      padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.12);
       color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.32);
       white-space: nowrap;
       flex-shrink: 0;
+      letter-spacing: 0.35px;
+      transition: all 0.16s ease;
     }
+    .header-pill:hover { filter: brightness(1.12); }
 
     /* Scrollable conversation area */
     #chat {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 14px 20px;
+      padding: 20px 16px 26px;
       display: flex;
       flex-direction: column;
       gap: 18px;
+      scroll-behavior: smooth;
     }
 
-    /* Unique Obsidian Saffron Welcome Screen */
+    /* Official Flagship Welcome Screen */
     .welcome {
       flex: 1;
       display: flex;
@@ -136,57 +162,91 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 18px 6px;
-      gap: 14px;
+      padding: 20px 8px 66px;
+      gap: 12px;
+      animation: officialFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes officialFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .welcome-logo {
-      width: 60px;
-      height: 60px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-end));
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-end));
       display: grid;
       place-items: center;
-      font-size: 28px;
-      box-shadow: 0 10px 26px var(--accent-glow);
-      border: 1px solid var(--accent-border);
+      font-size: 26px;
+      color: var(--accent-text);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255,255,255,0.45);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .welcome h1 {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.4px;
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-size: clamp(22px, 4.2vw, 27px);
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: var(--text);
+      line-height: 1.2;
     }
 
     .welcome p {
       font-size: 13px;
       color: var(--muted);
-      max-width: 360px;
-      line-height: 1.5;
+      max-width: 440px;
+      line-height: 1.55;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .trust-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.1px;
     }
 
     .starter-grid {
       width: 100%;
+      max-width: 620px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 10px;
+    }
+    @media (min-width: 620px) {
+      .starter-grid { grid-template-columns: repeat(3, 1fr); gap: 11px; }
     }
 
     .starter {
       text-align: left;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: 16px;
-      padding: 13px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
       color: var(--text);
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
     }
     .starter:hover {
-      background: rgba(245, 158, 11, 0.10);
-      border-color: rgba(245, 158, 11, 0.45);
-      transform: translateY(-1px);
+      background: var(--surface);
+      border-color: var(--accent-border);
+      transform: translateY(-2px);
     }
     .starter strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
     .starter span { font-size: 11px; color: var(--muted); }
@@ -493,22 +553,28 @@
     .drawer-backdrop.show { display: flex; }
 
     .drawer {
-      width: 278px; max-width: 84vw; height: 100%;
-      background: #0c0e13;
+      width: 286px; max-width: 85vw; height: 100%;
+      background: var(--bg-sidebar);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-right: 1px solid var(--border);
-      padding: 16px 14px;
-      display: flex; flex-direction: column; gap: 11px;
+      padding: 18px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+      overflow-y: auto;
+      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
     }
-    .drawer h2 { font-size: 16px; font-weight: 700; }
+    .drawer h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
     .drawer-btn {
       width: 100%; text-align: left; padding: 10px 12px;
       border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface-soft); color: var(--text);
-      font-size: 13px; font-weight: 500; cursor: pointer;
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: all 0.16s ease;
     }
+    .drawer-btn:hover { background: var(--surface); border-color: var(--accent-border); transform: translateX(2px); }
     .drawer-section {
-      font-size: 11px; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.6px; margin-top: 6px;
+      font-size: 10.5px; color: var(--muted); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.7px; margin-top: 8px;
     }
     .orders-list {
       flex: 1; overflow-y: auto;
@@ -531,12 +597,13 @@
 
     .sheet {
       background: var(--sheet-bg);
-      border-top: 1px solid var(--border);
-      width: 100%; max-width: 720px;
+      border-top: 1px solid var(--border-strong);
+      width: 100%; max-width: 780px;
       border-top-left-radius: 22px; border-top-right-radius: 22px;
-      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+      padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
     }
-    .sheet h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .sheet h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.35px; margin-bottom: 6px; }
     .warn {
       font-size: 12px; color: #fde68a;
       background: rgba(245, 158, 11, 0.14);
@@ -575,17 +642,20 @@
     .nita-fab {
       position: fixed; right: 16px; bottom: 88px; z-index: 28;
       width: 50px; height: 50px; border-radius: 50%;
-      border: 1px solid rgba(125,211,252,0.6);
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #6366f1 55%, #0f172a 100%);
-      color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+      border: 1px solid var(--accent-border);
+      background: linear-gradient(145deg, var(--accent), var(--accent-end));
+      color: var(--accent-text); font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;
       cursor: pointer; display: grid; place-items: center;
-      animation: nitaPulse 2.8s infinite ease-in-out;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.12) inset;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
     }
+    .nita-fab:hover { transform: translateY(-2px) scale(1.04); }
     .nita-backdrop {
       display: none; position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at 50% 25%, rgba(14,165,233,0.18), rgba(4,7,18,0.97) 68%);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      overflow-y: auto; padding: 14px 12px 24px;
+      background: rgba(6, 9, 15, 0.94);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      overflow-y: auto; padding: 16px 14px 28px;
     }
     .nita-backdrop.show { display: block; }
     .nita-panel {
@@ -1212,37 +1282,51 @@
       activeLang = 'english';
       chatEl.innerHTML = `
         <div class="welcome">
-          <div class="welcome-logo">🍽</div>
-          <h1>What would you like to eat?</h1>
-          <p>Type in any language — English, Kannada, Hindi, Tamil, Telugu, Malayalam, or Kanglish. I compare Swiggy &amp; Zomato and reply in your language.</p>
+          <div class="welcome-logo">A</div>
+          <h1>AI.ORDER</h1>
+          <p>Compare Swiggy &amp; Zomato transparently across 345 dishes, or just speak naturally to <strong>TARA</strong> hands-free in any Indian language.</p>
+          <div class="trust-row">
+            <span class="trust-pill">✓ Exact Price Formula</span>
+            <span class="trust-pill">345 Dishes • 33 Categories</span>
+            <span class="trust-pill">11+ Voice Languages</span>
+            <span class="trust-pill">Demo • No Real Payment</span>
+          </div>
           <div class="starter-grid">
-            <button class="starter" onclick="quickSend('2 donne biryani under 400')">
-              <strong>Donne Biryani</strong>
-              <span>Karnataka nati style</span>
+            <button class="starter" onclick="openNitaStudio()" style="border-color:var(--accent-border);background:var(--accent-soft);">
+              <strong>🎙 TARA Voice AI</strong>
+              <span>Say "Hello Tara" hands-free</span>
             </button>
-            <button class="starter" onclick="openComboSheet()">
-              <strong>🍱 Smart Combo</strong>
-              <span>Main + Side + Drink in budget</span>
+            <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
+              <strong>🍛 Price Compare</strong>
+              <span>Swiggy vs Zomato side-by-side</span>
             </button>
-            <button class="starter" onclick="openSurpriseSheet()">
-              <strong>🎲 Surprise Me!</strong>
-              <span>Mood-based food picker</span>
-            </button>
-            <button class="starter" onclick="openNitaStudio()" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(99,102,241,0.14));">
-              <strong>✨ Ask TARA AI</strong>
-              <span>Hello Tara • Opens Anything</span>
+            <button class="starter" onclick="openMenuBrowser()">
+              <strong>🍽 Official Menu</strong>
+              <span>Browse all 33 categories</span>
             </button>
             <button class="starter" onclick="openDigitalTwin('profile')">
-              <strong>🪞 AI Digital Twin</strong>
-              <span>My Twin • What-If Sim</span>
+              <strong>🪞 Digital Twin</strong>
+              <span>Profile • What-If Simulator</span>
             </button>
             <button class="starter" onclick="openMealTwinLab()">
               <strong>🧬 MealTwin Lab</strong>
-              <span>Taste DNA • Surge • Eco</span>
+              <span>Timing • Taste DNA • Eco</span>
             </button>
-            <button class="starter" onclick="openMenuBrowser()">
-              <strong>🍽 Full Menu</strong>
-              <span>345 dishes • 33 categories</span>
+            <button class="starter" onclick="openRestaurantInfoSheet('', '')">
+              <strong>🏪 Hotels &amp; Ratings</strong>
+              <span>Hours, reviews &amp; live tracker</span>
+            </button>
+            <button class="starter" onclick="openComboSheet()">
+              <strong>🍱 Smart Combo</strong>
+              <span>Full meal within your budget</span>
+            </button>
+            <button class="starter" onclick="openSurpriseSheet()">
+              <strong>🎲 Mood Picker</strong>
+              <span>Instant dish recommendation</span>
+            </button>
+            <button class="starter" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order')">
+              <strong>🎮 Mini Arcade</strong>
+              <span>7 games while waiting</span>
             </button>
           </div>
         </div>
