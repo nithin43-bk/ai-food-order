@@ -204,7 +204,13 @@ def _recompute_totals(room: dict) -> dict:
 
     room["grand_total"] = grand_total
     room["all_ready"] = len(room["members"]) > 0 and all(m["ready"] for m in room["members"])
+    room["ready_count"] = sum(1 for m in room["members"] if m["ready"])
     room["item_count"] = sum(int(i["quantity"]) for i in room["items"])
+    room.setdefault("messages", [])
+    room.setdefault("poll", None)
+    # Count unique restaurants for transparent group-ordering insight
+    rest_set = {(i["restaurant_name"], i["app"]) for i in room["items"]}
+    room["restaurant_count"] = len(rest_set)
     room["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     return room
 
@@ -245,6 +251,17 @@ def create_squad_room(host_name: str, host_id: str, room_name: str = "Friends Sq
                 }
             ],
             "items": [],
+            "messages": [
+                {
+                    "id": f"MSG-{uuid.uuid4().hex[:5].upper()}",
+                    "sender_id": "system",
+                    "sender_name": "SquadCart",
+                    "color": "#38bdf8",
+                    "text": f"{(host_name or 'Host').strip()[:40]} created this room! Share the link so friends can add food.",
+                    "time": datetime.now().strftime("%H:%M"),
+                }
+            ],
+            "poll": None,
             "order_receipt": None,
             "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -285,6 +302,14 @@ def join_squad_room(code: str, member_name: str, member_id: str) -> dict:
                 "subtotal": 0.0,
                 "item_count": 0,
                 "joined_at": datetime.now().strftime("%H:%M"),
+            })
+            room.setdefault("messages", []).append({
+                "id": f"MSG-{uuid.uuid4().hex[:5].upper()}",
+                "sender_id": "system",
+                "sender_name": "SquadCart",
+                "color": "#10b981",
+                "text": f"{mname} joined the squad!",
+                "time": datetime.now().strftime("%H:%M"),
             })
         _recompute_totals(room)
         rooms[clean] = room
@@ -469,6 +494,137 @@ def place_squad_order(code: str, host_id: str, location: str, confirmation: str,
         rooms[clean] = room
         _save_json(ROOMS_FILE, rooms)
 
+    _broadcast_room(room)
+    return room
+
+
+def update_squad_item_qty(code: str, entry_id: str, member_id: str, delta: int) -> dict:
+    clean = (code or "").strip().upper()
+    with _LOCK:
+        rooms = _load_json(ROOMS_FILE, {})
+        if clean not in rooms:
+            raise ValueError(f"SquadCart room '{clean}' not found.")
+        room = rooms[clean]
+        if room["status"] != "open":
+            raise ValueError("Cannot edit items after order is placed.")
+        target = next((i for i in room["items"] if i["entry_id"] == entry_id), None)
+        if not target:
+            raise ValueError("Item not found.")
+        if target["added_by_id"] != member_id and room["host_id"] != member_id:
+            raise ValueError("Only the friend who added this item or the host can edit quantity.")
+        new_q = int(target["quantity"]) + int(delta)
+        if new_q <= 0:
+            room["items"] = [i for i in room["items"] if i["entry_id"] != entry_id]
+        else:
+            target["quantity"] = min(20, new_q)
+        _recompute_totals(room)
+        rooms[clean] = room
+        _save_json(ROOMS_FILE, rooms)
+    _broadcast_room(room)
+    return room
+
+
+def update_squad_location(code: str, host_id: str, location: str) -> dict:
+    clean = (code or "").strip().upper()
+    loc = (location or "").strip()[:120]
+    if not loc:
+        raise ValueError("Location cannot be empty.")
+    with _LOCK:
+        rooms = _load_json(ROOMS_FILE, {})
+        if clean not in rooms:
+            raise ValueError(f"SquadCart room '{clean}' not found.")
+        room = rooms[clean]
+        if room["host_id"] != host_id:
+            raise ValueError("Only the host can update delivery location.")
+        room["location"] = loc
+        _recompute_totals(room)
+        rooms[clean] = room
+        _save_json(ROOMS_FILE, rooms)
+    _broadcast_room(room)
+    return room
+
+
+def add_squad_chat_message(code: str, member_id: str, member_name: str, text: str) -> dict:
+    clean = (code or "").strip().upper()
+    msg_text = (text or "").strip()[:240]
+    if not msg_text:
+        raise ValueError("Message cannot be empty.")
+    with _LOCK:
+        rooms = _load_json(ROOMS_FILE, {})
+        if clean not in rooms:
+            raise ValueError(f"SquadCart room '{clean}' not found.")
+        room = rooms[clean]
+        member = next((m for m in room["members"] if m["member_id"] == member_id), None)
+        color = member["color"] if member else "#94a3b8"
+        sender = member["name"] if member else (member_name or "Friend").strip()[:40]
+        msgs = room.setdefault("messages", [])
+        msgs.append({
+            "id": f"MSG-{uuid.uuid4().hex[:5].upper()}",
+            "sender_id": member_id,
+            "sender_name": sender,
+            "color": color,
+            "text": msg_text,
+            "time": datetime.now().strftime("%H:%M"),
+        })
+        if len(msgs) > 50:
+            room["messages"] = msgs[-50:]
+        _recompute_totals(room)
+        rooms[clean] = room
+        _save_json(ROOMS_FILE, rooms)
+    _broadcast_room(room)
+    return room
+
+
+def create_squad_poll(code: str, creator_name: str, question: str, options: list[str]) -> dict:
+    clean = (code or "").strip().upper()
+    clean_opts = [o.strip()[:40] for o in (options or []) if o.strip()][:5]
+    if len(clean_opts) < 2:
+        raise ValueError("Provide at least 2 options for the poll.")
+    with _LOCK:
+        rooms = _load_json(ROOMS_FILE, {})
+        if clean not in rooms:
+            raise ValueError(f"SquadCart room '{clean}' not found.")
+        room = rooms[clean]
+        room["poll"] = {
+            "question": (question or "Where should we order from?").strip()[:80],
+            "created_by": (creator_name or "Friend").strip()[:40],
+            "options": [{"label": lbl, "votes": []} for lbl in clean_opts],
+        }
+        room.setdefault("messages", []).append({
+            "id": f"MSG-{uuid.uuid4().hex[:5].upper()}",
+            "sender_id": "system",
+            "sender_name": "SquadCart",
+            "color": "#f59e0b",
+            "text": f"🗳️ {creator_name} started a poll: {room['poll']['question']}",
+            "time": datetime.now().strftime("%H:%M"),
+        })
+        _recompute_totals(room)
+        rooms[clean] = room
+        _save_json(ROOMS_FILE, rooms)
+    _broadcast_room(room)
+    return room
+
+
+def vote_squad_poll(code: str, member_id: str, option_index: int) -> dict:
+    clean = (code or "").strip().upper()
+    with _LOCK:
+        rooms = _load_json(ROOMS_FILE, {})
+        if clean not in rooms:
+            raise ValueError(f"SquadCart room '{clean}' not found.")
+        room = rooms[clean]
+        poll = room.get("poll")
+        if not poll:
+            raise ValueError("No active poll in this room.")
+        opts = poll.get("options", [])
+        if option_index < 0 or option_index >= len(opts):
+            raise ValueError("Invalid poll option.")
+        for opt in opts:
+            if member_id in opt["votes"]:
+                opt["votes"].remove(member_id)
+        opts[option_index]["votes"].append(member_id)
+        _recompute_totals(room)
+        rooms[clean] = room
+        _save_json(ROOMS_FILE, rooms)
     _broadcast_room(room)
     return room
 

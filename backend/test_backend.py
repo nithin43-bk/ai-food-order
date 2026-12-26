@@ -565,9 +565,22 @@ class TestAuthAndSquadCart(unittest.TestCase):
             sr.join_squad_room(code, "Priya", "U2")
             sr.join_squad_room(code, "Arjun", "U3")
             # 3. Each friend picks their own real dish
-            sr.add_squad_item(code, "U1", "Nithin", "Meghana Foods", "Swiggy", "Chicken Biryani", 1, check_time="13:00")
+            sr.add_squad_item(code, "U1", "Nithin", "Meghana Foods", "Swiggy", "Chicken Biryani", 1, note="extra spicy", check_time="13:00")
             sr.add_squad_item(code, "U2", "Priya", "Karnataka Mane Oota", "Swiggy", "Ragi Mudde", 1, check_time="13:00")
-            sr.add_squad_item(code, "U3", "Arjun", "Meghana Foods", "Swiggy", "Gobi Manchurian", 1, check_time="13:00")
+            r_add = sr.add_squad_item(code, "U3", "Arjun", "Meghana Foods", "Swiggy", "Gobi Manchurian", 1, check_time="13:00")
+            # Test live qty +1 on Nithin's item
+            nithin_entry = next(i["entry_id"] for i in r_add["items"] if i["added_by_id"] == "U1")
+            r_qty = sr.update_squad_item_qty(code, nithin_entry, "U1", 1)
+            self.assertEqual(next(i["quantity"] for i in r_qty["items"] if i["entry_id"] == nithin_entry), 2)
+            # Test live chat & poll voting
+            r_chat = sr.add_squad_chat_message(code, "U2", "Priya", "Add extra chutney please!")
+            self.assertTrue(any("chutney" in m["text"] for m in r_chat["messages"]))
+            sr.create_squad_poll(code, "Nithin", "Best hotel?", ["Meghana Foods", "Karnataka Mane Oota"])
+            r_vote = sr.vote_squad_poll(code, "U2", 0)
+            self.assertIn("U2", r_vote["poll"]["options"][0]["votes"])
+            # Test live location edit by host
+            r_loc = sr.update_squad_location(code, "U1", "Koramangala 4th Block")
+            self.assertEqual(r_loc["location"], "Koramangala 4th Block")
             # 4. Friends mark Ready / OK
             sr.toggle_squad_ready(code, "U1", True)
             sr.toggle_squad_ready(code, "U2", True)

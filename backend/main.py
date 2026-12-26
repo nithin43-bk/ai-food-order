@@ -48,7 +48,9 @@ from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
 from squad_rooms import (  # noqa: E402
+    add_squad_chat_message,
     add_squad_item,
+    create_squad_poll,
     create_squad_room,
     get_squad_room,
     join_squad_room,
@@ -60,7 +62,10 @@ from squad_rooms import (  # noqa: E402
     subscribe_room,
     toggle_squad_ready,
     unsubscribe_room,
+    update_squad_item_qty,
+    update_squad_location,
     verify_token,
+    vote_squad_poll,
 )
 from voice_engine import LANG_TO_BCP47, process_voice_command  # noqa: E402
 from search import (  # noqa: E402
@@ -1169,6 +1174,74 @@ def squad_add_item_endpoint(code: str, payload: SquadAddItemRequest) -> dict:
 def squad_remove_item_endpoint(code: str, payload: SquadRemoveItemRequest) -> dict:
     try:
         return remove_squad_item(code, payload.entry_id, payload.member_id)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+class SquadQtyRequest(BaseModel):
+    entry_id: str = Field(..., min_length=1)
+    member_id: str = Field(..., min_length=1)
+    delta: int = Field(..., ge=-5, le=5)
+
+
+class SquadLocationRequest(BaseModel):
+    host_id: str = Field(..., min_length=1)
+    location: str = Field(..., min_length=2)
+
+
+class SquadChatRequest(BaseModel):
+    member_id: str = Field(..., min_length=1)
+    member_name: str = Field(default="Friend")
+    text: str = Field(..., min_length=1, max_length=240)
+
+
+class SquadPollCreateRequest(BaseModel):
+    creator_name: str = Field(default="Friend")
+    question: str = Field(default="Where should we order from?")
+    options: list[str] = Field(..., min_length=2)
+
+
+class SquadPollVoteRequest(BaseModel):
+    member_id: str = Field(..., min_length=1)
+    option_index: int = Field(..., ge=0)
+
+
+@app.post("/squad/{code}/items/qty")
+def squad_qty_endpoint(code: str, payload: SquadQtyRequest) -> dict:
+    try:
+        return update_squad_item_qty(code, payload.entry_id, payload.member_id, payload.delta)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/location")
+def squad_location_endpoint(code: str, payload: SquadLocationRequest) -> dict:
+    try:
+        return update_squad_location(code, payload.host_id, payload.location)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/chat")
+def squad_chat_endpoint(code: str, payload: SquadChatRequest) -> dict:
+    try:
+        return add_squad_chat_message(code, payload.member_id, payload.member_name, payload.text)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/poll")
+def squad_poll_create_endpoint(code: str, payload: SquadPollCreateRequest) -> dict:
+    try:
+        return create_squad_poll(code, payload.creator_name, payload.question, payload.options)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/poll/vote")
+def squad_poll_vote_endpoint(code: str, payload: SquadPollVoteRequest) -> dict:
+    try:
+        return vote_squad_poll(code, payload.member_id, payload.option_index)
     except ValueError as err:
         raise HTTPException(status_code=400, detail=str(err))
 
