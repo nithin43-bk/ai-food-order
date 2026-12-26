@@ -9,7 +9,7 @@
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="icon" type="image/png" href="/static/icon-192.png" />
   <link rel="apple-touch-icon" href="/static/icon-192.png" />
-  <title>AI Food Order</title>
+  <title>AI.ORDER • NITA Autonomous Assistant</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -567,6 +567,69 @@
       display: flex; align-items: center; gap: 7px;
     }
     .swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+
+    /* ==================== NITA AI ORB & AUTONOMOUS AGENT STUDIO ==================== */
+    @keyframes nitaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes nitaPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(56,189,248,0.45), 0 0 60px rgba(139,92,246,0.25); } 50% { transform: scale(1.07); box-shadow: 0 0 44px rgba(56,189,248,0.75), 0 0 90px rgba(139,92,246,0.45); } }
+    @keyframes nitaListen { 0%, 100% { transform: scale(1); box-shadow: 0 0 36px rgba(16,185,129,0.6), 0 0 80px rgba(56,189,248,0.4); } 50% { transform: scale(1.13); box-shadow: 0 0 58px rgba(16,185,129,0.9), 0 0 110px rgba(56,189,248,0.6); } }
+    .nita-fab {
+      position: fixed; right: 16px; bottom: 88px; z-index: 28;
+      width: 50px; height: 50px; border-radius: 50%;
+      border: 1px solid rgba(125,211,252,0.6);
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #6366f1 55%, #0f172a 100%);
+      color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+      cursor: pointer; display: grid; place-items: center;
+      animation: nitaPulse 2.8s infinite ease-in-out;
+    }
+    .nita-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 60;
+      background: radial-gradient(circle at 50% 25%, rgba(14,165,233,0.18), rgba(4,7,18,0.97) 68%);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      overflow-y: auto; padding: 14px 12px 24px;
+    }
+    .nita-backdrop.show { display: block; }
+    .nita-panel {
+      max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
+      color: #f0f9ff;
+    }
+    .nita-orb-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 14px 10px; border-radius: 22px;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .nita-orb {
+      width: 112px; height: 112px; border-radius: 50%; position: relative;
+      background: conic-gradient(from 0deg, #06b6d4, #6366f1, #a855f7, #10b981, #06b6d4);
+      display: grid; place-items: center; cursor: pointer;
+      animation: nitaPulse 3s infinite ease-in-out;
+      transition: transform 0.2s ease;
+    }
+    .nita-orb::before {
+      content: ""; position: absolute; inset: 6px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(125,211,252,0.5), #070d1f 70%);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .nita-orb span { position: relative; z-index: 2; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #e0f2fe; }
+    .nita-orb.listening { animation: nitaListen 1.1s infinite ease-in-out; }
+    .nita-orb.thinking { animation: nitaSpin 1.8s linear infinite; }
+    .nita-orb.speaking { animation: nitaListen 1.4s infinite ease-in-out; }
+    .nita-stage-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    @media (min-width: 600px) { .nita-stage-grid { grid-template-columns: repeat(6, 1fr); } }
+    .nita-stage {
+      padding: 7px 6px; border-radius: 10px; text-align: center; font-size: 10.5px; font-weight: 700;
+      background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.2); color: #94a3b8;
+    }
+    .nita-stage.done { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
+    .nita-stage.active { background: rgba(14,165,233,0.24); border-color: #38bdf8; color: #bae6fd; }
+    .nita-stage.warning { background: rgba(245,158,11,0.18); border-color: #fbbf24; color: #fde68a; }
+    .nita-stage.awaiting_confirmation { background: rgba(168,85,247,0.22); border-color: #c084fc; color: #e9d5ff; }
+    .nita-chip {
+      padding: 6px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
+      background: rgba(30,41,59,0.75); border: 1px solid rgba(56,189,248,0.28); color: #bae6fd;
+    }
+    .nita-chip:hover { background: rgba(14,165,233,0.25); }
   </style>
 </head>
 <body>
@@ -574,8 +637,8 @@
     <header>
       <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
       <div class="header-title">
-        <span class="brand-grad">AI Food Order</span>
-        <span class="header-pill">● Live</span>
+        <span class="brand-grad">AI.ORDER</span>
+        <button type="button" class="header-pill" onclick="openNitaStudio()" style="cursor:pointer;background:rgba(14,165,233,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.5);">● NITA</button>
       </div>
       <div style="display:flex;align-items:center;gap:1px;">
         <button class="icon-btn" onclick="openMenuBrowser()" aria-label="Menu Browser" title="Browse All Menu Categories">🍽</button>
@@ -653,6 +716,75 @@
     </div>
   </div>
 
+  <button type="button" class="nita-fab" onclick="openNitaStudio()" title="Talk to NITA (Neural Intelligent Task Assistant)">NITA</button>
+
+  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="NITA AI Assistant">
+    <div class="nita-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px;">AI.ORDER • <span style="color:#38bdf8;">NITA</span></div>
+          <div style="font-size:11px;color:#94a3b8;">Neural Intelligent Task Assistant • Autonomous AI Agent</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="nitaLang" class="voice-select" title="NITA Language">
+            <option value="auto">Auto (EN/KN+)</option>
+            <option value="en-IN">English</option>
+            <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="te-IN">తెలుగు (Telugu)</option>
+            <option value="ta-IN">தமிழ் (Tamil)</option>
+            <option value="ml-IN">മലയാളം</option>
+          </select>
+          <button type="button" class="icon-btn" onclick="closeNitaStudio()" style="border:1px solid rgba(148,163,184,0.3);">✕</button>
+        </div>
+      </div>
+
+      <div class="nita-orb-wrap">
+        <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt NITA"><span>NITA</span></div>
+        <div id="nitaStateLabel" style="font-size:13px;font-weight:700;color:#7dd3fc;">Ready — Say "Hello Nita" or tap the orb</div>
+        <canvas id="nitaWave" width="520" height="54" style="width:100%;max-width:520px;height:50px;border-radius:12px;background:rgba(2,6,23,0.65);border:1px solid rgba(56,189,248,0.2);"></canvas>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" id="nitaMicBtn" class="btn-select" onclick="toggleNitaVoice()" style="padding:8px 18px;font-size:12.5px;">🎤 Speak to NITA</button>
+          <button type="button" id="nitaContBtn" class="nita-chip" onclick="toggleNitaContinuous()">🔁 Continuous: Off</button>
+          <button type="button" id="nitaWakeBtn" class="nita-chip" onclick="toggleNitaWakeMode()">👂 Wake Word: Off</button>
+          <button type="button" id="nitaSpeakBtn" class="nita-chip" onclick="toggleNitaAutoSpeak()">🔊 Voice Reply: On</button>
+        </div>
+        <div style="display:flex;gap:6px;width:100%;margin-top:4px;">
+          <input id="nitaCmdInput" placeholder='Type or speak: "Hello Nita, open Biriyani Zone, find ₹399 biriyani and make it spicy"' style="flex:1;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.3);background:#091022;color:#f8fafc;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
+          <button type="button" class="btn-select" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" style="padding:0 16px;">Run</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Nita, open Biriyani Zone, find ₹399 biriyani and make it spicy')">Open Biriyani Zone • Spicy</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Add a burger and cold coffee to my cart')">Burger + Cold Coffee</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Find a restaurant under ₹500')">Under ₹500</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Track my food delivery')">Track Order</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Suggest food for dinner')">Dinner Plan</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('ನನಗೆ ಒಂದು ಚಿಕನ್ ಬಿರಿಯಾನಿ ಬೇಕು')">ಕನ್ನಡ Order</button>
+        </div>
+      </div>
+
+      <div class="nita-stage-grid" id="nitaStages">
+        <div class="nita-stage" data-st="listening">Listening</div>
+        <div class="nita-stage" data-st="understanding">Understanding</div>
+        <div class="nita-stage" data-st="planning">Planning</div>
+        <div class="nita-stage" data-st="executing">Executing</div>
+        <div class="nita-stage" data-st="verifying">Verifying</div>
+        <div class="nita-stage" data-st="completed">Completed</div>
+      </div>
+
+      <div id="nitaResponseCard" class="order-item" style="display:none;border-color:rgba(56,189,248,0.4);background:rgba(15,23,42,0.82);"></div>
+      <div id="nitaResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="nitaTimeline" class="order-item" style="display:none;background:rgba(9,14,28,0.85);"></div>
+      <div id="nitaHistory" class="order-item" style="background:rgba(9,14,28,0.8);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:12px;color:#7dd3fc;">📜 NITA Action History</strong>
+          <button type="button" class="nita-chip" onclick="loadNitaHistory()" style="padding:3px 9px;font-size:10.5px;">Refresh</button>
+        </div>
+        <div id="nitaHistoryBody" class="subtle" style="margin-top:6px;">No autonomous actions executed yet.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Sidebar drawer -->
   <div id="drawerBg" class="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
     <aside class="drawer">
@@ -663,6 +795,7 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ NITA Autonomous Assistant</button>
       <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
       <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
       <button class="drawer-btn" onclick="openRestaurantInfoSheet('', ''); closeDrawer();">🏪 Restaurants, Ratings &amp; Reviews</button>
@@ -1068,6 +1201,10 @@
             <button class="starter" onclick="openSurpriseSheet()">
               <strong>🎲 Surprise Me!</strong>
               <span>Mood-based food picker</span>
+            </button>
+            <button class="starter" onclick="openNitaStudio()" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(14,165,233,0.16),rgba(99,102,241,0.14));">
+              <strong>✨ Ask NITA Agent</strong>
+              <span>Hello Nita • Autonomous AI</span>
             </button>
             <button class="starter" onclick="openDigitalTwin('profile')">
               <strong>🪞 AI Digital Twin</strong>
@@ -4854,6 +4991,340 @@
           showToast('Could not save rating.');
         }
       };
+    }
+
+    // ==================== NITA (NEURAL INTELLIGENT TASK ASSISTANT) ====================
+    const NITA_UI = {
+      sessionId: localStorage.getItem('nita_session_id') || (`nita-${Math.random().toString(36).slice(2, 10)}`),
+      listening: false,
+      continuous: false,
+      wakeMode: false,
+      autoSpeak: true,
+      recognition: null,
+      audioCtx: null,
+      analyser: null,
+      stream: null,
+      rafId: 0,
+      phase: 0,
+    };
+    localStorage.setItem('nita_session_id', NITA_UI.sessionId);
+
+    function openNitaStudio() {
+      document.getElementById('nitaStudio').classList.add('show');
+      startNitaWaveform();
+      loadNitaHistory();
+    }
+
+    function closeNitaStudio() {
+      stopNitaVoice();
+      cancelAnimationFrame(NITA_UI.rafId);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('nitaStudio').classList.remove('show');
+    }
+
+    function setNitaOrbState(state, label) {
+      const orb = document.getElementById('nitaOrb');
+      const lbl = document.getElementById('nitaStateLabel');
+      const mic = document.getElementById('nitaMicBtn');
+      if (orb) orb.className = 'nita-orb' + (state && state !== 'idle' ? ' ' + state : '');
+      if (lbl && label) lbl.textContent = label;
+      if (mic) mic.textContent = state === 'listening' ? '⏹ Stop Listening' : '🎤 Speak to NITA';
+    }
+
+    function setNitaStageHighlight(activeStages) {
+      const grid = document.getElementById('nitaStages');
+      if (!grid) return;
+      grid.querySelectorAll('.nita-stage').forEach(el => {
+        const key = el.dataset.st;
+        const found = Array.isArray(activeStages) ? activeStages.find(s => s.stage === key) : null;
+        el.className = 'nita-stage' + (found ? ' ' + found.status : (activeStages === key ? ' active' : ''));
+        if (found && found.detail) el.title = found.detail;
+      });
+    }
+
+    function startNitaWaveform() {
+      const canvas = document.getElementById('nitaWave');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dataArr = new Uint8Array(64);
+      cancelAnimationFrame(NITA_UI.rafId);
+
+      function drawWave() {
+        NITA_UI.phase += 0.08;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const bars = 40, mid = canvas.height / 2, step = canvas.width / bars;
+        let hasLive = false;
+        if (NITA_UI.analyser && NITA_UI.listening) {
+          NITA_UI.analyser.getByteFrequencyData(dataArr);
+          hasLive = true;
+        }
+        for (let i = 0; i < bars; i++) {
+          const amp = hasLive
+            ? Math.max(4, (dataArr[i % dataArr.length] / 255) * (canvas.height - 8))
+            : (NITA_UI.listening ? 12 + Math.abs(Math.sin(NITA_UI.phase + i * 0.35)) * 22 : 4 + Math.abs(Math.sin(NITA_UI.phase * 0.6 + i * 0.4)) * 7);
+          const grad = ctx.createLinearGradient(0, mid - amp / 2, 0, mid + amp / 2);
+          grad.addColorStop(0, '#38bdf8');
+          grad.addColorStop(1, NITA_UI.listening ? '#10b981' : '#818cf8');
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * step + 2, mid - amp / 2, step - 4, amp);
+        }
+        NITA_UI.rafId = requestAnimationFrame(drawWave);
+      }
+      drawWave();
+    }
+
+    async function enableMicAnalyser() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        NITA_UI.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        NITA_UI.audioCtx = new AC();
+        const src = NITA_UI.audioCtx.createMediaStreamSource(NITA_UI.stream);
+        NITA_UI.analyser = NITA_UI.audioCtx.createAnalyser();
+        NITA_UI.analyser.fftSize = 128;
+        src.connect(NITA_UI.analyser);
+      } catch {}
+    }
+
+    function stopNitaVoice() {
+      NITA_UI.listening = false;
+      if (NITA_UI.recognition) {
+        try { NITA_UI.recognition.stop(); } catch {}
+        NITA_UI.recognition = null;
+      }
+      if (NITA_UI.stream) {
+        NITA_UI.stream.getTracks().forEach(t => t.stop());
+        NITA_UI.stream = null;
+      }
+      if (NITA_UI.audioCtx) {
+        try { NITA_UI.audioCtx.close(); } catch {}
+        NITA_UI.audioCtx = null; NITA_UI.analyser = null;
+      }
+      setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Nita"');
+    }
+
+    function toggleNitaContinuous() {
+      NITA_UI.continuous = !NITA_UI.continuous;
+      document.getElementById('nitaContBtn').textContent = `🔁 Continuous: ${NITA_UI.continuous ? 'On' : 'Off'}`;
+    }
+
+    function toggleNitaWakeMode() {
+      NITA_UI.wakeMode = !NITA_UI.wakeMode;
+      document.getElementById('nitaWakeBtn').textContent = `👂 Wake Word: ${NITA_UI.wakeMode ? 'On' : 'Off'}`;
+      if (NITA_UI.wakeMode && !NITA_UI.listening) toggleNitaVoice();
+    }
+
+    function toggleNitaAutoSpeak() {
+      NITA_UI.autoSpeak = !NITA_UI.autoSpeak;
+      document.getElementById('nitaSpeakBtn').textContent = `🔊 Voice Reply: ${NITA_UI.autoSpeak ? 'On' : 'Off'}`;
+      if (!NITA_UI.autoSpeak && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    async function toggleNitaVoice() {
+      // Voice interruption: cancel ongoing TTS immediately when user taps mic
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (NITA_UI.listening) { stopNitaVoice(); return; }
+
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setNitaOrbState('idle', 'Speech API requires Chrome/Edge — type your command below!');
+        return;
+      }
+      const langSel = document.getElementById('nitaLang').value;
+      const rec = new SR();
+      NITA_UI.recognition = rec;
+      rec.lang = langSel === 'auto' ? (VOICE_BCP47_MAP[activeLang] || 'en-IN') : langSel;
+      rec.interimResults = true;
+      rec.continuous = false;
+
+      let heardFinal = '';
+      NITA_UI.listening = true;
+      setNitaOrbState('listening', NITA_UI.wakeMode ? 'Listening for "Hello Nita"...' : `Listening (${rec.lang})...`);
+      setNitaStageHighlight('listening');
+      enableMicAnalyser();
+
+      rec.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = (e.results[i][0] && e.results[i][0].transcript) || '';
+          if (e.results[i].isFinal) heardFinal += piece + ' ';
+          else interim += piece;
+        }
+        const live = (heardFinal + interim).trim();
+        if (live) {
+          document.getElementById('nitaCmdInput').value = live;
+          setNitaOrbState('listening', `Heard: "${live}"`);
+        }
+      };
+
+      rec.onerror = (e) => {
+        const code = e && e.error;
+        stopNitaVoice();
+        setNitaOrbState('idle', code === 'not-allowed' ? 'Mic permission denied — allow mic in browser settings or type below.' : 'Could not hear clearly — tap orb to retry.');
+      };
+
+      rec.onend = () => {
+        const text = heardFinal.trim();
+        stopNitaVoice();
+        if (text) {
+          if (NITA_UI.wakeMode && !/(nita|neeta|nitha|ನೀತಾ|नीता)/i.test(text)) {
+            setNitaOrbState('idle', 'Waiting for wake phrase "Hello Nita"...');
+            setTimeout(() => { if (NITA_UI.wakeMode && !NITA_UI.listening) toggleNitaVoice(); }, 500);
+            return;
+          }
+          runNitaCommand(text);
+        }
+      };
+
+      try { rec.start(); } catch { stopNitaVoice(); }
+    }
+
+    function applyNitaSideEffects(data) {
+      // Execute real verified cart actions
+      (data.cart_actions || []).forEach(act => {
+        if (act.type === 'add' && act.item) {
+          const q = Math.max(1, Number(act.quantity || 1));
+          const it = { ...act.item };
+          if (act.customization && act.customization.spice) it.item_name = `${it.item_name} (${act.customization.spice})`;
+          for (let i = 0; i < q; i++) addToCart(it);
+        } else if (act.type === 'remove' && typeof act.index === 'number') {
+          cartItems.splice(act.index, 1); saveCart();
+        } else if (act.type === 'set_qty' && typeof act.index === 'number' && cartItems[act.index]) {
+          if (act.quantity <= 0) cartItems.splice(act.index, 1);
+          else cartItems[act.index].quantity = act.quantity;
+          saveCart();
+        } else if (act.type === 'clear') {
+          cartItems = []; saveCart();
+        }
+      });
+
+      // Execute safe UI / settings actions
+      (data.ui_actions || []).forEach(act => {
+        if (act.type === 'set_location' && act.location) {
+          localStorage.setItem('saved_location', act.location);
+          updateLocBar();
+        } else if (act.type === 'open_cart') {
+          openCartSheet();
+        } else if (act.type === 'open_tracking') {
+          openLastOrderTracking();
+        } else if (act.type === 'open_restaurant_info' && act.restaurant_name) {
+          // Non-blocking toast so user keeps seeing execution timeline
+          showToast(`🏪 Opened ${act.restaurant_name} (${act.app})`);
+        } else if (act.type === 'navigate') {
+          const map = {
+            cart: openCartSheet, menu: openMenuBrowser, digital_twin: () => openDigitalTwin('profile'),
+            mealtwin: openMealTwinLab, games: () => openGameArcade('Order'), theme: openThemePicker,
+            analytics: openDashboardSheet, favorites: openFavoritesSheet, restaurants: () => openRestaurantInfoSheet('', ''),
+            combo: openComboSheet, surprise: openSurpriseSheet, about: openAboutSheet,
+          };
+          if (map[act.screen]) { closeNitaStudio(); map[act.screen](); }
+        } else if (act.type === 'setting') {
+          if (act.theme && THEMES[act.theme]) applyTheme(THEMES[act.theme], { preset: act.theme });
+          if (typeof act.veg_only === 'boolean') document.getElementById('fVeg').checked = act.veg_only;
+          if (typeof act.auto_speak === 'boolean') { NITA_UI.autoSpeak = act.auto_speak; document.getElementById('nitaSpeakBtn').textContent = `🔊 Voice Reply: ${act.auto_speak ? 'On' : 'Off'}`; }
+          if (act.language) { document.getElementById('nitaLang').value = act.language; activeLang = act.language.startsWith('kn') ? 'kannada' : 'english'; }
+        }
+      });
+    }
+
+    async function runNitaCommand(rawCmd, confirmed = false) {
+      const cmd = String(rawCmd || '').trim();
+      if (!cmd) return;
+      document.getElementById('nitaCmdInput').value = cmd;
+      setNitaOrbState('thinking', 'NITA is understanding, planning & verifying...');
+      setNitaStageHighlight('understanding');
+
+      try {
+        const langSel = document.getElementById('nitaLang').value;
+        const res = await fetch('/nita/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            command: cmd,
+            session_id: NITA_UI.sessionId,
+            cart_items: cartItems,
+            user_location: localStorage.getItem('saved_location') || 'Bengaluru',
+            language_hint: langSel === 'auto' ? null : langSel,
+            check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
+            user_confirmed: confirmed,
+          }),
+        });
+        const data = await res.json();
+        setNitaStageHighlight(data.stages || []);
+        applyNitaSideEffects(data);
+
+        const respEl = document.getElementById('nitaResponseCard');
+        respEl.style.display = 'block';
+        respEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="tag">${data.verified ? '✓ VERIFIED' : '⚠ RECOVERY'} • ${data.intent}</span>
+            <span class="subtle">${data.detected_language.toUpperCase()} • ${data.elapsed_ms} ms</span>
+          </div>
+          <div style="font-size:14px;margin-top:6px;line-height:1.45;color:#f8fafc;">${data.reply_text}</div>
+          ${data.requires_confirmation ? `
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" id="nitaYes" class="btn-select" style="flex:1;padding:8px;">✓ Yes, Confirm</button>
+              <button type="button" id="nitaNo" class="btn-cancel" style="flex:1;padding:8px;border-radius:999px;cursor:pointer;">✕ Cancel</button>
+            </div>
+          ` : (data.confirmation_prompt ? `<div class="subtle" style="margin-top:6px;color:#fde68a;">🔒 ${data.confirmation_prompt}</div>` : '')}
+        `;
+        const yb = respEl.querySelector('#nitaYes');
+        if (yb) yb.onclick = () => runNitaCommand('yes confirm', true);
+        const nb = respEl.querySelector('#nitaNo');
+        if (nb) nb.onclick = () => runNitaCommand('no cancel', false);
+
+        const resWrap = document.getElementById('nitaResults');
+        resWrap.innerHTML = (data.results || []).slice(0, 4).map((opt, idx) => `
+          <div class="card" style="padding:10px;background:rgba(15,23,42,0.85);border-color:rgba(56,189,248,0.28);">
+            <div style="display:flex;gap:10px;align-items:center;">
+              <img src="${opt.image_url}" alt="${opt.item_name}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:13.5px;font-weight:700;">${opt.item_name}${opt.customization && opt.customization.spice ? ` <span class="tag">${opt.customization.spice}</span>` : ''}</div>
+                <div class="subtle">${opt.restaurant_name} [${opt.app}] • ★${opt.rating} • ${opt.delivery_time_mins}m</div>
+                <div style="color:#38bdf8;font-weight:800;font-size:13.5px;">₹${Number(opt.price).toFixed(2)} <span class="subtle">(Total ₹${Number(opt.total).toFixed(2)})</span></div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <button type="button" class="nita-chip" data-ncart="${idx}">+ Cart</button>
+                <button type="button" class="btn-select" data-nord="${idx}" style="padding:5px 10px;font-size:11px;">Order</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        resWrap.querySelectorAll('[data-ncart]').forEach(b => b.onclick = () => addToCart(data.results[Number(b.dataset.ncart)]));
+        resWrap.querySelectorAll('[data-nord]').forEach(b => b.onclick = () => { closeNitaStudio(); openSheet(data.results[Number(b.dataset.nord)]); });
+
+        const tl = document.getElementById('nitaTimeline');
+        tl.style.display = 'block';
+        tl.innerHTML = `<strong style="font-size:11.5px;color:#7dd3fc;">⚙ EXECUTION TIMELINE (${(data.steps_executed||[]).length} step)</strong>` +
+          (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:4px;">• <strong>${s.tool}</strong> [${s.status}] — ${s.summary}</div>`).join('');
+
+        setNitaOrbState('speaking', data.requires_confirmation ? 'Awaiting your confirmation' : 'Completed & Verified!');
+        if (NITA_UI.autoSpeak) speakText(data.reply_text, data.speech_lang);
+        loadNitaHistory();
+
+        if (NITA_UI.continuous && !data.requires_confirmation) {
+          setTimeout(() => {
+            if (document.getElementById('nitaStudio').classList.contains('show') && NITA_UI.continuous && !NITA_UI.listening) {
+              toggleNitaVoice();
+            }
+          }, 2600);
+        }
+      } catch (err) {
+        setNitaOrbState('idle', `Error: ${err.message}`);
+      }
+    }
+
+    async function loadNitaHistory() {
+      const box = document.getElementById('nitaHistoryBody');
+      if (!box) return;
+      try {
+        const res = await fetch(`/nita/history?session_id=${encodeURIComponent(NITA_UI.sessionId)}`);
+        const d = await res.json();
+        const rows = d.history || [];
+        if (!rows.length) { box.textContent = 'No autonomous actions executed yet.'; return; }
+        box.innerHTML = rows.slice(0, 6).map(r => `<div style="border-top:1px solid rgba(148,163,184,0.16);padding:4px 0;"><strong>${r.time}</strong> • ${r.command} <span class="tag">${r.intent}</span></div>`).join('');
+      } catch {}
     }
 
     saveCart();

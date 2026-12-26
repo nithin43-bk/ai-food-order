@@ -41,6 +41,7 @@ from order_tracking import (  # noqa: E402
 from image_search import _attach_visual_and_desc, analyze_food_images, build_dish_image_svg  # noqa: E402
 from local_ai import add_training_example, get_ai_status  # noqa: E402
 from mealtwin import compute_taste_dna, get_meal_impact, get_timing_advisor  # noqa: E402
+from nita_agent import NITA  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
@@ -951,3 +952,65 @@ def submit_rating_endpoint(payload: RatingSubmitRequest) -> dict:
         comment=payload.comment,
         user_name=payload.user_name,
     )
+
+
+class NitaExecuteRequest(BaseModel):
+    command: str = Field(..., min_length=1, description="Natural voice or text command for NITA")
+    session_id: str = Field(default="default")
+    cart_items: list[dict] = Field(default_factory=list)
+    user_location: Optional[str] = Field(default=None)
+    language_hint: Optional[str] = Field(default=None)
+    check_time: Optional[str] = Field(default=None)
+    user_confirmed: bool = Field(default=False)
+
+
+@app.get("/nita/status")
+def nita_status_endpoint() -> dict:
+    """Return NITA capabilities, dynamic tool registry & security rules."""
+    tools = NITA.registry.list_metadata()
+    return {
+        "app_name": "AI.ORDER",
+        "assistant": "NITA",
+        "full_name": "Neural Intelligent Task Assistant",
+        "status": "online",
+        "wake_phrase": "Hello Nita",
+        "supported_languages": ["english", "kannada", "kanglish", "hindi", "hinglish", "telugu", "tamil", "malayalam", "marathi", "bengali", "gujarati", "punjabi", "urdu"],
+        "tool_count": len(tools),
+        "tools": tools,
+        "security": [
+            "Confirmation required before order placement",
+            "Real payments safely disabled (demo mode only)",
+            "Confirmation required before clearing cart or cancelling",
+            "All results verified against actual Swiggy/Zomato JSON",
+            "API keys remain strictly server-side",
+        ],
+    }
+
+
+@app.post("/nita/execute")
+def nita_execute_endpoint(payload: NitaExecuteRequest) -> dict:
+    """Run NITA autonomous multi-step AI agent pipeline on any natural command."""
+    return NITA.execute(
+        command=payload.command,
+        session_id=payload.session_id,
+        cart_items=payload.cart_items,
+        orders=DUMMY_ORDERS,
+        user_location=payload.user_location,
+        language_hint=payload.language_hint,
+        check_time=payload.check_time,
+        user_confirmed=payload.user_confirmed,
+    )
+
+
+@app.get("/nita/history")
+def nita_history_endpoint(session_id: str = "default") -> dict:
+    """Return NITA action execution history for a session."""
+    ctx = NITA.context_mgr.get(session_id)
+    return {"session_id": ctx.session_id, "history": list(reversed(ctx.action_history))}
+
+
+@app.post("/nita/context/reset")
+def nita_reset_endpoint(session_id: str = "default") -> dict:
+    """Reset NITA conversational context for a session."""
+    ctx = NITA.context_mgr.reset(session_id)
+    return {"reset": True, "session_id": ctx.session_id}
