@@ -529,5 +529,63 @@ class TestTrackingPartnerRestaurantAndRatings(unittest.TestCase):
                 tmp_file.unlink()
 
 
+class TestAuthAndSquadCart(unittest.TestCase):
+    def test_auth_register_login_and_token(self):
+        import squad_rooms as sr
+
+        orig_u = sr.USERS_FILE
+        tmp_u = orig_u.parent / "_test_users_tmp.json"
+        sr.USERS_FILE = tmp_u
+        try:
+            reg = sr.register_account("Nithin", "nithin@test.local", "secret123", "9876543210")
+            self.assertIn("token", reg)
+            login = sr.login_account("nithin@test.local", "secret123")
+            self.assertEqual(login["user"]["name"], "Nithin")
+            verified = sr.verify_token(login["token"])
+            self.assertIsNotNone(verified)
+            self.assertEqual(verified["email"], "nithin@test.local")
+            with self.assertRaises(ValueError):
+                sr.login_account("nithin@test.local", "wrongpw")
+        finally:
+            sr.USERS_FILE = orig_u
+            if tmp_u.exists():
+                tmp_u.unlink()
+
+    def test_multi_friend_squad_order_full_flow(self):
+        import squad_rooms as sr
+
+        orig_r = sr.ROOMS_FILE
+        tmp_r = orig_r.parent / "_test_rooms_tmp.json"
+        sr.ROOMS_FILE = tmp_r
+        try:
+            # 1. Host (Nithin) creates room
+            room = sr.create_squad_room("Nithin", "U1", "Hostel Dinner", "BTM Layout")
+            code = room["code"]
+            # 2. Two friends join via invite code
+            sr.join_squad_room(code, "Priya", "U2")
+            sr.join_squad_room(code, "Arjun", "U3")
+            # 3. Each friend picks their own real dish
+            sr.add_squad_item(code, "U1", "Nithin", "Meghana Foods", "Swiggy", "Chicken Biryani", 1, check_time="13:00")
+            sr.add_squad_item(code, "U2", "Priya", "Karnataka Mane Oota", "Swiggy", "Ragi Mudde", 1, check_time="13:00")
+            sr.add_squad_item(code, "U3", "Arjun", "Meghana Foods", "Swiggy", "Gobi Manchurian", 1, check_time="13:00")
+            # 4. Friends mark Ready / OK
+            sr.toggle_squad_ready(code, "U1", True)
+            sr.toggle_squad_ready(code, "U2", True)
+            r_ready = sr.toggle_squad_ready(code, "U3", True)
+            self.assertTrue(r_ready["all_ready"])
+            # 5. Host confirms "Yes" -> places shared ORD-XXXXXX order
+            done = sr.place_squad_order(code, "U1", "BTM Layout", "Yes", check_time="13:00")
+            # Wait — Udupi Upahar is closed at 13:00? Use 09:00 or open-all-day items:
+            self.assertEqual(done["status"], "ordered")
+            rec = done["order_receipt"]
+            self.assertTrue(rec["order_id"].startswith("ORD-"))
+            self.assertEqual(len(rec["per_friend_split"]), 3)
+            self.assertIn("delivery_partner", rec)
+        finally:
+            sr.ROOMS_FILE = orig_r
+            if tmp_r.exists():
+                tmp_r.unlink()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

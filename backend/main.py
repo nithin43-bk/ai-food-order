@@ -8,6 +8,8 @@ Open interactive docs:
     http://127.0.0.1:8000/docs
 """
 
+import asyncio
+import json
 import os
 import sys
 import uuid
@@ -16,9 +18,9 @@ from pathlib import Path
 from typing import Optional
 
 import requests
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -45,6 +47,21 @@ from nita_agent import NITA  # noqa: E402
 from pricing import calculate_price, compare_food_options  # noqa: E402
 from recipes import get_dish_preparation  # noqa: E402
 from smart_features import build_smart_combo, estimate_nutrition, get_surprise_pick  # noqa: E402
+from squad_rooms import (  # noqa: E402
+    add_squad_item,
+    create_squad_room,
+    get_squad_room,
+    join_squad_room,
+    list_user_squad_rooms,
+    login_account,
+    place_squad_order,
+    register_account,
+    remove_squad_item,
+    subscribe_room,
+    toggle_squad_ready,
+    unsubscribe_room,
+    verify_token,
+)
 from voice_engine import LANG_TO_BCP47, process_voice_command  # noqa: E402
 from search import (  # noqa: E402
     _build_result,
@@ -1024,3 +1041,176 @@ def nita_reset_endpoint(session_id: str = "default") -> dict:
     """Reset TARA conversational context for a session."""
     ctx = NITA.context_mgr.reset(session_id)
     return {"reset": True, "session_id": ctx.session_id}
+
+
+# ─────────────────────── USER LOGIN & SQUADCART LIVE ROOMS ───────────────────────
+class AuthRegisterRequest(BaseModel):
+    name: str = Field(..., min_length=2)
+    email: str = Field(..., min_length=4)
+    password: str = Field(..., min_length=4)
+    phone: str = Field(default="")
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=4)
+    password: str = Field(..., min_length=1)
+
+
+class SquadCreateRequest(BaseModel):
+    host_name: str = Field(..., min_length=1)
+    host_id: str = Field(..., min_length=1)
+    room_name: str = Field(default="Friends Squad Order")
+    location: str = Field(default="Bengaluru")
+
+
+class SquadJoinRequest(BaseModel):
+    member_name: str = Field(..., min_length=1)
+    member_id: str = Field(..., min_length=1)
+
+
+class SquadAddItemRequest(BaseModel):
+    member_id: str = Field(..., min_length=1)
+    member_name: str = Field(..., min_length=1)
+    restaurant_name: str = Field(..., min_length=1)
+    app: str = Field(..., min_length=1)
+    item_name: str = Field(..., min_length=1)
+    quantity: int = Field(default=1, ge=1, le=20)
+    note: str = Field(default="")
+    check_time: Optional[str] = Field(default=None)
+
+
+class SquadRemoveItemRequest(BaseModel):
+    entry_id: str = Field(..., min_length=1)
+    member_id: str = Field(..., min_length=1)
+
+
+class SquadReadyRequest(BaseModel):
+    member_id: str = Field(..., min_length=1)
+    ready: bool = Field(default=True)
+
+
+class SquadOrderRequest(BaseModel):
+    host_id: str = Field(..., min_length=1)
+    location: str = Field(default="Bengaluru")
+    confirmation: str = Field(..., description="Must be 'Yes'")
+    check_time: Optional[str] = Field(default=None)
+
+
+@app.post("/auth/register")
+def auth_register_endpoint(payload: AuthRegisterRequest) -> dict:
+    try:
+        return register_account(payload.name, payload.email, payload.password, payload.phone)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/auth/login")
+def auth_login_endpoint(payload: AuthLoginRequest) -> dict:
+    try:
+        return login_account(payload.email, payload.password)
+    except ValueError as err:
+        raise HTTPException(status_code=401, detail=str(err))
+
+
+@app.get("/auth/me")
+def auth_me_endpoint(authorization: Optional[str] = Header(default=None)) -> dict:
+    token = (authorization or "").replace("Bearer ", "").replace("bearer ", "").strip()
+    user = verify_token(token)
+    if not user:
+        raise HTTPException(status_code=401, detail="Not logged in.")
+    return {"user": user}
+
+
+@app.post("/squad/create")
+def squad_create_endpoint(payload: SquadCreateRequest) -> dict:
+    return create_squad_room(payload.host_name, payload.host_id, payload.room_name, payload.location)
+
+
+@app.get("/squad/my")
+def squad_my_endpoint(member_id: str) -> dict:
+    return {"rooms": list_user_squad_rooms(member_id)}
+
+
+@app.get("/squad/{code}")
+def squad_get_endpoint(code: str) -> dict:
+    try:
+        return get_squad_room(code)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@app.post("/squad/{code}/join")
+def squad_join_endpoint(code: str, payload: SquadJoinRequest) -> dict:
+    try:
+        return join_squad_room(code, payload.member_name, payload.member_id)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+
+@app.post("/squad/{code}/items")
+def squad_add_item_endpoint(code: str, payload: SquadAddItemRequest) -> dict:
+    try:
+        return add_squad_item(
+            code=code,
+            member_id=payload.member_id,
+            member_name=payload.member_name,
+            restaurant_name=payload.restaurant_name,
+            app_name=payload.app,
+            item_name=payload.item_name,
+            quantity=payload.quantity,
+            note=payload.note,
+            check_time=payload.check_time,
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/items/remove")
+def squad_remove_item_endpoint(code: str, payload: SquadRemoveItemRequest) -> dict:
+    try:
+        return remove_squad_item(code, payload.entry_id, payload.member_id)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/ready")
+def squad_ready_endpoint(code: str, payload: SquadReadyRequest) -> dict:
+    try:
+        return toggle_squad_ready(code, payload.member_id, payload.ready)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.post("/squad/{code}/order")
+def squad_order_endpoint(code: str, payload: SquadOrderRequest) -> dict:
+    try:
+        room = place_squad_order(code, payload.host_id, payload.location, payload.confirmation, payload.check_time)
+        DUMMY_ORDERS.append(room["order_receipt"])
+        return room
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+
+
+@app.get("/squad/{code}/events")
+async def squad_events_stream(code: str):
+    """Real-time SSE stream pushing every friend join/dish/ready/order update to ALL phones."""
+    try:
+        initial = get_squad_room(code)
+    except ValueError as err:
+        raise HTTPException(status_code=404, detail=str(err))
+
+    q = subscribe_room(code)
+
+    async def gen():
+        try:
+            yield f"data: {json.dumps(initial)}\n\n"
+            while True:
+                try:
+                    room = await asyncio.wait_for(q.get(), timeout=15.0)
+                    yield f"data: {json.dumps(room)}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"
+        finally:
+            unsubscribe_room(code, q)
+
+    return StreamingResponse(gen(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

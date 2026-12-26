@@ -730,6 +730,7 @@
         <button type="button" class="header-pill" onclick="openNitaStudio()" style="cursor:pointer;background:rgba(14,165,233,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.5);">● TARA</button>
       </div>
       <div style="display:flex;align-items:center;gap:1px;">
+        <button class="icon-btn" id="authHdrBtn" onclick="openAuthModal()" aria-label="Account" title="Login / Sign Up">👤</button>
         <button class="icon-btn" onclick="openMenuBrowser()" aria-label="Menu Browser" title="Browse All Menu Categories">🍽</button>
         <button class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
           🛒
@@ -891,6 +892,8 @@
       <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
       <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
       <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+      <button class="drawer-btn" id="authDrawerBtn" onclick="openAuthModal(); closeDrawer();">👤 Login / Create Account</button>
+      <button class="drawer-btn" onclick="openSquadCart(); closeDrawer();" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.14);color:#6ee7b7;">🤝 SquadCart (Live Friends Order)</button>
       <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ TARA Voice AI Assistant</button>
       <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
       <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
@@ -1299,6 +1302,10 @@
             <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
               <strong>🍛 Price Compare</strong>
               <span>Swiggy vs Zomato side-by-side</span>
+            </button>
+            <button class="starter" onclick="openSquadCart()" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);">
+              <strong>🤝 SquadCart Live</strong>
+              <span>Order together w/ friends link</span>
             </button>
             <button class="starter" onclick="openMenuBrowser()">
               <strong>🍽 Official Menu</strong>
@@ -5371,6 +5378,8 @@
             camera: () => { const pi = document.getElementById('photoInput'); if (pi) pi.click(); },
             voice: () => startVoiceInput(),
             filters: () => { const fp = document.getElementById('filterPanel'); if (fp) fp.classList.add('show'); },
+            squad: () => { if (typeof openSquadCart === 'function') openSquadCart(); },
+            login: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
             home: () => {},
           };
           if (map[act.screen]) { closeNitaStudio(); map[act.screen](); }
@@ -5760,5 +5769,6 @@
     }
   </script>
   <script src="/static/arcade30.js"></script>
+  <script src="/static/squad.js"></script>
 </body>
 </html>
