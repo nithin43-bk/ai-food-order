@@ -901,7 +901,7 @@
       <button class="drawer-btn" onclick="openComboSheet(); closeDrawer();">🍱 Smart Budget Combo Builder</button>
       <button class="drawer-btn" onclick="openDashboardSheet(); closeDrawer();">📊 Project Analytics Dashboard</button>
       <button class="drawer-btn" onclick="openFavoritesSheet(); closeDrawer();">♥ Saved Favorites</button>
-      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 7 Mini-Games</button>
+      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 30 Games Arcade</button>
       <button class="drawer-btn" onclick="openAboutSheet(); closeDrawer();">ℹ️ About &amp; Official References</button>
       <div class="drawer-section">Recent Orders</div>
       <div id="ordersList" class="orders-list" style="max-height:160px;">
@@ -1325,8 +1325,8 @@
               <span>Instant dish recommendation</span>
             </button>
             <button class="starter" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order')">
-              <strong>🎮 Mini Arcade</strong>
-              <span>7 games while waiting</span>
+              <strong>🎮 30-Game Arcade</strong>
+              <span>30 fun games while waiting</span>
             </button>
           </div>
         </div>
@@ -1900,7 +1900,7 @@
             gBtn.type = 'button';
             gBtn.className = 'btn-select';
             gBtn.style.cssText = 'align-self:flex-start;padding:9px 16px;';
-            gBtn.textContent = '🎮 Open 7 Mini-Games';
+            gBtn.textContent = '🎮 Open 30 Games Arcade';
             gBtn.onclick = () => openGameArcade(lastOrdered || 'Your Food');
             botBody.appendChild(gBtn);
           }
@@ -1917,7 +1917,7 @@
             gBtn.type = 'button';
             gBtn.className = 'btn-select';
             gBtn.style.cssText = 'align-self:flex-start;padding:9px 16px;';
-            gBtn.textContent = '🎮 Open 7 Mini-Games';
+            gBtn.textContent = '🎮 Open 30 Games Arcade';
             gBtn.onclick = () => openGameArcade(lastOrdered || 'Your Food');
             botBody.appendChild(gBtn);
           }
@@ -2197,7 +2197,7 @@
               </a>
             </div>
             <button type="button" class="game-trigger" style="margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:13px;font-weight:800;cursor:pointer;">
-              🎮 Play 7 Mini-Games While Waiting for ${orderedDish}!
+              🎮 Play 30 Games While Waiting for ${orderedDish}!
             </button>
           </div>
         `;
@@ -2389,6 +2389,7 @@
     }
 
     function openGameArcade(dishName, etaMins) {
+      if (window.openArcade30) { window.openArcade30(dishName || 'Your Order', etaMins || 25); return; }
       stopAllGameLoops();
       const overlay = document.createElement('div');
       overlay.className = 'overlay show';
@@ -3194,7 +3195,7 @@
                   <div><strong>Grand ${t('total')}: Rs.${Number(receipt.grand_total).toFixed(2)}</strong></div>
                   <div style="font-size:11.5px;color:#a7f3d0;margin-top:4px;">${receipt.status} • ${receipt.payment_status}</div>
                   <button type="button" class="game-trigger" style="margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:12.5px;font-weight:800;cursor:pointer;">
-                    🎮 Play 7 Mini-Games While Waiting!
+                    🎮 Play 30 Games While Waiting!
                   </button>
                 </div>
               `;
@@ -5758,5 +5759,6 @@
       setTaraPill('', 'TARA Paused (tap to turn on)');
     }
   </script>
+  <script src="/static/arcade30.js"></script>
 </body>
 </html>
