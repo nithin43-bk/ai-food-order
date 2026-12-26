@@ -208,6 +208,8 @@ SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("restaurant", "restaurants", "hotel", "hotels", "reviews", "ratings", "ಹೋಟೆಲ್", "होटल"), "restaurants"),
     (("combo", "bundle", "budget combo"), "combo"),
     (("surprise", "mood picker", "mood", "random"), "surprise"),
+    (("deal", "deals", "offer", "offers", "discount", "discounts", "coupon", "save money", "ಆಫರ್", "ಡೀಲ್"), "deals"),
+    (("budget tracker", "monthly budget", "spending tracker", "my budget", "budget limit"), "budget"),
     (("squad", "squadcart", "group order", "friends order", "invite friends", "share link", "ಸ್ನೇಹಿತರ"), "squad"),
     (("login", "sign in", "sign up", "account", "register", "ಲಾಗಿನ್"), "login"),
     (("about", "references", "swiggy link", "zomato link"), "about"),
@@ -676,6 +678,14 @@ class NitaBrain:
             plan.append({"tool": "add_to_cart", "args": {"item": ctx.last_item, "quantity": qty_global, "spice": spice}})
             return {"intent": "add_to_cart", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
+        # ── FULL FEATURE DIRECTORY / INFORMATION ("what features do you have?", "features heli") ──
+        if (
+            any(w in low for w in ("feature", "features", "capabilities", "what can you do", "all options", "everything", "guide", "information", "info about app", "yav feature", "en ide", "enu ide", "fucher"))
+            or any(w in stripped for w in ("ಫೀಚರ್", "ಮಾಹಿತಿ", "ಏನಿದೆ", "फीचर", "जानकारी"))
+        ):
+            plan.append({"tool": "list_features", "args": {"language": lang}})
+            return {"intent": "list_features", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
         # ── GREETINGS / GENERAL AI HELP ──
         if re.search(r"^(?:hi+|hello+|hey+|hlo+|good morning|good afternoon|good evening|good night|who are you|what can you do|help|thank you|thanks|bye)\b", low) or had_wake:
             plan.append({"tool": "general_ai_help", "args": {"query": stripped, "language": lang}})
@@ -744,6 +754,7 @@ class NitaOrchestrator:
             ToolSpec("navigate_screen", "Navigate to any AI.ORDER view/modal", "navigation", False, self._tool_navigate),
             ToolSpec("settings_control", "Toggle theme, veg mode, language, or voice setting", "settings", False, self._tool_settings),
             ToolSpec("general_ai_help", "Respond to greetings, wake phrase & general AI.ORDER questions", "assistant", False, self._tool_general_help),
+            ToolSpec("list_features", "Return complete categorized list of all AI.ORDER features for voice & UI", "assistant", False, self._tool_list_features),
             ToolSpec("payment_blocked", "Safely block real payment attempts in demo mode", "security", True, self._tool_payment_blocked),
             ToolSpec("cancel_pending", "Cancel a pending confirmation safely", "security", False, self._tool_cancel_pending),
         ]
@@ -1060,6 +1071,39 @@ class NitaOrchestrator:
             state["ctx"].preferred_language = "english"
         state["ui_actions"].append({"type": "setting", **setting})
         return {"summary": f"Updated settings: {setting or raw}."}
+
+    def _tool_list_features(self, args: dict, state: dict) -> dict:
+        lang = args.get("language") or state["ctx"].preferred_language
+        features = [
+            {"icon": "🍛", "name": "Swiggy & Zomato Price Compare", "screen": "home", "say": "Find chicken biryani under 400"},
+            {"icon": "🤝", "name": "SquadCart Live (Group Order)", "screen": "squad", "say": "Open SquadCart"},
+            {"icon": "🍽️", "name": "Official Menu (345 Dishes / 33 Categories)", "screen": "menu", "say": "Open menu"},
+            {"icon": "🔥", "name": "Live Daily Deals & Top Discounts", "screen": "deals", "say": "Open deals"},
+            {"icon": "📊", "name": "Monthly Food Budget Tracker", "screen": "budget", "say": "Open budget tracker"},
+            {"icon": "🪞", "name": "AI Food Digital Twin & What-If Sim", "screen": "digital_twin", "say": "Open digital twin"},
+            {"icon": "🧬", "name": "MealTwin Lab (Surge, Taste DNA & Eco)", "screen": "mealtwin", "say": "Open MealTwin"},
+            {"icon": "📦", "name": "Live Order Tracking & Delivery Rider", "screen": "tracking", "say": "Track my order"},
+            {"icon": "🏪", "name": "Restaurant Info, Hours & 5-Star Ratings", "screen": "restaurants", "say": "Open Meghana Foods"},
+            {"icon": "🎮", "name": "30-Game Food Arcade (XP & Coins)", "screen": "games", "say": "Open games"},
+            {"icon": "📷", "name": "Food Photo Scanner", "screen": "camera", "say": "Open camera"},
+            {"icon": "🍱", "name": "Smart Budget Combo Builder", "screen": "combo", "say": "Open combo"},
+            {"icon": "🎲", "name": "Mood-Based Dish Picker", "screen": "surprise", "say": "Open surprise"},
+            {"icon": "♥", "name": "Saved Favorites & Quick Reorder", "screen": "favorites", "say": "Open favorites"},
+            {"icon": "📈", "name": "Project Analytics & Live AI Training", "screen": "analytics", "say": "Open analytics"},
+            {"icon": "👤", "name": "User Login & Account", "screen": "login", "say": "Open login"},
+            {"icon": "🎨", "name": "Theme & Language Settings", "screen": "theme", "say": "Open theme"},
+            {"icon": "📍", "name": "Live GPS Delivery Location", "screen": "location", "say": "Open location"},
+        ]
+        state["ui_actions"].append({"type": "show_features", "features": features})
+        if lang == "kannada":
+            summary = "AI.ORDER ನಲ್ಲಿ 18 ಫೀಚರ್ಸ್ ಇವೆ: ಸ್ವಿಗ್ಗಿ & ಝೊಮಾಟೊ ಹೋಲಿಕೆ, SquadCart ಗ್ರೂಪ್ ಆರ್ಡರ್, ಲೈವ್ ಡೀಲ್ಸ್, ಬಜೆಟ್ ಟ್ರ್ಯಾಕರ್, ಡಿಜಿಟಲ್ ಟ್ವಿನ್, MealTwin, ಆರ್ಡರ್ ಟ್ರ್ಯಾಕಿಂಗ್, 30 ಗೇಮ್‌ಗಳು, ಫೋಟೋ ಸ್ಕ್ಯಾನರ್ ಮತ್ತು ಇನ್ನಷ್ಟು! ಯಾವುದನ್ನಾದರೂ ಓಪನ್ ಮಾಡಲು ಅದರ ಹೆಸರನ್ನು ಹೇಳಿ."
+        elif lang == "kanglish":
+            summary = "AI.ORDER alli 18 super features ide! Price Compare, SquadCart Friends Order, Live Deals, Budget Tracker, Digital Twin, MealTwin, Order Tracking, 30 Games, Photo Scanner, Recipes, Ratings matte Theme Settings. Yaavudu beku heli — open maadi kodtini!"
+        elif lang == "hindi":
+            summary = "AI.ORDER में 18 स्मार्ट फीचर्स हैं: प्राइस कम्पेयर, SquadCart ग्रुप ऑर्डर, लाइव डील्स, बजट ट्रैकर, डिजिटल ट्विन, MealTwin, ऑर्डर ट्रैकिंग, 30 गेम्स, फोटो स्कैनर और बहुत कुछ! किसी को भी खोलने के लिए बोलें।"
+        else:
+            summary = "AI.ORDER has 18 background features ready anytime: Swiggy vs Zomato Compare, SquadCart Live Group Order, Official 345-Dish Menu, Daily Deals, Monthly Budget Tracker, AI Digital Twin, MealTwin Lab, Live Tracking & Rider Info, Hotel Ratings, 30-Game Arcade, Photo Scanner, Smart Combo, Mood Picker, Favorites, Analytics, Login, Theme & GPS. Just say the name of any feature to open it!"
+        return {"features": features, "summary": summary}
 
     def _tool_general_help(self, args: dict, state: dict) -> dict:
         lang = args.get("language") or state["ctx"].preferred_language

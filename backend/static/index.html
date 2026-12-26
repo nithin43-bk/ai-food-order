@@ -15,28 +15,28 @@
   <title>AI.ORDER • Official Smart Food Platform</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --bg-sidebar: #080b10;
-      --surface: #151b26;
-      --surface-soft: #10151f;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.24);
-      --text: #f8fafc;
+      --bg: #090c11;
+      --bg-sidebar: #07090d;
+      --surface: #141923;
+      --surface-soft: #0f131b;
+      --border: rgba(226, 232, 240, 0.10);
+      --border-strong: rgba(226, 232, 240, 0.20);
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #f59e0b;
-      --accent-end: #d97706;
+      --accent: #d4af37;
+      --accent-end: #b8922a;
       --accent-2: #10b981;
-      --accent-glow: rgba(245, 158, 11, 0.08);
-      --accent-soft: rgba(245, 158, 11, 0.10);
-      --accent-border: rgba(245, 158, 11, 0.28);
-      --accent-text: #090d14;
-      --header-bg: rgba(11, 14, 20, 0.88);
-      --sheet-bg: #111621;
-      --card-bg: #121824;
+      --accent-glow: rgba(212, 175, 55, 0.08);
+      --accent-soft: rgba(212, 175, 55, 0.10);
+      --accent-border: rgba(212, 175, 55, 0.30);
+      --accent-text: #0a0d12;
+      --header-bg: rgba(9, 12, 17, 0.88);
+      --sheet-bg: #0f141d;
+      --card-bg: #111620;
       --swiggy: #fc8019;
       --zomato: #e23744;
-      --price: #fbbf24;
-      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --price: #e5c158;
+      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.04);
       --radius: 16px;
     }
 
@@ -222,14 +222,11 @@
 
     .starter-grid {
       width: 100%;
-      max-width: 620px;
+      max-width: 520px;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    @media (min-width: 620px) {
-      .starter-grid { grid-template-columns: repeat(3, 1fr); gap: 11px; }
+      gap: 12px;
+      margin-top: 14px;
     }
 
     .starter {
@@ -851,11 +848,11 @@
           <button type="button" class="btn-select" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" style="padding:0 16px;">Run</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="nita-chip" onclick="runNitaCommand('What features do you have?')">All 18 Features</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open deals')">Live Deals</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open games')">Open Games</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open digital twin')">Digital Twin</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open camera')">Scan Photo</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open Meghana Foods')">Open Meghana</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Add a burger and cold coffee to my cart')">Burger + Coffee</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open squadcart')">SquadCart</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open budget tracker')">Budget</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('ನನಗೆ ಒಂದು ಚಿಕನ್ ಬಿರಿಯಾನಿ ಬೇಕು')">ಕನ್ನಡ Order</button>
         </div>
       </div>
@@ -895,6 +892,8 @@
       <button class="drawer-btn" id="authDrawerBtn" onclick="openAuthModal(); closeDrawer();">👤 Login / Create Account</button>
       <button class="drawer-btn" onclick="openSquadCart(); closeDrawer();" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.14);color:#6ee7b7;">🤝 SquadCart (Live Friends Order)</button>
       <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ TARA Voice AI Assistant</button>
+      <button class="drawer-btn" onclick="openDealsSheet(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🔥 Live Daily Deals &amp; Discounts</button>
+      <button class="drawer-btn" onclick="openBudgetTrackerSheet(); closeDrawer();">📊 Monthly Food Budget Tracker</button>
       <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
       <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
       <button class="drawer-btn" onclick="openRestaurantInfoSheet('', ''); closeDrawer();">🏪 Restaurants, Ratings &amp; Reviews</button>
@@ -1287,54 +1286,32 @@
         <div class="welcome">
           <div class="welcome-logo">A</div>
           <h1>AI.ORDER</h1>
-          <p>Compare Swiggy &amp; Zomato transparently across 345 dishes, or just speak naturally to <strong>TARA</strong> hands-free in any Indian language.</p>
+          <p>Elegant, transparent food ordering across Swiggy &amp; Zomato — powered by hands-free <strong>TARA</strong> voice intelligence.</p>
           <div class="trust-row">
-            <span class="trust-pill">✓ Exact Price Formula</span>
-            <span class="trust-pill">345 Dishes • 33 Categories</span>
+            <span class="trust-pill">Exact Price Comparison</span>
             <span class="trust-pill">11+ Voice Languages</span>
-            <span class="trust-pill">Demo • No Real Payment</span>
+            <span class="trust-pill">18 Background Tools</span>
           </div>
           <div class="starter-grid">
-            <button class="starter" onclick="openNitaStudio()" style="border-color:var(--accent-border);background:var(--accent-soft);">
-              <strong>🎙 TARA Voice AI</strong>
-              <span>Say "Hello Tara" hands-free</span>
-            </button>
             <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
-              <strong>🍛 Price Compare</strong>
-              <span>Swiggy vs Zomato side-by-side</span>
+              <strong style="font-size:14.5px;margin-bottom:4px;">🍛 Search &amp; Compare</strong>
+              <span>Swiggy vs Zomato live prices</span>
             </button>
-            <button class="starter" onclick="openSquadCart()" style="border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.10);">
-              <strong>🤝 SquadCart Live</strong>
-              <span>Order together w/ friends link</span>
+            <button class="starter" onclick="openSquadCart()">
+              <strong style="font-size:14.5px;margin-bottom:4px;">🤝 SquadCart Live</strong>
+              <span>Order together with friends</span>
             </button>
             <button class="starter" onclick="openMenuBrowser()">
-              <strong>🍽 Official Menu</strong>
-              <span>Browse all 33 categories</span>
+              <strong style="font-size:14.5px;margin-bottom:4px;">🍽 Official Menu</strong>
+              <span>345 dishes • 33 categories</span>
             </button>
-            <button class="starter" onclick="openDigitalTwin('profile')">
-              <strong>🪞 Digital Twin</strong>
-              <span>Profile • What-If Simulator</span>
+            <button class="starter" onclick="openNitaStudio()" style="border-color:var(--accent-border);background:var(--accent-soft);">
+              <strong style="font-size:14.5px;margin-bottom:4px;color:var(--price);">🎙 Ask TARA AI</strong>
+              <span>Voice control &amp; all features</span>
             </button>
-            <button class="starter" onclick="openMealTwinLab()">
-              <strong>🧬 MealTwin Lab</strong>
-              <span>Timing • Taste DNA • Eco</span>
-            </button>
-            <button class="starter" onclick="openRestaurantInfoSheet('', '')">
-              <strong>🏪 Hotels &amp; Ratings</strong>
-              <span>Hours, reviews &amp; live tracker</span>
-            </button>
-            <button class="starter" onclick="openComboSheet()">
-              <strong>🍱 Smart Combo</strong>
-              <span>Full meal within your budget</span>
-            </button>
-            <button class="starter" onclick="openSurpriseSheet()">
-              <strong>🎲 Mood Picker</strong>
-              <span>Instant dish recommendation</span>
-            </button>
-            <button class="starter" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order')">
-              <strong>🎮 30-Game Arcade</strong>
-              <span>30 fun games while waiting</span>
-            </button>
+          </div>
+          <div class="subtle" style="margin-top:10px;max-width:440px;">
+            All other features (Deals, Budget, Digital Twin, MealTwin, Tracking, 30 Games, Scanner) run quietly in the background — ask <strong>"Hello Tara, features"</strong> or tap <strong>☰</strong> anytime.
           </div>
         </div>
       `;
@@ -5380,9 +5357,24 @@
             filters: () => { const fp = document.getElementById('filterPanel'); if (fp) fp.classList.add('show'); },
             squad: () => { if (typeof openSquadCart === 'function') openSquadCart(); },
             login: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
+            deals: () => openDealsSheet(),
+            budget: () => openBudgetTrackerSheet(),
             home: () => {},
           };
           if (map[act.screen]) { closeNitaStudio(); map[act.screen](); }
+        } else if (act.type === 'show_features' && Array.isArray(act.features)) {
+          const resWrap = document.getElementById('nitaResults');
+          if (resWrap) {
+            setTimeout(() => {
+              resWrap.innerHTML = `<div class="order-item" style="border-color:var(--accent-border);">
+                <div style="font-size:12px;font-weight:700;color:var(--price);margin-bottom:8px;">ALL ${act.features.length} AI.ORDER FEATURES (Tap any to open)</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:6px;">
+                  ${act.features.map(f => `<button type="button" class="drawer-btn" data-fcmd="${miaEsc(f.say)}" style="padding:8px 10px;font-size:11.5px;"><strong>${f.icon} ${miaEsc(f.name)}</strong><div class="subtle" style="font-size:10px;">Say: "${miaEsc(f.say)}"</div></button>`).join('')}
+                </div>
+              </div>`;
+              resWrap.querySelectorAll('[data-fcmd]').forEach(b => b.onclick = () => runNitaCommand(b.dataset.fcmd));
+            }, 60);
+          }
         } else if (act.type === 'setting') {
           if (act.theme && THEMES[act.theme]) applyTheme(THEMES[act.theme], { preset: act.theme });
           if (typeof act.veg_only === 'boolean') document.getElementById('fVeg').checked = act.veg_only;
@@ -5517,6 +5509,118 @@
         if (!rows.length) { box.textContent = 'No autonomous actions executed yet.'; return; }
         box.innerHTML = rows.slice(0, 6).map(r => `<div style="border-top:1px solid rgba(148,163,184,0.16);padding:4px 0;"><strong>${miaEsc(r.time)}</strong> • ${miaEsc(r.command)} <span class="tag">${miaEsc(r.intent)}</span></div>`).join('');
       } catch {}
+    }
+
+    // ==================== LIVE DAILY DEALS HUB & MONTHLY BUDGET TRACKER ====================
+    async function openDealsSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-width:700px;width:96vw;max-height:88dvh;display:flex;flex-direction:column;border-radius:22px;border:1px solid var(--border-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;">🔥 Live Deals &amp; Top Discounts</h2>
+            <button type="button" class="icon-btn" id="dlClose">✕</button>
+          </div>
+          <div class="subtle" style="margin:4px 0 10px;">Highest real discounts open right now across Swiggy &amp; Zomato.</div>
+          <div id="dlBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px;"><div class="subtle">Scanning menus for top savings...</div></div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      overlay.querySelector('#dlClose').onclick = () => overlay.remove();
+      try {
+        const res = await fetch('/menu');
+        const data = await res.json();
+        const deals = (data.items || [])
+          .filter(it => Number(it.discount || 0) > 0 && it.is_open !== false)
+          .sort((a, b) => Number(b.discount) - Number(a.discount))
+          .slice(0, 14);
+        const body = overlay.querySelector('#dlBody');
+        body.innerHTML = deals.map((it, idx) => `
+          <div class="card" style="padding:10px;display:flex;gap:10px;align-items:center;">
+            <img src="${it.image_url}" alt="${it.item_name}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+                <strong style="font-size:13.5px;">${it.item_name}</strong>
+                <span class="tag" style="color:var(--price);">Save ₹${it.discount}</span>
+              </div>
+              <div class="subtle">${it.restaurant_name} [${it.app}] • Item ₹${it.price} • ★${it.rating}</div>
+            </div>
+            <button type="button" class="btn-select" data-dlord="${idx}" style="padding:6px 12px;font-size:11px;">Order</button>
+          </div>
+        `).join('') || '<div class="subtle">No active discounts found right now.</div>';
+        body.querySelectorAll('[data-dlord]').forEach(b => b.onclick = () => {
+          const it = deals[Number(b.dataset.dlord)];
+          overlay.remove();
+          const sub = Number(it.price || 0);
+          const tax = Math.round(sub * Number(it.tax_percent || 5)) / 100;
+          const total = Math.max(0, Math.round((sub + Number(it.delivery_fee || 0) + tax - Number(it.discount || 0)) * 100) / 100);
+          openSheet({ ...it, quantity: 1, subtotal: sub, tax, total });
+        });
+      } catch {
+        overlay.querySelector('#dlBody').innerHTML = '<div class="note">Could not load deals right now.</div>';
+      }
+    }
+
+    async function openBudgetTrackerSheet() {
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay show';
+      overlay.style.alignItems = 'center';
+      const savedLimit = Number(localStorage.getItem('monthly_food_budget') || 3000);
+      let spent = 0, orderCount = 0;
+      try {
+        const res = await fetch('/orders');
+        const d = await res.json();
+        const rows = d.orders || [];
+        orderCount = rows.length;
+        spent = rows.reduce((s, o) => s + Number(o.grand_total || (o.item && o.item.total) || 0), 0);
+      } catch {}
+      try {
+        if (!orderCount) {
+          const last = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
+          if (last) { orderCount = 1; spent = Number(last.grand_total || (last.item && last.item.total) || 0); }
+        }
+      } catch {}
+
+      function drawBudget(limit) {
+        const pct = Math.min(100, Math.round((spent * 100) / Math.max(1, limit)));
+        const rem = Math.round((limit - spent) * 100) / 100;
+        const color = pct >= 90 ? '#ef4444' : (pct >= 65 ? '#f59e0b' : '#10b981');
+        overlay.innerHTML = `
+          <div class="sheet" style="max-width:460px;width:94vw;border-radius:22px;border:1px solid var(--border-strong);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h2 style="margin:0;">📊 Monthly Budget Tracker</h2>
+              <button type="button" class="icon-btn" id="btClose">✕</button>
+            </div>
+            <div class="order-item" style="margin-top:12px;border-color:${color};">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span style="font-size:24px;font-weight:800;color:var(--price);">₹${spent.toFixed(2)}</span>
+                <span class="subtle">of ₹${limit} (${pct}%)</span>
+              </div>
+              <div style="height:8px;border-radius:999px;background:var(--surface);margin:10px 0;overflow:hidden;">
+                <div style="width:${pct}%;height:100%;background:${color};transition:width .4s ease;"></div>
+              </div>
+              <div class="subtle">${rem >= 0 ? `Remaining: <strong style="color:#6ee7b7;">₹${rem.toFixed(2)}</strong>` : `Over budget by <strong style="color:#fca5a5;">₹${Math.abs(rem).toFixed(2)}</strong>`} • ${orderCount} order(s)</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <input id="btLim" type="number" min="200" value="${limit}" style="flex:1;margin:0;" placeholder="Monthly limit ₹" />
+              <button type="button" id="btSave" class="btn-select">Save Limit</button>
+            </div>
+            <div class="subtle" style="margin-top:8px;">Tip: Say <strong>"Hello Tara, open deals"</strong> to find top discounts and stay under budget!</div>
+          </div>
+        `;
+        overlay.querySelector('#btClose').onclick = () => overlay.remove();
+        overlay.querySelector('#btSave').onclick = () => {
+          const v = Math.max(200, Number(overlay.querySelector('#btLim').value || 3000));
+          localStorage.setItem('monthly_food_budget', String(v));
+          showToast(`Budget limit saved: ₹${v}`);
+          drawBudget(v);
+        };
+      }
+      document.body.appendChild(overlay);
+      overlay.onclick = (e) => { if (e.target === overlay) overlay.remove(); };
+      drawBudget(savedLimit);
     }
 
     // ==================== ALWAYS-ON HANDS-FREE TARA (NO CLICK NEEDED!) ====================
