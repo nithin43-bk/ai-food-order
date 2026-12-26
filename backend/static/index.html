@@ -12,6 +12,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
   <style>
     :root {
@@ -4860,6 +4862,43 @@
 
       const bodyEl = overlay.querySelector('#otBody');
       let manualElapsed = null;
+      let liveMap = null;
+      let riderMarker = null;
+      let traveledLine = null;
+
+      function ensureLeafletMap(container, d) {
+        const md = d.map_data;
+        if (!md || typeof L === 'undefined' || !container) return false;
+        const rPt = [md.restaurant_coord.lat, md.restaurant_coord.lng];
+        const cPt = [md.customer_coord.lat, md.customer_coord.lng];
+        const bPt = [md.rider_coord.lat, md.rider_coord.lng];
+        const dp = d.delivery_partner || {};
+        const restName = (d.restaurant && d.restaurant.restaurant_name) || receipt.item.restaurant_name;
+
+        if (!liveMap) {
+          liveMap = L.map(container, { zoomControl: true, attributionControl: false }).setView(bPt, 13);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(liveMap);
+          // Full dashed route line
+          L.polyline(md.waypoints, { color: '#d4af37', weight: 4, opacity: 0.55, dashArray: '7,7' }).addTo(liveMap);
+          traveledLine = L.polyline([rPt, bPt], { color: '#10b981', weight: 5, opacity: 0.9 }).addTo(liveMap);
+
+          const iconHtml = (emoji, bg) => L.divIcon({
+            html: `<div style="width:34px;height:34px;border-radius:50%;background:${bg};border:2px solid #fff;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,0.5);">${emoji}</div>`,
+            className: '', iconSize: [34, 34], iconAnchor: [17, 17],
+          });
+          L.marker(rPt, { icon: iconHtml('🏪', '#d97706') }).addTo(liveMap).bindPopup(`<b>${restName}</b><br>Pickup Hotel`);
+          L.marker(cPt, { icon: iconHtml('📍', '#2563eb') }).addTo(liveMap).bindPopup(`<b>Your Location</b><br>${d.location}`);
+          riderMarker = L.marker(bPt, { icon: iconHtml('🛵', '#10b981'), zIndexOffset: 500 }).addTo(liveMap);
+          liveMap.fitBounds(L.latLngBounds(md.waypoints), { padding: [32, 32] });
+        } else {
+          riderMarker.setLatLng(bPt);
+          const idx = Math.max(1, Math.min(md.waypoints.length - 1, Math.round(md.progress_ratio * (md.waypoints.length - 1))));
+          traveledLine.setLatLngs([...md.waypoints.slice(0, idx), bPt]);
+        }
+        riderMarker.bindPopup(`<b>🛵 ${dp.name || 'Rider'}</b><br>${dp.vehicle || 'EV Scooter'}<br>${md.remaining_distance_km} km left • ${md.rider_speed_kmh} km/h`);
+        setTimeout(() => { if (liveMap) liveMap.invalidateSize(); }, 120);
+        return true;
+      }
 
       async function refreshTrack() {
         const payload = {
@@ -4879,41 +4918,74 @@
         const d = await res.json();
         const dp = d.delivery_partner || {};
         const r = d.restaurant || {};
+        const md = d.map_data || null;
         const riderX = 48 + Math.round((d.progress_pct / 100) * 284);
 
-        bodyEl.innerHTML = `
-          <div class="order-item" style="border-color:var(--accent-border);">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:15px;color:#6ee7b7;">${d.stage_label}</strong>
-              <span class="tag">${d.is_delivered ? 'Delivered!' : `ETA ~${d.eta_mins} mins`}</span>
+        // Reuse persistent Leaflet DOM node so user zoom/pan stays butter-smooth
+        let mapShell = bodyEl.querySelector('#otRealMap');
+        if (!mapShell) {
+          bodyEl.innerHTML = `
+            <div class="order-item" style="border-color:var(--accent-border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong id="otStageLbl" style="font-size:15px;color:#6ee7b7;"></strong>
+                <span id="otEtaTag" class="tag"></span>
+              </div>
+              <div id="otStatusMsg" class="subtle" style="margin-top:3px;"></div>
+              <div id="otMapStats" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:11px;"></div>
+              <div id="otRealMap" style="width:100%;height:230px;margin-top:8px;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#0a0f1a;"></div>
+              <div id="otMapBtns" style="display:flex;gap:6px;margin-top:6px;">
+                <button type="button" id="otFollowRider" class="btn-cancel" style="flex:1;padding:5px 8px;border-radius:999px;font-size:11px;cursor:pointer;">🎯 Focus Rider</button>
+                <button type="button" id="otFitRoute" class="btn-cancel" style="flex:1;padding:5px 8px;border-radius:999px;font-size:11px;cursor:pointer;">🗺 Full Route</button>
+              </div>
+              <div id="otStagesGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;font-size:10.5px;text-align:center;"></div>
+              <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
+                <button type="button" id="otNext" class="btn-cancel" style="flex:1;padding:6px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;">⏩ Move Rider (Next Stage)</button>
+                <button type="button" id="otRate" class="btn-select" style="flex:1;padding:6px 10px;font-size:11.5px;">⭐ Rate Food &amp; Rider</button>
+              </div>
             </div>
-            <div class="subtle" style="margin-top:3px;">${d.status_message}</div>
+            <div id="otPartnerCard"></div>
+            <div id="otRestCard"></div>
+            <div id="otNote" class="subtle"></div>
+          `;
+          mapShell = bodyEl.querySelector('#otRealMap');
+          bodyEl.querySelector('#otFollowRider').onclick = () => {
+            if (liveMap && riderMarker) { liveMap.setView(riderMarker.getLatLng(), 15, { animate: true }); riderMarker.openPopup(); }
+          };
+          bodyEl.querySelector('#otFitRoute').onclick = () => {
+            if (liveMap && md) liveMap.fitBounds(L.latLngBounds(md.waypoints), { padding: [30, 30] });
+          };
+        }
 
-            <svg viewBox="0 0 380 76" style="width:100%;height:74px;margin-top:8px;background:rgba(0,0,0,0.28);border-radius:12px;border:1px solid var(--border);">
+        bodyEl.querySelector('#otStageLbl').textContent = d.stage_label;
+        bodyEl.querySelector('#otEtaTag').textContent = d.is_delivered ? 'Delivered!' : `ETA ~${d.eta_mins} mins`;
+        bodyEl.querySelector('#otStatusMsg').textContent = d.status_message;
+        bodyEl.querySelector('#otMapStats').innerHTML = md ? `
+          <span class="tag">🛵 ${md.remaining_distance_km} km left / ${md.total_distance_km} km</span>
+          <span class="tag">${md.rider_speed_kmh > 0 ? `${md.rider_speed_kmh} km/h` : 'At Hotel/Stop'}</span>
+          <span class="subtle" style="align-self:center;">GPS: ${md.rider_coord.lat}, ${md.rider_coord.lng}</span>
+        ` : '';
+
+        const mapOk = ensureLeafletMap(mapShell, d);
+        if (!mapOk) {
+          mapShell.style.height = 'auto';
+          mapShell.innerHTML = `
+            <svg viewBox="0 0 380 76" style="width:100%;height:74px;background:rgba(0,0,0,0.28);">
               <line x1="48" y1="42" x2="332" y2="42" stroke="rgba(255,255,255,0.2)" stroke-width="4" stroke-dasharray="6,5" />
               <line x1="48" y1="42" x2="${riderX}" y2="42" stroke="#10b981" stroke-width="4" />
               <circle cx="48" cy="42" r="10" fill="#f59e0b" />
               <text x="48" y="46" text-anchor="middle" font-size="11">🏪</text>
-              <text x="48" y="66" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Hotel</text>
               <circle cx="332" cy="42" r="10" fill="#3b82f6" />
               <text x="332" y="46" text-anchor="middle" font-size="11">📍</text>
-              <text x="332" y="66" text-anchor="middle" fill="#cbd5e1" font-size="9.5">You</text>
               <text x="${riderX}" y="30" text-anchor="middle" font-size="20">🛵</text>
             </svg>
+          `;
+        }
 
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;font-size:10.5px;text-align:center;">
-              ${(d.stages || []).map(st => `<div style="padding:5px 2px;border-radius:8px;background:${st.done ? 'rgba(16,185,129,0.2)' : 'var(--surface)'};color:${st.done ? '#6ee7b7' : 'var(--muted)'};font-weight:700;">${st.done ? '✓ ' : ''}${st.label}</div>`).join('')}
-            </div>
-
-            <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
-              <button type="button" id="otNext" class="btn-cancel" style="flex:1;padding:6px 10px;border-radius:999px;font-size:11.5px;cursor:pointer;">⏩ Next Stage (Demo)</button>
-              <button type="button" id="otRate" class="btn-select" style="flex:1;padding:6px 10px;font-size:11.5px;">⭐ Rate Food &amp; Rider</button>
-            </div>
-          </div>
-
+        bodyEl.querySelector('#otStagesGrid').innerHTML = (d.stages || []).map(st => `<div style="padding:5px 2px;border-radius:8px;background:${st.done ? 'rgba(16,185,129,0.2)' : 'var(--surface)'};color:${st.done ? '#6ee7b7' : 'var(--muted)'};font-weight:700;">${st.done ? '✓ ' : ''}${st.label}</div>`).join('');
+        bodyEl.querySelector('#otPartnerCard').innerHTML = `
           <div class="card" style="padding:12px;">
             <div class="card-top">
-              <span class="tag">DELIVERY PARTNER (DEMO)</span>
+              <span class="tag">DELIVERY PARTNER (SIMULATED GPS)</span>
               <span style="font-size:12.5px;font-weight:700;color:var(--price);">★ ${dp.rating || 4.8}</span>
             </div>
             <div style="display:flex;gap:12px;align-items:center;">
@@ -4924,27 +4996,26 @@
                 <div class="subtle">📞 ${dp.phone || '+91 98XXX-XX214'} • 🗣️ ${dp.languages || 'Kannada, English'}</div>
               </div>
             </div>
-            <div class="subtle" style="margin-top:6px;">ℹ️ ${dp.note || 'Simulated demo delivery partner.'}</div>
+            <div class="subtle" style="margin-top:6px;">ℹ️ ${dp.note || 'Simulated delivery partner location.'}</div>
           </div>
-
-          ${r && r.restaurant_name ? `
-            <div class="card" style="padding:12px;">
-              <div class="card-top">
-                <span class="tag">${r.is_open ? '🟢 OPEN' : '🔴 CLOSED'}</span>
-                <span class="app-pill ${String(r.app || '').toLowerCase()}">${r.app}</span>
-              </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div>
-                  <div style="font-size:15px;font-weight:800;">${r.restaurant_name}</div>
-                  <div class="subtle">📍 ${r.location} • 🕐 ${r.opening_hours}</div>
-                  <div class="subtle">★ ${r.combined_rating} (${r.combined_num_ratings} ratings) • Fee ₹${r.delivery_fee} • Tax ${r.tax_percent}%</div>
-                </div>
-                <button type="button" id="otRestBtn" class="btn-cancel" style="padding:6px 12px;border-radius:999px;font-size:11.5px;cursor:pointer;white-space:nowrap;">Full Info</button>
-              </div>
-            </div>
-          ` : ''}
-          <div class="subtle">ℹ️ ${d.note}</div>
         `;
+        bodyEl.querySelector('#otRestCard').innerHTML = (r && r.restaurant_name) ? `
+          <div class="card" style="padding:12px;">
+            <div class="card-top">
+              <span class="tag">${r.is_open ? '🟢 OPEN' : '🔴 CLOSED'}</span>
+              <span class="app-pill ${String(r.app || '').toLowerCase()}">${r.app}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div style="font-size:15px;font-weight:800;">${r.restaurant_name}</div>
+                <div class="subtle">📍 ${r.location} • 🕐 ${r.opening_hours}</div>
+                <div class="subtle">★ ${r.combined_rating} (${r.combined_num_ratings} ratings) • Fee ₹${r.delivery_fee} • Tax ${r.tax_percent}%</div>
+              </div>
+              <button type="button" id="otRestBtn" class="btn-cancel" style="padding:6px 12px;border-radius:999px;font-size:11.5px;cursor:pointer;white-space:nowrap;">Full Info</button>
+            </div>
+          </div>
+        ` : '';
+        bodyEl.querySelector('#otNote').textContent = `ℹ️ ${d.note}`;
 
         bodyEl.querySelector('#otNext').onclick = () => {
           const cur = d.stage_index;

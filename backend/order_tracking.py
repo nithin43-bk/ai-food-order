@@ -11,11 +11,101 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 from search import is_restaurant_open, load_restaurants
+
+# Bengaluru area coordinates for realistic simulated map tracking
+AREA_COORDS: dict[str, tuple[float, float]] = {
+    "koramangala": (12.9352, 77.6245),
+    "btm layout": (12.9166, 77.6101),
+    "indiranagar": (12.9784, 77.6408),
+    "jayanagar": (12.9308, 77.5838),
+    "hsr layout": (12.9121, 77.6446),
+    "malleshwaram": (13.0031, 77.5643),
+    "whitefield": (12.9698, 77.7500),
+    "marathahalli": (12.9591, 77.6974),
+    "electronic city": (12.8452, 77.6602),
+    "jp nagar": (12.9063, 77.5857),
+    "rajajinagar": (12.9982, 77.5530),
+    "yelahanka": (13.1007, 77.5963),
+    "hebbal": (13.0358, 77.5970),
+    "bengaluru": (12.9716, 77.5946),
+}
+
+
+def _coord_for(area: str, offset: tuple[float, float] = (0.0, 0.0)) -> tuple[float, float]:
+    key = (area or "bengaluru").strip().lower()
+    for name, coord in AREA_COORDS.items():
+        if name in key or key in name:
+            return (round(coord[0] + offset[0], 5), round(coord[1] + offset[1], 5))
+    base = AREA_COORDS["bengaluru"]
+    return (round(base[0] + offset[0], 5), round(base[1] + offset[1], 5))
+
+
+def _haversine_km(c1: tuple[float, float], c2: tuple[float, float]) -> float:
+    lat1, lon1 = math.radians(c1[0]), math.radians(c1[1])
+    lat2, lon2 = math.radians(c2[0]), math.radians(c2[1])
+    dlat, dlon = lat2 - lat1, lon2 - lon1
+    a = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    return round(6371.0 * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)), 2)
+
+
+def _compute_route_map(rest_area: str, cust_area: str, progress_pct: int, elapsed: int) -> dict:
+    r_coord = _coord_for(rest_area or "Koramangala")
+    c_coord = _coord_for(cust_area or "BTM Layout")
+    # Ensure distinct visible route even if hotel & customer are in same named area
+    if abs(r_coord[0] - c_coord[0]) < 0.005 and abs(r_coord[1] - c_coord[1]) < 0.005:
+        c_coord = (round(r_coord[0] + 0.016, 5), round(r_coord[1] + 0.012, 5))
+
+    # Build a gently curved realistic street-like 5-point path
+    mid_lat = (r_coord[0] + c_coord[0]) / 2 + 0.0045
+    mid_lng = (r_coord[1] + c_coord[1]) / 2 - 0.0035
+    waypoints = [
+        [r_coord[0], r_coord[1]],
+        [round((r_coord[0] + mid_lat) / 2, 5), round((r_coord[1] + mid_lng) / 2, 5)],
+        [round(mid_lat, 5), round(mid_lng, 5)],
+        [round((mid_lat + c_coord[0]) / 2, 5), round((mid_lng + c_coord[1]) / 2, 5)],
+        [c_coord[0], c_coord[1]],
+    ]
+
+    # Interpolate smooth live rider progress (0 -> 1)
+    if progress_pct <= 20:
+        t = 0.0
+        speed = 0
+    elif progress_pct <= 50:
+        t = 0.08
+        speed = 0
+    elif progress_pct < 100:
+        t = min(0.95, 0.15 + ((elapsed - 25) / 20.0) * 0.80) if elapsed >= 25 else 0.55
+        speed = 28
+    else:
+        t = 1.0
+        speed = 0
+
+    seg_float = t * (len(waypoints) - 1)
+    seg_i = min(len(waypoints) - 2, int(seg_float))
+    seg_f = seg_float - seg_i
+    p0, p1 = waypoints[seg_i], waypoints[seg_i + 1]
+    rider_lat = round(p0[0] + (p1[0] - p0[0]) * seg_f, 5)
+    rider_lng = round(p0[1] + (p1[1] - p0[1]) * seg_f, 5)
+
+    total_km = max(1.2, _haversine_km(r_coord, c_coord))
+    rem_km = round(max(0.0, total_km * (1.0 - t)), 2)
+
+    return {
+        "restaurant_coord": {"lat": r_coord[0], "lng": r_coord[1]},
+        "customer_coord": {"lat": c_coord[0], "lng": c_coord[1]},
+        "rider_coord": {"lat": rider_lat, "lng": rider_lng},
+        "waypoints": waypoints,
+        "total_distance_km": total_km,
+        "remaining_distance_km": rem_km,
+        "rider_speed_kmh": speed,
+        "progress_ratio": round(t, 3),
+    }
 
 DATA_DIR = Path(__file__).parent / "data"
 RATINGS_FILE = DATA_DIR / "ratings.json"
@@ -246,6 +336,8 @@ def build_tracking_status(
 
     partner = assign_delivery_partner(order_id)
     rest_info = get_restaurant_info(restaurant_name, app_name=app_name, check_time=check_time)
+    rest_area = (rest_info or {}).get("location") or "Koramangala"
+    map_data = _compute_route_map(rest_area, location or "BTM Layout", progress_pct, elapsed)
 
     return {
         "order_id": order_id,
@@ -265,5 +357,6 @@ def build_tracking_status(
         ],
         "delivery_partner": partner,
         "restaurant": rest_info,
-        "note": "Demo live tracker & simulated delivery partner (advances over 45s for easy demo testing).",
+        "map_data": map_data,
+        "note": "Demo live tracker & simulated GPS route (advances over 45s for easy testing).",
     }
