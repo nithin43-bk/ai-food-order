@@ -5733,6 +5733,125 @@
     }
 
     // ==================== ORDER TRACKING, DELIVERY BOY, RESTAURANT INFO & RATINGS ====================
+    function openRiderCallDemo(name, phone, vehicle) {
+      const existing = document.getElementById('riderCallOv');
+      if (existing) existing.remove();
+      const ov = document.createElement('div');
+      ov.id = 'riderCallOv';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:130;background:rgba(11,13,18,0.92);backdrop-filter:blur(16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;color:#F5F7FA;text-align:center;';
+      ov.innerHTML = `
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#FF7A1A;padding:4px 12px;border-radius:999px;background:rgba(255,122,26,0.14);border:1px solid rgba(255,122,26,0.4);">Simulated Demo Call</span>
+        <div style="width:88px;height:88px;border-radius:50%;background:rgba(255,122,26,0.14);border:2px solid #FF7A1A;display:grid;place-items:center;font-size:40px;">🛵</div>
+        <div style="font-size:22px;font-weight:700;">${name}</div>
+        <div style="font-size:13.5px;color:#8B93A7;">${vehicle} • ${phone}</div>
+        <div id="rcStatus" style="font-size:15px;font-weight:600;color:#FF9A4D;margin-top:6px;">Calling...</div>
+        <div style="display:flex;gap:16px;margin-top:18px;">
+          <button type="button" id="rcMute" style="width:56px;height:56px;border-radius:50%;border:1px solid #232936;background:#151922;color:#F5F7FA;font-size:12px;font-weight:600;cursor:pointer;">Mute</button>
+          <button type="button" id="rcEnd" style="width:64px;height:64px;border-radius:50%;border:none;background:#EF4444;color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer;">End</button>
+          <button type="button" id="rcSpk" style="width:56px;height:56px;border-radius:50%;border:1px solid #232936;background:#151922;color:#F5F7FA;font-size:12px;font-weight:600;cursor:pointer;">Spk</button>
+        </div>
+        <div style="font-size:11.5px;color:#8B93A7;max-width:280px;margin-top:8px;">No real phone call is placed in this college demo app.</div>
+      `;
+      document.body.appendChild(ov);
+      let secs = 0, muted = false, spk = false, callTimer = null;
+      const stEl = ov.querySelector('#rcStatus');
+      const connectT = setTimeout(() => {
+        if (!ov.isConnected) return;
+        stEl.style.color = '#22C55E';
+        stEl.textContent = 'Connected • 00:00';
+        callTimer = setInterval(() => {
+          secs++;
+          const m = String(Math.floor(secs / 60)).padStart(2, '0');
+          const s = String(secs % 60).padStart(2, '0');
+          stEl.textContent = `Connected • ${m}:${s}`;
+        }, 1000);
+      }, 1500);
+      ov.querySelector('#rcMute').onclick = (e) => {
+        muted = !muted;
+        e.currentTarget.style.background = muted ? '#FF7A1A' : '#151922';
+        e.currentTarget.style.color = muted ? '#0B0D12' : '#F5F7FA';
+      };
+      ov.querySelector('#rcSpk').onclick = (e) => {
+        spk = !spk;
+        e.currentTarget.style.background = spk ? '#FF7A1A' : '#151922';
+        e.currentTarget.style.color = spk ? '#0B0D12' : '#F5F7FA';
+      };
+      ov.querySelector('#rcEnd').onclick = () => {
+        clearTimeout(connectT);
+        clearInterval(callTimer);
+        ov.remove();
+        if (typeof showToast === 'function') showToast('Demo call ended.');
+      };
+    }
+
+    function openRiderCommentSheet(orderId, riderName) {
+      const existing = document.getElementById('riderCommentOv');
+      if (existing) existing.remove();
+      const storeKey = `aiorder_rider_notes_${orderId || 'default'}`;
+      let notes = [];
+      try { notes = JSON.parse(localStorage.getItem(storeKey) || '[]'); } catch { notes = []; }
+      const ov = document.createElement('div');
+      ov.id = 'riderCommentOv';
+      ov.className = 'overlay show';
+      ov.style.zIndex = '125';
+      ov.innerHTML = `
+        <div class="sheet" style="max-width:480px;width:96vw;border-radius:22px 22px 0 0;border:1px solid var(--border);background:var(--bg);max-height:82dvh;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <h2 style="margin:0;font-size:17px;">Comment for ${riderName}</h2>
+              <div class="subtle">Order ${orderId} • Demo rider chat</div>
+            </div>
+            <button type="button" class="icon-btn" id="rcmClose">✕</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${['Leave at gate', "Don't ring bell", 'Call when nearby', 'Near main entrance', 'Beega banni please'].map(chip =>
+              `<button type="button" class="tag" data-rchip="${chip}" style="cursor:pointer;padding:6px 10px;border-radius:999px;font-size:11.5px;">${chip}</button>`
+            ).join('')}
+          </div>
+          <div id="rcmList" style="flex:1;overflow-y:auto;min-height:90px;max-height:220px;display:flex;flex-direction:column;gap:8px;padding:6px 0;"></div>
+          <div style="display:flex;gap:8px;">
+            <input id="rcmInput" placeholder="Write a comment or instruction..." style="flex:1;margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13.5px;" />
+            <button type="button" id="rcmSend" style="min-height:44px;padding:0 18px;border:none;border-radius:12px;background:#FF7A1A;color:#0B0D12;font-weight:700;cursor:pointer;">Send</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.querySelector('#rcmClose').onclick = () => ov.remove();
+      const listEl = ov.querySelector('#rcmList');
+      function draw() {
+        if (!notes.length) {
+          listEl.innerHTML = '<div class="subtle" style="text-align:center;padding:16px;">No comments yet. Send a quick instruction above!</div>';
+          return;
+        }
+        listEl.innerHTML = notes.map(n => `
+          <div style="align-self:${n.from === 'you' ? 'flex-end' : 'flex-start'};max-width:85%;padding:8px 12px;border-radius:12px;background:${n.from === 'you' ? 'rgba(255,122,26,0.16)' : 'var(--surface)'};border:1px solid ${n.from === 'you' ? '#FF7A1A' : 'var(--border)'};font-size:13px;">
+            <div>${n.text}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px;">${n.from === 'you' ? 'You' : riderName + ' (demo)'} • ${n.time}</div>
+          </div>
+        `).join('');
+        listEl.scrollTop = listEl.scrollHeight;
+      }
+      function send(txt) {
+        const clean = String(txt || '').trim();
+        if (!clean) return;
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        notes.push({ from: 'you', text: clean, time: now });
+        try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch {}
+        draw();
+        ov.querySelector('#rcmInput').value = '';
+        setTimeout(() => {
+          notes.push({ from: 'rider', text: `Okay sir, noted: "${clean.slice(0, 48)}"! (Demo reply)`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch {}
+          if (ov.isConnected) draw();
+        }, 700);
+      }
+      ov.querySelectorAll('[data-rchip]').forEach(b => b.onclick = () => send(b.dataset.rchip));
+      ov.querySelector('#rcmSend').onclick = () => send(ov.querySelector('#rcmInput').value);
+      ov.querySelector('#rcmInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(e.target.value); });
+      draw();
+    }
+
     function openLastOrderTracking() {
       try {
         const raw = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
@@ -5788,9 +5907,9 @@
             html: `<div style="width:34px;height:34px;border-radius:50%;background:${bg};border:2px solid #fff;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,0.5);">${emoji}</div>`,
             className: '', iconSize: [34, 34], iconAnchor: [17, 17],
           });
-          L.marker(rPt, { icon: iconHtml('🏪', '#d97706') }).addTo(liveMap).bindPopup(`<b>${restName}</b><br>Pickup Hotel`);
-          L.marker(cPt, { icon: iconHtml('📍', '#2563eb') }).addTo(liveMap).bindPopup(`<b>Your Location</b><br>${d.location}`);
-          riderMarker = L.marker(bPt, { icon: iconHtml('🛵', '#10b981'), zIndexOffset: 500 }).addTo(liveMap);
+          L.marker(rPt, { icon: iconHtml('🏪', '#FF7A1A') }).addTo(liveMap).bindPopup(`<b>${restName}</b><br>Pickup Hotel`);
+          L.marker(cPt, { icon: iconHtml('📍', '#1C2130') }).addTo(liveMap).bindPopup(`<b>Your Location</b><br>${d.location}`);
+          riderMarker = L.marker(bPt, { icon: iconHtml('🛵', '#22C55E'), zIndexOffset: 500 }).addTo(liveMap);
           liveMap.fitBounds(L.latLngBounds(md.waypoints), { padding: [32, 32] });
         } else {
           riderMarker.setLatLng(bPt);
@@ -5876,7 +5995,7 @@
               <line x1="48" y1="42" x2="${riderX}" y2="42" stroke="#10b981" stroke-width="4" />
               <circle cx="48" cy="42" r="10" fill="#f59e0b" />
               <text x="48" y="46" text-anchor="middle" font-size="11">🏪</text>
-              <circle cx="332" cy="42" r="10" fill="#3b82f6" />
+              <circle cx="332" cy="42" r="10" fill="#FF7A1A" />
               <text x="332" y="46" text-anchor="middle" font-size="11">📍</text>
               <text x="${riderX}" y="30" text-anchor="middle" font-size="20">🛵</text>
             </svg>
@@ -5885,22 +6004,36 @@
 
         bodyEl.querySelector('#otStagesGrid').innerHTML = (d.stages || []).map(st => `<div style="padding:5px 2px;border-radius:8px;background:${st.done ? 'rgba(16,185,129,0.2)' : 'var(--surface)'};color:${st.done ? '#6ee7b7' : 'var(--muted)'};font-weight:700;">${st.done ? '✓ ' : ''}${st.label}</div>`).join('');
         bodyEl.querySelector('#otPartnerCard').innerHTML = `
-          <div class="card" style="padding:12px;">
+          <div class="card" style="padding:14px;">
             <div class="card-top">
-              <span class="tag">DELIVERY PARTNER (SIMULATED GPS)</span>
+              <span class="tag">DELIVERY PARTNER (SIMULATED DEMO)</span>
               <span style="font-size:12.5px;font-weight:700;color:var(--price);">★ ${dp.rating || 4.8}</span>
             </div>
             <div style="display:flex;gap:12px;align-items:center;">
-              <div style="width:48px;height:48px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);display:grid;place-items:center;font-size:26px;flex-shrink:0;">${dp.avatar || '🛵'}</div>
+              <div style="width:48px;height:48px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--accent-border);display:grid;place-items:center;font-size:24px;flex-shrink:0;">${dp.avatar || '🛵'}</div>
               <div style="flex:1;min-width:0;">
-                <div style="font-size:15px;font-weight:800;">${dp.name || 'Karthik R.'}</div>
+                <div style="font-size:15px;font-weight:700;">${dp.name || 'Karthik R.'}</div>
                 <div class="subtle">${dp.vehicle || 'EV Scooter'} • ${dp.trips || 950}+ trips</div>
-                <div class="subtle">📞 ${dp.phone || '+91 98XXX-XX214'} • 🗣️ ${dp.languages || 'Kannada, English'}</div>
+                <div class="subtle">${dp.phone || '+91 98XXX-XX214'} • ${dp.languages || 'Kannada, English'}</div>
               </div>
             </div>
-            <div class="subtle" style="margin-top:6px;">ℹ️ ${dp.note || 'Simulated delivery partner location.'}</div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" id="otCallRider" style="flex:1;min-height:42px;border:none;border-radius:12px;background:#FF7A1A;color:#0B0D12;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                Call Rider
+              </button>
+              <button type="button" id="otMsgRider" style="flex:1;min-height:42px;border:1px solid var(--border);border-radius:12px;background:var(--surface-raised);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+                Comment
+              </button>
+            </div>
+            <div class="subtle" style="margin-top:8px;">${dp.note || 'Simulated delivery partner location — demo call & chat only.'}</div>
           </div>
         `;
+        const callBtn = bodyEl.querySelector('#otCallRider');
+        if (callBtn) callBtn.onclick = () => openRiderCallDemo(dp.name || 'Karthik R.', dp.phone || '+91 98XXX-XX214', dp.vehicle || 'EV Scooter');
+        const msgBtn = bodyEl.querySelector('#otMsgRider');
+        if (msgBtn) msgBtn.onclick = () => openRiderCommentSheet(receipt.order_id, dp.name || 'Karthik R.');
         bodyEl.querySelector('#otRestCard').innerHTML = (r && r.restaurant_name) ? `
           <div class="card" style="padding:12px;">
             <div class="card-top">
