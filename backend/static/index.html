@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <meta name="theme-color" content="#090c11" />
+  <meta name="theme-color" content="#0B0D12" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/static/manifest.json?v=2" />
@@ -18,28 +18,28 @@
   <title>AI.ORDER • Official Smart Food Platform</title>
   <style>
     :root {
-      --bg: #090c11;
-      --bg-sidebar: #07090d;
-      --surface: #141923;
-      --surface-soft: #0f131b;
-      --border: rgba(226, 232, 240, 0.10);
-      --border-strong: rgba(226, 232, 240, 0.20);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #d4af37;
-      --accent-end: #b8922a;
-      --accent-2: #10b981;
-      --accent-glow: rgba(212, 175, 55, 0.08);
-      --accent-soft: rgba(212, 175, 55, 0.10);
-      --accent-border: rgba(212, 175, 55, 0.30);
-      --accent-text: #0a0d12;
-      --header-bg: rgba(9, 12, 17, 0.88);
-      --sheet-bg: #0f141d;
-      --card-bg: #111620;
-      --swiggy: #fc8019;
-      --zomato: #e23744;
-      --price: #e5c158;
-      --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --bg: #0B0D12;
+      --bg-sidebar: #0B0D12;
+      --surface: #151922;
+      --surface-soft: #151922;
+      --border: #232936;
+      --border-strong: #2E3647;
+      --text: #F5F7FA;
+      --muted: #8B93A7;
+      --accent: #FF7A1A;
+      --accent-end: #E8650A;
+      --accent-2: #FF7A1A;
+      --accent-glow: rgba(255, 122, 26, 0.12);
+      --accent-soft: rgba(255, 122, 26, 0.14);
+      --accent-border: rgba(255, 122, 26, 0.45);
+      --accent-text: #0B0D12;
+      --header-bg: rgba(11, 13, 18, 0.94);
+      --sheet-bg: #151922;
+      --card-bg: #151922;
+      --swiggy: #FF7A1A;
+      --zomato: #8B93A7;
+      --price: #FF9A4D;
+      --shadow-card: none;
       --radius: 16px;
     }
 
@@ -53,7 +53,7 @@
 
     html, body {
       height: 100%;
-      background: #06080d;
+      background: #0B0D12;
       color: var(--text);
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -66,39 +66,42 @@
       height: 100dvh;
       max-width: 780px;
       margin: 0 auto;
-      background:
-        radial-gradient(ellipse 80% 34% at 50% 0%, var(--accent-glow), transparent 72%),
-        var(--bg);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       position: relative;
       overflow: hidden;
       border-left: 1px solid var(--border);
       border-right: 1px solid var(--border);
-      box-shadow: 0 0 60px rgba(0, 0, 0, 0.55);
     }
 
-    /* Executive Frosted App Bar */
+    /* Clean Single-Row 56px Header */
     header {
-      height: 60px;
-      padding: 0 12px;
+      height: calc(56px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       border-bottom: 1px solid var(--border);
       background: var(--header-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       flex-shrink: 0;
       z-index: 10;
     }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
 
     .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid transparent;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
       background: transparent;
       color: var(--text);
       font-size: 16px;
@@ -106,58 +109,75 @@
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: background 150ms ease, transform 120ms ease;
     }
-    .icon-btn:hover { background: var(--surface); border-color: var(--border); transform: translateY(-1px); }
-    .icon-btn:active { transform: scale(0.96); }
-
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      white-space: nowrap;
-      min-width: 0;
-    }
+    .icon-btn:hover { background: var(--surface); }
+    .icon-btn:active { transform: scale(0.94); }
 
     .brand-grad {
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-family: "Inter", sans-serif;
       color: var(--text);
-      font-weight: 800;
-      letter-spacing: -0.5px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       font-size: 16px;
       white-space: nowrap;
     }
 
-    .header-pill {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.32);
-      white-space: nowrap;
+    .loc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
       flex-shrink: 0;
-      letter-spacing: 0.35px;
-      transition: all 0.16s ease;
+      transition: background 150ms ease;
     }
-    .header-pill:hover { filter: brightness(1.12); }
+    .loc-bar:hover { background: var(--surface); }
+    .loc-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .loc-bar-text {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .loc-bar-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .loc-bar-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     /* Scrollable conversation area */
     #chat {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 20px 16px 26px;
+      overscroll-behavior: contain;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
       scroll-behavior: smooth;
     }
 
-    /* Official Flagship Welcome Screen */
+    /* Compact Premium Welcome Screen */
     .welcome {
       flex: 1;
       display: flex;
@@ -165,25 +185,26 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 20px 8px 66px;
-      gap: 12px;
-      animation: officialFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 16px 0 16px;
+      gap: 0;
+      animation: officialFadeIn 0.3s ease-out;
     }
     @keyframes officialFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .welcome-logo {
-      width: 96px;
-      height: 96px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       background: #000;
       display: grid;
       place-items: center;
       overflow: hidden;
-      box-shadow: 0 12px 34px rgba(245, 158, 11, 0.28), 0 0 0 1.5px rgba(245, 158, 11, 0.38);
-      border: 2px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 28px rgba(255, 122, 26, 0.22);
+      border: 1.5px solid rgba(255, 122, 26, 0.45);
+      margin-bottom: 16px;
     }
     .welcome-logo img {
       width: 100%;
@@ -197,72 +218,101 @@
       border-radius: 50%;
       object-fit: cover;
       background: #000;
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(255, 122, 26, 0.45);
       flex-shrink: 0;
     }
 
     .welcome h1 {
-      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
-      font-size: clamp(22px, 4.2vw, 27px);
-      font-weight: 800;
-      letter-spacing: -0.6px;
+      font-family: "Inter", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
       color: var(--text);
-      line-height: 1.2;
+      line-height: 1.25;
+      margin: 0;
     }
 
     .welcome p {
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--muted);
-      max-width: 440px;
-      line-height: 1.55;
-    }
-
-    .trust-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-    .trust-pill {
-      font-size: 10.5px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      letter-spacing: 0.1px;
+      max-width: 340px;
+      line-height: 1.45;
+      margin: 8px 0 0;
     }
 
     .starter-grid {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
-      margin-top: 14px;
+      margin-top: 24px;
     }
 
     .starter {
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       text-align: left;
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px 14px;
+      border-radius: 16px;
+      padding: 16px;
       color: var(--text);
       cursor: pointer;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
+      transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
+    }
+    .starter.primary-card {
+      border-color: var(--accent);
+      background: rgba(255, 122, 26, 0.06);
     }
     .starter:hover {
-      background: var(--surface);
-      border-color: var(--accent-border);
-      transform: translateY(-2px);
+      border-color: rgba(255, 122, 26, 0.55);
+      background: #1A1F2B;
     }
-    .starter strong { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 3px; }
-    .starter span { font-size: 11px; color: var(--muted); }
+    .starter:active { transform: scale(0.98); }
+    .starter-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      flex-shrink: 0;
+    }
+    .starter.primary-card .starter-ico {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .starter strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+    .starter span {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.3;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 390px) {
+      .starter { padding: 14px 12px; }
+      .starter strong { font-size: 14px; }
+      .starter span { font-size: 12px; white-space: normal; }
+    }
 
     /* Message rows */
     .user-wrap {
@@ -499,20 +549,40 @@
     }
     .receipt strong { color: #6ee7b7; }
 
-    /* Frosted bottom Composer */
+    /* Clean Bottom Composer */
     .composer-wrap {
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
-      background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      padding: 8px 16px calc(12px + env(safe-area-inset-bottom));
+      background: var(--bg);
       border-top: 1px solid var(--border);
       flex-shrink: 0;
     }
 
+    .tara-status-inline {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 auto 8px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tara-status-inline.show { display: flex; }
+
     .filter-panel {
       display: none; gap: 8px; margin-bottom: 8px;
       padding: 8px 10px;
-      background: #171a22;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       align-items: center; flex-wrap: wrap;
@@ -526,37 +596,73 @@
     }
 
     .composer {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 28px;
-      padding: 6px 8px 6px 10px;
+      padding: 6px 6px 6px 10px;
+      transition: border-color 150ms ease;
     }
+    .composer:focus-within { border-color: rgba(255, 122, 26, 0.55); }
 
     .composer-tool {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: none; background: transparent; color: var(--muted);
-      font-size: 16px; cursor: pointer; display: grid; place-items: center; flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
-    .composer-tool:hover { background: var(--surface); color: var(--text); }
+    .composer-tool:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+    .composer-tool:active { transform: scale(0.92); }
+    .composer-tool.mic-active { color: var(--accent); background: var(--accent-soft); }
 
     .composer input {
-      flex: 1; border: none; background: transparent; color: var(--text);
-      font-size: 15px; outline: none; min-width: 0; padding: 6px 2px;
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: "Inter", sans-serif;
+      font-size: 14.5px;
+      outline: none;
+      min-width: 0;
+      padding: 6px 4px;
     }
-    .composer input::placeholder { color: #9ca3af; }
+    .composer input::placeholder { color: var(--muted); }
 
     .send-btn {
-      width: 36px; height: 36px; border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-end));
-      color: var(--accent-text);
-      font-size: 17px; font-weight: 800;
-      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      background: var(--accent);
+      color: #0B0D12;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: filter 150ms ease, transform 120ms ease;
     }
-    .send-btn:disabled { opacity: 0.35; }
+    .send-btn:hover { filter: brightness(1.06); }
+    .send-btn:active { transform: scale(0.94); }
+    .send-btn:disabled { opacity: 0.4; }
 
-    .disclaimer { text-align: center; font-size: 10.5px; color: #71717a; margin-top: 6px; }
+    .disclaimer {
+      text-align: center;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+      margin-top: 8px;
+      opacity: 0.8;
+    }
+    .disclaimer a { color: var(--text); text-decoration: none; font-weight: 500; }
 
     /* ==================== PREMIUM REDESIGNED HAMBURGER DRAWER ==================== */
     .drawer-backdrop {
@@ -1081,26 +1187,27 @@
 <body>
   <div class="app">
     <header>
-      <button class="icon-btn" onclick="openDrawer()" aria-label="Menu">☰</button>
-      <div class="header-title">
+      <div class="header-left">
+        <button type="button" class="icon-btn" onclick="openDrawer()" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
         <img src="/static/icon-192.png?v=2" alt="AI.ORDER" class="header-logo-img" />
         <span class="brand-grad">AI.ORDER</span>
-        <button type="button" class="header-pill" onclick="openNitaStudio()" style="cursor:pointer;background:rgba(14,165,233,0.2);color:#7dd3fc;border-color:rgba(56,189,248,0.5);">● TARA</button>
       </div>
-      <div style="display:flex;align-items:center;gap:1px;">
-        <button class="icon-btn" id="authHdrBtn" onclick="openAuthModal()" aria-label="Account" title="Login / Sign Up">👤</button>
-        <button class="icon-btn" onclick="openMenuBrowser()" aria-label="Menu Browser" title="Browse All Menu Categories">🍽</button>
-        <button class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
-          🛒
-          <span id="cartBadge" style="display:none;position:absolute;top:2px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e23744;color:#fff;font-size:10px;font-weight:800;line-height:16px;text-align:center;">0</span>
-        </button>
-        <button class="icon-btn" onclick="openThemePicker()" aria-label="Theme color" title="Change Theme Color">🎨</button>
-        <button class="icon-btn" onclick="newChat()" aria-label="New chat">＋</button>
-      </div>
+      <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span id="cartBadge" style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#FF7A1A;color:#0B0D12;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
+      </button>
     </header>
-    <div id="locBar" onclick="openLocPicker()" style="display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface-soft);border-bottom:1px solid var(--border);font-size:12px;color:var(--text);cursor:pointer;flex-shrink:0;">
-      <span>📍 <span id="activeLocText">All Areas (tap to set location)</span></span>
-      <span style="color:var(--muted);font-size:11px;">Change ▾</span>
+    <div id="locBar" class="loc-bar" onclick="openLocPicker()">
+      <div class="loc-bar-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        <div class="loc-bar-text">
+          <span class="loc-bar-lbl">Deliver to</span>
+          <span id="activeLocText" class="loc-bar-val">Set location</span>
+        </div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>
     </div>
 
     <main id="chat"></main>
@@ -1110,7 +1217,7 @@
         <label>Qty <input id="fQty" type="number" min="1" placeholder="Auto" /></label>
         <label>Max ₹ <input id="fBudget" type="number" min="1" placeholder="Any" /></label>
         <label>Time <input id="fTime" type="text" placeholder="HH:MM" /></label>
-        <label style="cursor:pointer;gap:5px;"><input id="fVeg" type="checkbox" style="width:auto;" /> 🥗 Veg</label>
+        <label style="cursor:pointer;gap:5px;"><input id="fVeg" type="checkbox" style="width:auto;" /> Veg</label>
       </div>
 
       <div id="voiceBar" class="voice-bar" aria-live="polite">
@@ -1138,38 +1245,37 @@
             <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:13px;" onclick="closeVoiceBar()" title="Close voice bar">✕</button>
           </div>
         </div>
-        <div id="voiceLiveText" class="subtle" style="min-height:15px;">Tap 🎤 and speak naturally in your language (e.g. "one chicken biryani", "ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು").</div>
+        <div id="voiceLiveText" class="subtle" style="min-height:15px;">Speak naturally in your language (e.g. "one chicken biryani", "ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು").</div>
       </div>
+
+      <button type="button" id="taraAutoPill" class="tara-status-inline" onclick="toggleTaraHandsFree()" title="TARA voice status">
+        <span id="taraAutoDot" class="tara-dot" style="background:#FF7A1A;box-shadow:0 0 8px #FF7A1A;"></span>
+        <span id="taraAutoText">TARA is listening</span>
+      </button>
 
       <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;"></div>
       <form class="composer" onsubmit="handleSend(event)">
-        <button type="button" class="composer-tool" onclick="toggleFilters()" title="Qty / Budget / Veg / Test Time">⚙</button>
         <input id="photoInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleFilesSelected(event)" />
-        <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()" title="Upload food image(s)">📷</button>
-        <button type="button" id="micBtn" class="composer-tool" onclick="startVoiceInput()" title="Voice Search (English / Kannada / Hindi)">🎤</button>
+        <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()" aria-label="Upload food photo" title="Upload food photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        </button>
         <input
           id="msgInput"
           autocomplete="off"
-          placeholder="Message, speak, or upload photo..."
+          placeholder="What do you want to eat?"
         />
-        <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">↑</button>
+        <button type="button" id="micBtn" class="composer-tool" onclick="openNitaStudio()" aria-label="Ask TARA by voice" title="Ask TARA by voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </button>
+        <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+        </button>
       </form>
       <div class="disclaimer">
-        Independent demo project • References:
-        <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer" style="color:var(--swiggy);text-decoration:none;font-weight:600;">Swiggy</a>
-        &amp;
-        <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer" style="color:var(--zomato);text-decoration:none;font-weight:600;">Zomato</a>
-        • No real orders or payments
+        Demo project. References: <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer">Swiggy</a> &amp; <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato</a>. No real orders or payments.
       </div>
     </div>
   </div>
-
-  <button type="button" id="taraAutoPill" class="tara-auto-pill" onclick="toggleTaraHandsFree()" title="Tap to toggle hands-free voice control">
-    <span id="taraAutoDot" class="tara-dot wait"></span>
-    <span id="taraAutoText">Starting TARA hands-free...</span>
-  </button>
-
-  <button type="button" class="nita-fab" onclick="openNitaStudio()" title="Talk to TARA (Universal AI Assistant)">TARA</button>
 
   <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="TARA AI Assistant">
     <div class="nita-panel">
@@ -1351,6 +1457,14 @@
           <button type="button" class="drw-item" data-drw="games" onclick="setDrawerActive(this); closeDrawer(); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
             <span class="drw-lbl">Play 30 Games</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="filters" onclick="closeDrawer(); toggleFilters();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+            <span class="drw-lbl">Search Filters</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="theme" onclick="setDrawerActive(this); closeDrawer(); openThemePicker();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="drw-lbl">Theme &amp; Colors</span>
           </button>
           <button type="button" class="drw-item" data-drw="about" onclick="setDrawerActive(this); closeDrawer(); openAboutSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
@@ -1760,33 +1874,37 @@
       chatEl.innerHTML = `
         <div class="welcome">
           <div class="welcome-logo"><img src="/static/logo.png?v=2" alt="AI.ORDER Logo" /></div>
-          <h1>AI.ORDER</h1>
-          <p>Elegant, transparent food ordering across Swiggy &amp; Zomato — powered by hands-free <strong>TARA</strong> voice intelligence.</p>
-          <div class="trust-row">
-            <span class="trust-pill">Exact Price Comparison</span>
-            <span class="trust-pill">11+ Voice Languages</span>
-            <span class="trust-pill">18 Background Tools</span>
-          </div>
+          <h1>Order Smart. Eat Happy.</h1>
+          <p>Compare Swiggy and Zomato prices, by voice or text.</p>
           <div class="starter-grid">
-            <button class="starter" onclick="quickSend('2 chicken biryani under 400')">
-              <strong style="font-size:14.5px;margin-bottom:4px;">🍛 Search &amp; Compare</strong>
-              <span>Swiggy vs Zomato live prices</span>
+            <button type="button" class="starter primary-card" onclick="quickSend('2 chicken biryani under 400')">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <strong>Search &amp; Compare</strong>
+              <span>Swiggy vs Zomato prices</span>
             </button>
-            <button class="starter" onclick="openSquadCart()">
-              <strong style="font-size:14.5px;margin-bottom:4px;">🤝 SquadCart Live</strong>
-              <span>Order together with friends</span>
+            <button type="button" class="starter" onclick="openMenuBrowser()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              </div>
+              <strong>Full Menu</strong>
+              <span>345 dishes, 33 categories</span>
             </button>
-            <button class="starter" onclick="openMenuBrowser()">
-              <strong style="font-size:14.5px;margin-bottom:4px;">🍽 Official Menu</strong>
-              <span>345 dishes • 33 categories</span>
+            <button type="button" class="starter" onclick="openSquadCart()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <strong>SquadCart</strong>
+              <span>Order with friends</span>
             </button>
-            <button class="starter" onclick="openNitaStudio()" style="border-color:var(--accent-border);background:var(--accent-soft);">
-              <strong style="font-size:14.5px;margin-bottom:4px;color:var(--price);">🎙 Ask TARA AI</strong>
-              <span>Voice control &amp; all features</span>
+            <button type="button" class="starter" onclick="openNitaStudio()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </div>
+              <strong>Ask TARA</strong>
+              <span>Voice control</span>
             </button>
-          </div>
-          <div class="subtle" style="margin-top:10px;max-width:440px;">
-            All other features (Deals, Budget, Digital Twin, MealTwin, Tracking, 30 Games, Scanner) run quietly in the background — ask <strong>"Hello Tara, features"</strong> or tap <strong>☰</strong> anytime.
           </div>
         </div>
       `;
@@ -3690,12 +3808,10 @@
     }
 
     const THEMES = {
-      slate:    { name: 'Executive', accent: '#f59e0b', end: '#d97706', price: '#fbbf24', bg: '#0b0e14', sidebar: '#080a0f', sheet: '#131720', header: 'rgba(11,14,20,0.92)', text: '#f8fafc', muted: '#94a3b8', btnText: '#0b0e14', surface: '#171c26', soft: '#12161f', border: 'rgba(148,163,184,0.16)', cardBg: '#131720' },
-      light:    { name: 'Porcelain', accent: '#ea580c', end: '#d97706', price: '#c2410c', bg: '#f8fafc', sidebar: '#eef2f6', sheet: '#ffffff', header: 'rgba(255,255,255,0.94)', text: '#0f172a', muted: '#475569', btnText: '#ffffff', surface: '#f1f5f9', soft: '#f8fafc', border: 'rgba(15,23,42,0.11)', cardBg: '#ffffff' },
-      navy:     { name: 'Corp Navy', accent: '#3b82f6', end: '#2563eb', price: '#60a5fa', bg: '#0a101d', sidebar: '#060b14', sheet: '#10192b', header: 'rgba(10,16,29,0.92)', text: '#f1f5f9', muted: '#94a3b8', btnText: '#ffffff', surface: '#152036', soft: '#0f1729', border: 'rgba(148,163,184,0.18)', cardBg: '#10192b' },
-      emerald:  { name: 'Emerald',   accent: '#10b981', end: '#059669', price: '#34d399', bg: '#09110f', sidebar: '#060b0a', sheet: '#0f1c19', header: 'rgba(9,17,15,0.92)', text: '#ecfdf5', muted: '#8fa9a2', btnText: '#042f2e', surface: '#132420', soft: '#0e1a17', border: 'rgba(110,231,183,0.16)', cardBg: '#0f1c19' },
-      crimson:  { name: 'Gourmet',   accent: '#e11d48', end: '#be123c', price: '#fb7185', bg: '#120b0e', sidebar: '#0b0608', sheet: '#1c1116', header: 'rgba(18,11,14,0.92)', text: '#fff1f2', muted: '#ad949a', btnText: '#ffffff', surface: '#24161c', soft: '#180f13', border: 'rgba(251,113,133,0.18)', cardBg: '#1c1116' },
-      graphite: { name: 'Graphite',  accent: '#6366f1', end: '#4f46e5', price: '#818cf8', bg: '#0c0d12', sidebar: '#08090c', sheet: '#14161f', header: 'rgba(12,13,18,0.92)', text: '#f4f4f5', muted: '#a1a1aa', btnText: '#ffffff', surface: '#1a1d28', soft: '#12141c', border: 'rgba(161,161,170,0.18)', cardBg: '#14161f' },
+      slate:    { name: 'AI.ORDER Orange', accent: '#FF7A1A', end: '#E8650A', price: '#FF9A4D', bg: '#0B0D12', sidebar: '#0B0D12', sheet: '#151922', header: 'rgba(11,13,18,0.94)', text: '#F5F7FA', muted: '#8B93A7', btnText: '#0B0D12', surface: '#151922', soft: '#151922', border: '#232936', cardBg: '#151922' },
+      light:    { name: 'Porcelain', accent: '#FF7A1A', end: '#E8650A', price: '#C2410C', bg: '#F8FAFC', sidebar: '#EEF2F6', sheet: '#FFFFFF', header: 'rgba(255,255,255,0.94)', text: '#0F172A', muted: '#475569', btnText: '#0B0D12', surface: '#F1F5F9', soft: '#F8FAFC', border: 'rgba(15,23,42,0.11)', cardBg: '#FFFFFF' },
+      emerald:  { name: 'Emerald',   accent: '#10B981', end: '#059669', price: '#34D399', bg: '#09110F', sidebar: '#060B0A', sheet: '#0F1C19', header: 'rgba(9,17,15,0.94)', text: '#ECFDF5', muted: '#8FA9A2', btnText: '#042F2E', surface: '#132420', soft: '#0E1A17', border: 'rgba(110,231,183,0.16)', cardBg: '#0F1C19' },
+      crimson:  { name: 'Gourmet',   accent: '#E11D48', end: '#BE123C', price: '#FB7185', bg: '#120B0E', sidebar: '#0B0608', sheet: '#1C1116', header: 'rgba(18,11,14,0.94)', text: '#FFF1F2', muted: '#AD949A', btnText: '#FFFFFF', surface: '#24161C', soft: '#180F13', border: 'rgba(251,113,133,0.18)', cardBg: '#1C1116' },
     };
 
     function hexToRgba(hex, alpha) {
@@ -3727,20 +3843,27 @@
       root.setProperty('--accent-border', hexToRgba(themeObj.accent, 0.38));
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute('content', themeObj.bg);
-      if (saveKey) localStorage.setItem('app_theme', JSON.stringify(saveKey));
+      if (saveKey) localStorage.setItem('app_theme_v2', JSON.stringify(saveKey));
     }
 
     function loadSavedTheme() {
       try {
-        const raw = localStorage.getItem('app_theme');
-        if (!raw) return;
+        const raw = localStorage.getItem('app_theme_v2');
+        if (!raw) {
+          applyTheme(THEMES.slate);
+          return;
+        }
         const saved = JSON.parse(raw);
         if (saved.preset && THEMES[saved.preset]) {
           applyTheme(THEMES[saved.preset]);
         } else if (saved.customHex) {
-          applyTheme({ ...THEMES.slate, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#ffffff' });
+          applyTheme({ ...THEMES.slate, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#0B0D12' });
+        } else {
+          applyTheme(THEMES.slate);
         }
-      } catch {}
+      } catch {
+        applyTheme(THEMES.slate);
+      }
     }
 
     function openThemePicker() {
@@ -6495,10 +6618,15 @@
     };
 
     function setTaraPill(mode, text) {
+      const pill = document.getElementById('taraAutoPill');
       const dot = document.getElementById('taraAutoDot');
       const lbl = document.getElementById('taraAutoText');
+      const mic = document.getElementById('micBtn');
+      const activeListening = mode === 'busy' || (mode === 'live' && /follow-up|listening/i.test(text || ''));
+      if (pill) pill.classList.toggle('show', activeListening);
+      if (mic) mic.classList.toggle('mic-active', activeListening);
       if (dot) dot.className = 'tara-dot' + (mode ? ' ' + mode : '');
-      if (lbl) lbl.textContent = text;
+      if (lbl) lbl.textContent = mode === 'busy' ? text : 'TARA is listening';
     }
 
     function closeAnyOpenOverlay() {
