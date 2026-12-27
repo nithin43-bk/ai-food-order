@@ -1394,17 +1394,17 @@
 
       <!-- Scrollable Middle Section (scrollbar hidden) -->
       <div class="drw-scroll">
-        <button type="button" class="drw-cta" onclick="setDrawerActive(this); newChat(); closeDrawer();">
+        <button type="button" class="drw-cta" onclick="setDrawerActive(this); closeDrawer(); openNewSearchSheet();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
           <span>New Food Search</span>
         </button>
 
         <div class="drw-section-title">Quick Dishes</div>
         <div class="drw-chips">
-          <button type="button" class="drw-chip" onclick="quickSend('2 chicken biryani under 400'); closeDrawer();">Chicken Biryani (2 ≤ ₹400)</button>
-          <button type="button" class="drw-chip" onclick="quickSend('2 palav under 300'); closeDrawer();">Veg Pulao</button>
-          <button type="button" class="drw-chip" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
-          <button type="button" class="drw-chip" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('chicken biryani', 2, 400, false);">Chicken Biryani (2 ≤ ₹400)</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('palav', 2, 300, true);">Veg Pulao</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('pizza', 1, 350, false);">Pizza &amp; Fast Food</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('gobi manchurian', 1, 250, true);">Gobi / Chinese</button>
         </div>
 
         <div class="drw-divider"></div>
@@ -1413,7 +1413,7 @@
           <button type="button" class="drw-item" data-drw="menu" onclick="setDrawerActive(this); closeDrawer(); openMenuBrowser();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
             <span class="drw-lbl">Browse Full Menu</span>
-            <span class="drw-badge">22</span>
+            <span class="drw-badge">33</span>
           </button>
           <button type="button" class="drw-item" data-drw="restaurants" onclick="setDrawerActive(this); closeDrawer(); openRestaurantInfoSheet('', '');">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
@@ -1426,7 +1426,7 @@
           <button type="button" class="drw-item" data-drw="deals" onclick="setDrawerActive(this); closeDrawer(); openDealsSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
             <span class="drw-lbl">Daily Deals</span>
-            <span class="drw-badge accent">Live</span>
+            <span class="drw-badge accent">Demo</span>
           </button>
           <button type="button" class="drw-item" data-drw="cart" onclick="setDrawerActive(this); closeDrawer(); openCartSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
@@ -6961,5 +6961,6 @@
   </script>
   <script src="/static/arcade30.js"></script>
   <script src="/static/squad.js"></script>
+  <script src="/static/screens_pro.js"></script>
 </body>
 </html>
