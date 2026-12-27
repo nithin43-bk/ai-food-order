@@ -558,36 +558,345 @@
 
     .disclaimer { text-align: center; font-size: 10.5px; color: #71717a; margin-top: 6px; }
 
-    /* Slide-out Drawer */
+    /* ==================== PREMIUM REDESIGNED HAMBURGER DRAWER ==================== */
     .drawer-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.62); z-index: 30;
+      position: fixed; inset: 0;
+      display: flex;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 250ms ease-out, visibility 250ms ease-out;
     }
-    .drawer-backdrop.show { display: flex; }
+    .drawer-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    body.drawer-open .nita-fab,
+    body.drawer-open .tara-auto-pill {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(10px) scale(0.95) !important;
+    }
 
     .drawer {
-      width: 286px; max-width: 85vw; height: 100%;
-      background: var(--bg-sidebar);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-right: 1px solid var(--border);
-      padding: 18px 14px;
-      display: flex; flex-direction: column; gap: 8px;
+      --drw-bg: #0B0D12;
+      --drw-surface: #151922;
+      --drw-divider: #232936;
+      --drw-accent: #FF7A1A;
+      --drw-accent-soft: rgba(255, 122, 26, 0.14);
+      --drw-text: #F5F7FA;
+      --drw-muted: #8B93A7;
+      width: 84vw;
+      max-width: 340px;
+      height: 100%;
+      height: 100dvh;
+      background: var(--drw-bg);
+      color: var(--drw-text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      border-right: 1px solid var(--drw-divider);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(-100%);
+      transition: transform 250ms ease-out;
+      box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
+      touch-action: pan-y;
+    }
+    .drawer-backdrop.show .drawer {
+      transform: translateX(0);
+    }
+
+    .drw-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+      border-bottom: 1px solid var(--drw-divider);
+    }
+    .drw-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #000;
+      border: 1.5px solid rgba(255, 122, 26, 0.45);
+      flex-shrink: 0;
+    }
+    .drw-brand {
+      flex: 1;
+      min-width: 0;
+    }
+    .drw-brand h2 {
+      font-family: "Inter", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--drw-text);
+      line-height: 1.2;
+      margin: 0;
+    }
+    .drw-brand p {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--drw-muted);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drw-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--drw-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+    .drw-close:hover { background: var(--drw-surface); color: var(--drw-text); }
+    .drw-close:active { transform: scale(0.92); }
+
+    .drw-scroll {
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      box-shadow: 12px 0 40px rgba(0, 0, 0, 0.45);
+      overscroll-behavior: contain;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    .drawer h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
-    .drawer-btn {
-      width: 100%; text-align: left; padding: 10px 12px;
-      border-radius: 12px; border: 1px solid var(--border);
-      background: var(--surface-soft); color: var(--text);
-      font-size: 12.5px; font-weight: 600; cursor: pointer;
-      transition: all 0.16s ease;
+    .drw-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    .drw-cta {
+      width: 100%;
+      height: 48px;
+      min-height: 48px;
+      padding: 0 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--drw-accent);
+      color: #0B0D12;
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(255, 122, 26, 0.25);
+      transition: filter 150ms ease, transform 120ms ease;
     }
-    .drawer-btn:hover { background: var(--surface); border-color: var(--accent-border); transform: translateX(2px); }
-    .drawer-section {
-      font-size: 10.5px; color: var(--muted); font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.7px; margin-top: 8px;
+    .drw-cta:hover { filter: brightness(1.06); }
+    .drw-cta:active { transform: scale(0.98); filter: brightness(0.96); }
+
+    .drw-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--drw-muted);
+      padding: 16px 8px 4px;
+      margin: 0;
+    }
+    .drw-divider {
+      height: 1px;
+      background: var(--drw-divider);
+      margin: 8px 0 0;
+      flex-shrink: 0;
+    }
+
+    .drw-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 0 4px;
+    }
+    .drw-chip {
+      border: none;
+      border-radius: 999px;
+      background: var(--drw-surface);
+      color: var(--drw-text);
+      font-family: "Inter", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 8px 12px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+    .drw-chip:hover { background: var(--drw-accent-soft); color: var(--drw-accent); }
+    .drw-chip:active { transform: scale(0.96); }
+
+    .drw-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .drw-item {
+      width: 100%;
+      min-height: 48px;
+      height: 48px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--drw-text);
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+    .drw-item svg {
+      width: 20px;
+      height: 20px;
+      color: var(--drw-muted);
+      flex-shrink: 0;
+      transition: color 150ms ease;
+    }
+    .drw-item .drw-lbl {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drw-item:hover { background: var(--drw-surface); }
+    .drw-item:hover svg { color: var(--drw-text); }
+    .drw-item:active { transform: scale(0.98); background: var(--drw-accent-soft); }
+    .drw-item.active {
+      background: var(--drw-accent-soft);
+      color: var(--drw-text);
+    }
+    .drw-item.active svg { color: var(--drw-accent); }
+
+    .drw-badge {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--drw-surface);
+      color: var(--drw-muted);
+      flex-shrink: 0;
+    }
+    .drw-badge.accent {
+      background: var(--drw-accent-soft);
+      color: var(--drw-accent);
+    }
+
+    .drw-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--drw-divider);
+      background: var(--drw-bg);
+    }
+    .drw-account-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: opacity 150ms ease, transform 120ms ease;
+    }
+    .drw-account-btn:active { transform: scale(0.98); opacity: 0.85; }
+    .drw-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--drw-accent-soft);
+      color: var(--drw-accent);
+      font-size: 15px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .drw-user-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--drw-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .drw-user-sub {
+      font-size: 12px;
+      color: var(--drw-muted);
+      line-height: 1.25;
+    }
+    .drw-logout-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: var(--drw-surface);
+      color: var(--drw-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 150ms ease, color 150ms ease, transform 120ms ease;
+    }
+    .drw-logout-btn:hover { background: var(--drw-accent-soft); color: var(--drw-accent); }
+    .drw-logout-btn:active { transform: scale(0.94); }
+
+    .drawer-sublist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--drw-muted);
+      padding-bottom: 8px;
+    }
+    .drawer .orders-list {
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--drw-muted);
+      padding-bottom: 8px;
+    }
+    .drawer .order-item {
+      background: var(--drw-surface);
+      border: 1px solid var(--drw-divider);
+      border-radius: 12px;
+      padding: 10px 12px;
     }
     .orders-list {
       flex: 1; overflow-y: auto;
@@ -931,46 +1240,152 @@
     </div>
   </div>
 
-  <!-- Sidebar drawer -->
+  <!-- Redesigned Sidebar Drawer (Lucide outline icons, single #FF7A1A accent) -->
   <div id="drawerBg" class="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
-    <aside class="drawer">
-      <div style="display:flex;align-items:center;gap:10px;padding:2px 2px 10px;border-bottom:1px solid var(--border);margin-bottom:6px;">
-        <img src="/static/icon-192.png?v=2" alt="AI.ORDER" style="width:36px;height:36px;border-radius:50%;object-fit:cover;background:#000;border:1px solid rgba(245,158,11,0.45);flex-shrink:0;" />
-        <div>
-          <h2 style="margin:0;padding:0;border:0;font-size:15px;line-height:1.15;">AI.ORDER</h2>
-          <div style="font-size:10.5px;color:var(--muted);">Order Smart... Eat Happy...</div>
+    <aside id="drawerPanel" class="drawer" role="navigation" aria-label="AI.ORDER Menu">
+      <!-- Fixed Header -->
+      <div class="drw-header">
+        <img src="/static/icon-192.png?v=2" alt="AI.ORDER" class="drw-logo" />
+        <div class="drw-brand">
+          <h2>AI.ORDER</h2>
+          <p>Order Smart... Eat Happy</p>
+        </div>
+        <button type="button" class="drw-close" onclick="closeDrawer()" aria-label="Close menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Middle Section (scrollbar hidden) -->
+      <div class="drw-scroll">
+        <button type="button" class="drw-cta" onclick="setDrawerActive(this); newChat(); closeDrawer();">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <span>New Food Search</span>
+        </button>
+
+        <div class="drw-section-title">Quick Dishes</div>
+        <div class="drw-chips">
+          <button type="button" class="drw-chip" onclick="quickSend('2 chicken biryani under 400'); closeDrawer();">Chicken Biryani (2 ≤ ₹400)</button>
+          <button type="button" class="drw-chip" onclick="quickSend('2 palav under 300'); closeDrawer();">Veg Pulao</button>
+          <button type="button" class="drw-chip" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
+          <button type="button" class="drw-chip" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
+        </div>
+
+        <div class="drw-divider"></div>
+        <div class="drw-section-title">Order</div>
+        <div class="drw-group">
+          <button type="button" class="drw-item" data-drw="menu" onclick="setDrawerActive(this); closeDrawer(); openMenuBrowser();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            <span class="drw-lbl">Browse Full Menu</span>
+            <span class="drw-badge">22</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="restaurants" onclick="setDrawerActive(this); closeDrawer(); openRestaurantInfoSheet('', '');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+            <span class="drw-lbl">Restaurants &amp; Reviews</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="track" onclick="setDrawerActive(this); closeDrawer(); openLastOrderTracking();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+            <span class="drw-lbl">Track Order</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="deals" onclick="setDrawerActive(this); closeDrawer(); openDealsSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+            <span class="drw-lbl">Daily Deals</span>
+            <span class="drw-badge accent">Live</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="cart" onclick="setDrawerActive(this); closeDrawer(); openCartSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            <span class="drw-lbl">Cart &amp; Checkout</span>
+            <span id="drwCartBadge" class="drw-badge accent" style="display:none;">0</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="payment" onclick="setDrawerActive(this); closeDrawer(); openPaymentSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <span class="drw-lbl">Payment Methods</span>
+            <span id="drwPayBadge" class="drw-badge">UPI</span>
+          </button>
+        </div>
+
+        <div class="drw-divider"></div>
+        <div class="drw-section-title">AI Features</div>
+        <div class="drw-group">
+          <button type="button" class="drw-item" data-drw="tara" onclick="setDrawerActive(this); closeDrawer(); openNitaStudio();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span class="drw-lbl">TARA Voice Assistant</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="twin" onclick="setDrawerActive(this); closeDrawer(); openDigitalTwin('profile');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+            <span class="drw-lbl">AI Food Digital Twin</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="mealtwin" onclick="setDrawerActive(this); closeDrawer(); openMealTwinLab();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>
+            <span class="drw-lbl">MealTwin Lab</span>
+            <span class="drw-badge accent">New</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="surprise" onclick="setDrawerActive(this); closeDrawer(); openSurpriseSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg>
+            <span class="drw-lbl">Surprise Me</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="combo" onclick="setDrawerActive(this); closeDrawer(); openComboSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+            <span class="drw-lbl">Smart Combo Builder</span>
+          </button>
+        </div>
+
+        <div class="drw-divider"></div>
+        <div class="drw-section-title">More</div>
+        <div class="drw-group">
+          <button type="button" class="drw-item" data-drw="squad" onclick="setDrawerActive(this); closeDrawer(); openSquadCart();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="drw-lbl">SquadCart (Group Order)</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="budget" onclick="setDrawerActive(this); closeDrawer(); openBudgetTrackerSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+            <span class="drw-lbl">Food Budget Tracker</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="analytics" onclick="setDrawerActive(this); closeDrawer(); openDashboardSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span class="drw-lbl">Analytics Dashboard</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="favorites" onclick="setDrawerActive(this); closeDrawer(); openFavoritesSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span class="drw-lbl">Saved Favorites</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="games" onclick="setDrawerActive(this); closeDrawer(); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+            <span class="drw-lbl">Play 30 Games</span>
+          </button>
+          <button type="button" class="drw-item" data-drw="about" onclick="setDrawerActive(this); closeDrawer(); openAboutSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span class="drw-lbl">About &amp; References</span>
+          </button>
+          <a class="drw-item" href="https://github.com/nithin43-bk/ai-food-order/releases/latest/download/Ai.Order.apk" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+            <span class="drw-lbl">Download Android App</span>
+            <span class="drw-badge">APK</span>
+          </a>
+        </div>
+
+        <div class="drw-divider"></div>
+        <div class="drw-section-title">Recent Orders</div>
+        <div id="ordersList" class="orders-list">
+          <div class="subtle" style="padding:0 8px;">No orders yet.</div>
+        </div>
+        <div class="drw-section-title">Learned Food Names</div>
+        <div id="learnedList" class="orders-list">
+          <div class="subtle" style="padding:0 8px;">Loading...</div>
         </div>
       </div>
-      <button class="drawer-btn" onclick="newChat(); closeDrawer();">＋ New Food Search</button>
-      <div class="drawer-section">Quick Dishes</div>
-      <button class="drawer-btn" onclick="quickSend('2 chicken biryani under 400'); closeDrawer();">Chicken Biryani (2 ≤ ₹400)</button>
-      <button class="drawer-btn" onclick="quickSend('2 palav under 300'); closeDrawer();">Palav / Veg Pulao</button>
-      <button class="drawer-btn" onclick="quickSend('pizza'); closeDrawer();">Pizza &amp; Fast Food</button>
-      <button class="drawer-btn" onclick="quickSend('gobi manchurian'); closeDrawer();">Gobi / Chinese</button>
-      <button class="drawer-btn" id="authDrawerBtn" onclick="openAuthModal(); closeDrawer();">👤 Login / Create Account</button>
-      <button class="drawer-btn" onclick="openSquadCart(); closeDrawer();" style="border-color:rgba(16,185,129,0.5);background:rgba(16,185,129,0.14);color:#6ee7b7;">🤝 SquadCart (Live Friends Order)</button>
-      <button class="drawer-btn" onclick="openNitaStudio(); closeDrawer();" style="border-color:rgba(56,189,248,0.55);background:linear-gradient(90deg,rgba(14,165,233,0.22),rgba(99,102,241,0.2));color:#e0f2fe;">✨ TARA Voice AI Assistant</button>
-      <button class="drawer-btn" onclick="openDealsSheet(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🔥 Live Daily Deals &amp; Discounts</button>
-      <button class="drawer-btn" onclick="openBudgetTrackerSheet(); closeDrawer();">📊 Monthly Food Budget Tracker</button>
-      <button class="drawer-btn" onclick="openDigitalTwin('profile'); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🪞 AI Food Digital Twin</button>
-      <button class="drawer-btn" onclick="openLastOrderTracking(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">📦 Track Order &amp; Delivery Boy</button>
-      <button class="drawer-btn" onclick="openRestaurantInfoSheet('', ''); closeDrawer();">🏪 Restaurants, Ratings &amp; Reviews</button>
-      <button class="drawer-btn" onclick="openMealTwinLab(); closeDrawer();" style="border-color:var(--accent-border);background:var(--accent-soft);">🧬 MealTwin Lab (Unique!)</button>
-      <button class="drawer-btn" onclick="openMenuBrowser(); closeDrawer();">🍽 Browse Full Menu (22 Categories)</button>
-      <button class="drawer-btn" onclick="openSurpriseSheet(); closeDrawer();">🎲 Surprise Me! (Mood Picker)</button>
-      <button class="drawer-btn" onclick="openComboSheet(); closeDrawer();">🍱 Smart Budget Combo Builder</button>
-      <button class="drawer-btn" onclick="openDashboardSheet(); closeDrawer();">📊 Project Analytics Dashboard</button>
-      <button class="drawer-btn" onclick="openFavoritesSheet(); closeDrawer();">♥ Saved Favorites</button>
-      <button class="drawer-btn" onclick="openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order'); closeDrawer();">🎮 Play 30 Games Arcade</button>
-      <button class="drawer-btn" onclick="openAboutSheet(); closeDrawer();">ℹ️ About &amp; Official References</button>
-      <a class="drawer-btn" href="https://github.com/nithin43-bk/ai-food-order/releases/latest/download/Ai.Order.apk" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:var(--accent-border);background:var(--accent-soft);color:var(--price);">📲 Download Android App (.APK)</a>
-      <div class="drawer-section">Recent Orders</div>
-      <div id="ordersList" class="orders-list" style="max-height:160px;">
-        <div class="subtle">No orders yet.</div>
-      </div>
-      <div class="drawer-section">Learned Food Names</div>
-      <div id="learnedList" class="orders-list">
-        <div class="subtle">Loading...</div>
+
+      <!-- Fixed Footer: User Account & Logout -->
+      <div class="drw-footer">
+        <button type="button" id="authDrawerBtn" class="drw-account-btn" onclick="closeDrawer(); openAuthModal();">
+          <div id="drwAvatar" class="drw-avatar">N</div>
+          <div style="min-width:0;flex:1;">
+            <div id="drwUserName" class="drw-user-name">Sign in</div>
+            <div id="drwUserSub" class="drw-user-sub">View account</div>
+          </div>
+        </button>
+        <button type="button" id="drwLogoutBtn" class="drw-logout-btn" onclick="handleDrawerAuthAction()" aria-label="Logout or Login" title="Sign out">
+          <svg id="drwAuthIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
       </div>
     </aside>
   </div>
@@ -1394,15 +1809,174 @@
       document.getElementById('filterPanel').classList.toggle('show');
     }
 
+    let _drawerHistoryPushed = false;
+
+    function setDrawerActive(btn) {
+      document.querySelectorAll('#drawerPanel .drw-item').forEach(el => el.classList.remove('active'));
+      if (btn && btn.classList.contains('drw-item')) btn.classList.add('active');
+    }
+
+    function syncDrawerFooter() {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('ai_order_auth_user') || 'null'); } catch { user = null; }
+      const avatar = document.getElementById('drwAvatar');
+      const nameEl = document.getElementById('drwUserName');
+      const subEl = document.getElementById('drwUserSub');
+      const logoutBtn = document.getElementById('drwLogoutBtn');
+      const iconSvg = document.getElementById('drwAuthIcon');
+      if (user && user.name) {
+        if (avatar) avatar.textContent = user.name.trim().charAt(0).toUpperCase();
+        if (nameEl) nameEl.textContent = user.name;
+        if (subEl) subEl.textContent = 'View account';
+        if (logoutBtn) { logoutBtn.title = 'Sign out'; logoutBtn.setAttribute('aria-label', 'Sign out'); }
+        if (iconSvg) iconSvg.innerHTML = '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>';
+      } else {
+        if (avatar) avatar.textContent = 'G';
+        if (nameEl) nameEl.textContent = 'Login / Sign up';
+        if (subEl) subEl.textContent = 'View account';
+        if (logoutBtn) { logoutBtn.title = 'Login'; logoutBtn.setAttribute('aria-label', 'Login'); }
+        if (iconSvg) iconSvg.innerHTML = '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>';
+      }
+      // Sync Cart & Payment live badges in drawer
+      const drwCart = document.getElementById('drwCartBadge');
+      if (drwCart && typeof cartItems !== 'undefined') {
+        const qty = cartItems.reduce((s, it) => s + (it.quantity || 1), 0);
+        drwCart.textContent = String(qty);
+        drwCart.style.display = qty > 0 ? 'inline-block' : 'none';
+      }
+      const drwPay = document.getElementById('drwPayBadge');
+      if (drwPay) {
+        const pm = localStorage.getItem('aiorder_payment_method') || 'UPI';
+        drwPay.textContent = pm === 'Cash on Delivery' ? 'COD' : (pm.includes('Wallet') ? 'Wallet' : pm);
+      }
+    }
+    window.syncDrawerFooter = syncDrawerFooter;
+
+    function handleDrawerAuthAction() {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem('ai_order_auth_user') || 'null'); } catch { user = null; }
+      closeDrawer();
+      if (user) {
+        localStorage.removeItem('ai_order_auth_token');
+        localStorage.removeItem('ai_order_auth_user');
+        syncDrawerFooter();
+        const hdr = document.getElementById('authHdrBtn');
+        if (hdr) {
+          hdr.textContent = '👤';
+          hdr.title = 'Login / Sign Up';
+          hdr.style.background = '';
+          hdr.style.borderColor = '';
+          hdr.style.color = '';
+        }
+        if (typeof showToast === 'function') showToast('Signed out cleanly!');
+      } else if (typeof openAuthModal === 'function') {
+        openAuthModal();
+      }
+    }
+
+    function openPaymentSheet() {
+      const existing = document.getElementById('paymentOverlay');
+      if (existing) existing.remove();
+      const ov = document.createElement('div');
+      ov.id = 'paymentOverlay';
+      ov.className = 'overlay show';
+      ov.style.zIndex = '95';
+      ov.innerHTML = `
+        <div class="sheet" style="max-width:440px;width:96vw;border-radius:22px 22px 0 0;border:1px solid #232936;background:#0B0D12;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <h2 style="margin:0;color:#F5F7FA;">Payment Methods</h2>
+            <button type="button" class="drw-close" id="pmClose" aria-label="Close">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+          <div style="font-size:12.5px;color:#8B93A7;margin-bottom:8px;">Choose your default payment option manually or by voice. Preview mode — no real money charged.</div>
+          <div id="standalonePayMount"></div>
+          <div class="sheet-actions" style="margin-top:16px;">
+            <button type="button" class="btn-yes" id="pmDone" style="background:#FF7A1A;color:#0B0D12;">Save &amp; Done</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(ov);
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.querySelector('#pmClose').onclick = () => ov.remove();
+      ov.querySelector('#pmDone').onclick = () => {
+        syncDrawerFooter();
+        ov.remove();
+        if (typeof showToast === 'function') showToast(`Saved payment method: ${getSelectedPaymentMethod()}`);
+      };
+      if (typeof renderPaymentPicker === 'function') renderPaymentPicker('standalonePayMount');
+    }
+
     function openDrawer() {
+      syncDrawerFooter();
+      document.body.classList.add('drawer-open');
       document.getElementById('drawerBg').classList.add('show');
+      if (!_drawerHistoryPushed) {
+        try {
+          window.history.pushState({ aiOrderDrawer: true }, '');
+          _drawerHistoryPushed = true;
+        } catch {}
+      }
       loadOrders();
       loadLearned();
     }
 
-    function closeDrawer() {
-      document.getElementById('drawerBg').classList.remove('show');
+    function closeDrawer(fromPopState) {
+      const bg = document.getElementById('drawerBg');
+      if (!bg || !bg.classList.contains('show')) return;
+      bg.classList.remove('show');
+      document.body.classList.remove('drawer-open');
+      if (!fromPopState && _drawerHistoryPushed) {
+        _drawerHistoryPushed = false;
+        try {
+          if (window.history.state && window.history.state.aiOrderDrawer) {
+            window.history.back();
+          }
+        } catch {}
+      } else if (fromPopState) {
+        _drawerHistoryPushed = false;
+      }
     }
+
+    window.addEventListener('popstate', () => {
+      const bg = document.getElementById('drawerBg');
+      if (bg && bg.classList.contains('show')) closeDrawer(true);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDrawer();
+    });
+
+    // Swipe-left gesture to close drawer smoothly
+    (function setupDrawerSwipe() {
+      let startX = 0, startY = 0, tracking = false;
+      const panel = document.getElementById('drawerPanel');
+      if (!panel) return;
+      panel.addEventListener('touchstart', (e) => {
+        if (!document.getElementById('drawerBg').classList.contains('show')) return;
+        const t = e.touches[0];
+        startX = t.clientX;
+        startY = t.clientY;
+        tracking = true;
+      }, { passive: true });
+      panel.addEventListener('touchmove', (e) => {
+        if (!tracking) return;
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = Math.abs(t.clientY - startY);
+        if (dx < -10 && dy < 50) {
+          panel.style.transition = 'none';
+          panel.style.transform = `translateX(${dx}px)`;
+        }
+      }, { passive: true });
+      panel.addEventListener('touchend', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = (e.changedTouches[0]?.clientX || 0) - startX;
+        panel.style.transition = '';
+        panel.style.transform = '';
+        if (dx < -60) closeDrawer();
+      }, { passive: true });
+    })();
 
     function scrollBottom() {
       chatEl.scrollTop = chatEl.scrollHeight;
@@ -2173,9 +2747,10 @@
       else if (raw.includes('card') || raw.includes('debit') || raw.includes('credit') || raw.includes('ಕಾರ್ಡ್') || raw.includes('कार्ड')) norm = 'Card';
       else if (raw.includes('upi') || raw.includes('gpay') || raw.includes('phonepe') || raw.includes('paytm') || raw.includes('bhim')) norm = 'UPI';
       localStorage.setItem('aiorder_payment_method', norm);
-      ['sheetPayMount', 'cartPayMount'].forEach(id => {
+      ['sheetPayMount', 'cartPayMount', 'standalonePayMount'].forEach(id => {
         if (document.getElementById(id)) renderPaymentPicker(id);
       });
+      if (typeof syncDrawerFooter === 'function') syncDrawerFooter();
       if (announce) {
         if (typeof showToast === 'function') showToast(`💳 Payment method: ${norm} (Preview • No real charge)`);
         if (typeof speakText === 'function') {
@@ -3223,6 +3798,7 @@
         badge.textContent = String(totalQty);
         badge.style.display = totalQty > 0 ? 'block' : 'none';
       }
+      if (typeof syncDrawerFooter === 'function') syncDrawerFooter();
     }
 
     function showToast(text) {

@@ -64,9 +64,10 @@
         hdr.style.color = '';
       }
     }
-    if (drw) {
+    if (drw && !drw.classList.contains('drw-account-btn')) {
       drw.textContent = u ? `👤 ${u.name} (Account / Logout)` : '👤 Login / Create Account';
     }
+    if (typeof window.syncDrawerFooter === 'function') window.syncDrawerFooter();
   }
 
   function clearSquadQueryParam() {
