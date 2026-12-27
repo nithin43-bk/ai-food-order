@@ -1,6 +1,6 @@
 /*
  * AI.ORDER — Pro Screens Upgrade Layer
- * Unified Design System: #0B0D12 bg, #151922 surface, #232936 border, #FF7A1A accent, Inter, Lucide outline icons.
+ * Unified Design System: #0B0D12 bg, #151922 surface, #232936 border, #B8F359 accent, Inter, Lucide outline icons.
  * Adds Android Back Button stack, loading/empty/error states, 360px safe layouts & honest demo labels
  * across all side-menu options WITHOUT breaking any existing backend routes or handlers.
  */
@@ -99,7 +99,7 @@
       border: 1px solid #232936; background: #151922; color: #F5F7FA;
       font-family: "Inter", sans-serif; font-size: 14px; outline: none;
     }
-    .pro-input:focus { border-color: #FF7A1A; }
+    .pro-input:focus { border-color: #B8F359; }
     .pro-pills {
       display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap;
       padding-bottom: 2px; scrollbar-width: none;
@@ -114,11 +114,11 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .pro-pill.active {
-      background: rgba(255,122,26,0.14); border-color: #FF7A1A; color: #FF7A1A;
+      background: rgba(184,243,89,0.14); border-color: #B8F359; color: #B8F359;
     }
     .pro-btn {
       border: none; border-radius: 12px; padding: 11px 16px;
-      background: #FF7A1A; color: #0B0D12;
+      background: #B8F359; color: #0B0D12;
       font-family: "Inter", sans-serif; font-size: 14px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
@@ -138,7 +138,7 @@
     }
     .pro-badge {
       font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
-      background: rgba(255,122,26,0.14); color: #FF7A1A; white-space: nowrap;
+      background: rgba(184,243,89,0.14); color: #B8F359; white-space: nowrap;
     }
     .pro-badge.muted { background: #0B0D12; color: #8B93A7; border: 1px solid #232936; }
     .pro-empty {
@@ -160,11 +160,11 @@
     .pro-float-cart {
       position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
       max-width: 560px; margin: 0 auto; z-index: 89;
-      background: #FF7A1A; color: #0B0D12;
+      background: #B8F359; color: #0B0D12;
       border: none; border-radius: 14px; padding: 13px 16px;
       display: flex; align-items: center; justify-content: space-between;
       font-family: "Inter", sans-serif; font-size: 14px; font-weight: 700;
-      box-shadow: 0 12px 30px rgba(255,122,26,0.32); cursor: pointer;
+      box-shadow: 0 12px 30px rgba(184,243,89,0.32); cursor: pointer;
     }
     .pro-item-row {
       display: flex; gap: 10px; align-items: center;
@@ -175,7 +175,7 @@
       width: 60px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #0B0D12;
     }
     .pro-alert {
-      background: rgba(255,122,26,0.12); border: 1px solid #FF7A1A;
+      background: rgba(184,243,89,0.12); border: 1px solid #B8F359;
       border-radius: 12px; padding: 11px 12px; color: #F5F7FA;
       font-size: 12.5px; display: flex; align-items: center; gap: 9px;
     }
@@ -298,7 +298,7 @@
   window.openNewSearchSheet = function (preset) {
     const p = preset || {};
     const scr = openScreen('proSearchScreen', 'New Food Search', `
-      <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Sample Swiggy &amp; Zomato comparison data — not live prices.</div>
+      <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Sample Swiggy &amp; Zomato comparison data — not live prices.</div>
       <div style="display:flex;gap:8px;">
         <input id="psQuery" class="pro-input" placeholder="Search biryani, dosa, pizza, gobi..." value="${esc(p.query || '')}" />
         <button type="button" id="psGo" class="pro-btn" style="padding:0 16px;">${ico('search', 18, '#0B0D12')}</button>
@@ -342,7 +342,7 @@
         ${recents.length ? `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span class="pro-lbl">Recent Searches</span>
-            <button type="button" id="psClearRec" style="border:none;background:none;color:#FF7A1A;font-size:12px;cursor:pointer;">Clear</button>
+            <button type="button" id="psClearRec" style="border:none;background:none;color:#B8F359;font-size:12px;cursor:pointer;">Clear</button>
           </div>
           <div class="pro-pills wrap" style="margin-bottom:10px;">
             ${recents.slice(0, 6).map(r => `<button type="button" class="pro-pill" data-psq="${esc(r)}">${ico('clock', 13)} ${esc(r)}</button>`).join('')}
@@ -369,7 +369,7 @@
       writeJson(RECENT_SEARCH_KEY, rec.slice(0, 8));
       renderRecentAndSuggestions();
 
-      resEl.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Searching sample menus...</div></div>`;
+      resEl.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Searching sample menus...</div></div>`;
       try {
         const res = await fetch('/search-direct', {
           method: 'POST',
@@ -395,7 +395,7 @@
             <div style="flex:1;min-width:0;">
               <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.item_name)}</div>
               <div class="pro-muted" style="font-size:11.5px;">${esc(it.restaurant_name)} • ${esc(it.app)} • ${it.rating}★</div>
-              <div style="font-size:13px;font-weight:700;color:#FF9A4D;">₹${Number(it.total || it.price).toFixed(0)} <span class="pro-muted" style="font-weight:400;font-size:11px;">for ${it.quantity || state.quantity}</span></div>
+              <div style="font-size:13px;font-weight:700;color:#A3E635;">₹${Number(it.total || it.price).toFixed(0)} <span class="pro-muted" style="font-weight:400;font-size:11px;">for ${it.quantity || state.quantity}</span></div>
             </div>
             <button type="button" class="pro-btn sm" data-psadd="${i}">Add</button>
           </div>
@@ -463,7 +463,7 @@
       const prefs = readJson(PREFS_KEY, { diet: 'both', spice: 'medium', max_budget: 300 });
       scr.body.innerHTML = `
         <div class="pro-card" style="display:flex;align-items:center;gap:14px;">
-          <div style="width:52px;height:52px;border-radius:50%;background:rgba(255,122,26,0.14);color:#FF7A1A;font-size:22px;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${esc((user.name || 'U').charAt(0).toUpperCase())}</div>
+          <div style="width:52px;height:52px;border-radius:50%;background:rgba(184,243,89,0.14);color:#B8F359;font-size:22px;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${esc((user.name || 'U').charAt(0).toUpperCase())}</div>
           <div style="min-width:0;flex:1;">
             <div style="font-size:17px;font-weight:700;">${esc(user.name)}</div>
             <div class="pro-muted">${esc(user.email || '')}${user.phone ? ' • ' + esc(user.phone) : ''}</div>
@@ -474,7 +474,7 @@
           <div class="pro-lbl">Saved Addresses</div>
           ${addrs.length ? addrs.map((a, i) => `
             <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#0B0D12;border:1px solid #232936;">
-              ${ico('pin', 16, '#FF7A1A')}
+              ${ico('pin', 16, '#B8F359')}
               <span style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a)}</span>
               <button type="button" class="pro-btn sm sec" data-aset="${i}">Use</button>
               <button type="button" class="pro-icon-btn" style="width:32px;height:32px;" data-adel="${i}">${ico('trash', 15, '#8B93A7')}</button>
@@ -562,14 +562,14 @@
   // ==================== 6. DAILY DEALS (HONEST SAMPLE DATA, EXPIRY, FILTERS) ====================
   window.openDealsSheet = async function () {
     const scr = openScreen('proDealsScreen', 'Daily Deals', `
-      <div class="pro-demo">${ico('flame', 15, '#FF7A1A')} Sample discounts from demo menu data — not live offers.</div>
+      <div class="pro-demo">${ico('flame', 15, '#B8F359')} Sample discounts from demo menu data — not live offers.</div>
       <div class="pro-pills" id="dlFilters">
         <button type="button" class="pro-pill active" data-df="all">All Deals</button>
         <button type="button" class="pro-pill" data-df="veg">${ico('leaf', 13)} Veg</button>
         <button type="button" class="pro-pill" data-df="under200">Under ₹200</button>
         <button type="button" class="pro-pill" data-df="high">Top Savings</button>
       </div>
-      <div id="dlList" style="display:flex;flex-direction:column;gap:8px;"><div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Loading sample deals...</div></div></div>
+      <div id="dlList" style="display:flex;flex-direction:column;gap:8px;"><div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Loading sample deals...</div></div></div>
     `);
     let allDeals = [];
     let filter = 'all';
@@ -594,7 +594,7 @@
             </div>
             <div class="pro-muted" style="font-size:11.5px;">${esc(it.restaurant_name)} • ${esc(it.app)} • ${it.rating}★</div>
             <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-              <strong style="color:#FF9A4D;font-size:13px;">₹${Math.max(0, Number(it.price) - Number(it.discount)).toFixed(0)}</strong>
+              <strong style="color:#A3E635;font-size:13px;">₹${Math.max(0, Number(it.price) - Number(it.discount)).toFixed(0)}</strong>
               <span class="pro-muted" style="text-decoration:line-through;font-size:11.5px;">₹${Number(it.price).toFixed(0)}</span>
               <span class="pro-muted" style="font-size:10.5px;">Ends 11:59 PM (demo)</span>
             </div>
@@ -627,7 +627,7 @@
 
   // ==================== 7. BUDGET TRACKER (MONTHLY LIMIT, 80% ALERT, WEEKLY SVG CHART) ====================
   window.openBudgetTrackerSheet = async function () {
-    const scr = openScreen('proBudgetScreen', 'Food Budget Tracker', `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Calculating spending...</div></div>`);
+    const scr = openScreen('proBudgetScreen', 'Food Budget Tracker', `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Calculating spending...</div></div>`);
     let orders = getOrderHistoryLocal();
     try {
       const res = await fetch('/orders');
@@ -651,19 +651,19 @@
       const limit = Math.max(200, Number(localStorage.getItem('monthly_food_budget') || 3000));
       const pct = Math.min(100, Math.round((spent * 100) / limit));
       const rem = limit - spent;
-      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#FF7A1A' : '#FF9A4D');
+      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#B8F359' : '#A3E635');
 
       scr.body.innerHTML = `
-        <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Tracked from your demo orders stored on this device.</div>
+        <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Tracked from your demo orders stored on this device.</div>
         ${pct >= 80 ? `
           <div class="pro-alert">
-            ${ico('alert', 18, '#FF7A1A')}
+            ${ico('alert', 18, '#B8F359')}
             <div style="flex:1;"><strong>${pct >= 100 ? 'Budget Limit Reached!' : '80% Budget Alert'}</strong><div class="pro-muted">You've used ${pct}% of ₹${limit}. Check Daily Deals to save.</div></div>
             <button type="button" class="pro-btn sm" id="btDeals">Deals</button>
           </div>` : ''}
         <div class="pro-card">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <span style="font-size:26px;font-weight:700;color:#FF9A4D;">₹${spent.toFixed(0)}</span>
+            <span style="font-size:26px;font-weight:700;color:#A3E635;">₹${spent.toFixed(0)}</span>
             <span class="pro-muted">of ₹${limit} (${pct}%)</span>
           </div>
           <div style="height:10px;border-radius:999px;background:#0B0D12;margin:12px 0;overflow:hidden;border:1px solid #232936;">
@@ -679,7 +679,7 @@
               const bh = Math.max(4, Math.round((val / maxW) * 76));
               const x = i * 40 + 8;
               return `
-                <rect x="${x}" y="${84 - bh}" width="24" height="${bh}" rx="6" fill="${val > 0 ? '#FF7A1A' : '#232936'}" />
+                <rect x="${x}" y="${84 - bh}" width="24" height="${bh}" rx="6" fill="${val > 0 ? '#B8F359' : '#232936'}" />
                 <text x="${x + 12}" y="102" text-anchor="middle" fill="#8B93A7" font-size="10" font-family="Inter,sans-serif">${days[i]}</text>
               `;
             }).join('')}
@@ -709,7 +709,7 @@
   // ==================== 8. AI FOOD DIGITAL TWIN (EDITABLE PROFILE + "WHY THIS DISH") ====================
   window.openDigitalTwin = function (initialTab = 'profile') {
     const scr = openScreen('proTwinScreen', 'AI Food Digital Twin', `
-      <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Personalized using your sample choices &amp; preferences.</div>
+      <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Personalized using your sample choices &amp; preferences.</div>
       <div class="pro-pills" id="dtTabBar">
         <button type="button" class="pro-pill active" data-dtt="profile">Taste Profile</button>
         <button type="button" class="pro-pill" data-dtt="recs">Matches &amp; Why</button>
@@ -757,7 +757,7 @@
 
     async function loadMatches() {
       const p = readJson(PREFS_KEY, { diet: 'both', spice: 'medium', max_budget: 300, goal: 'balanced' });
-      content.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Building your Digital Twin matches...</div></div>`;
+      content.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Building your Digital Twin matches...</div></div>`;
       try {
         const res = await fetch('/digital-twin/profile', {
           method: 'POST',
@@ -777,7 +777,7 @@
         }
         content.innerHTML = `
           <div class="pro-card">
-            <div style="font-size:16px;font-weight:700;color:#FF7A1A;">${esc(data.persona || 'Smart Foodie')}</div>
+            <div style="font-size:16px;font-weight:700;color:#B8F359;">${esc(data.persona || 'Smart Foodie')}</div>
             <div class="pro-muted" style="margin-top:4px;">${esc(data.summary || 'Matched to your taste & budget profile.')}</div>
           </div>
           ${recs.slice(0, 8).map((r, i) => `
@@ -791,7 +791,7 @@
                 <button type="button" class="pro-btn sm" data-dadd="${i}">Add</button>
               </div>
               <div class="pro-muted" style="font-size:11.5px;background:#0B0D12;padding:7px 10px;border-radius:8px;border:1px solid #232936;">
-                <strong style="color:#FF9A4D;">Why this dish:</strong> ${esc(r.why || (r.price <= p.max_budget ? `Fits under your ₹${p.max_budget} budget (${p.spice} preference)` : `Top-rated match for your ${p.diet} profile`))}
+                <strong style="color:#A3E635;">Why this dish:</strong> ${esc(r.why || (r.price <= p.max_budget ? `Fits under your ₹${p.max_budget} budget (${p.spice} preference)` : `Top-rated match for your ${p.diet} profile`))}
               </div>
             </div>
           `).join('')}
@@ -809,10 +809,10 @@
 
   // ==================== 10. RESTAURANTS & REVIEWS (SEARCH, SORT, FILTERS, BREAKDOWN, ADD REVIEW) ====================
   window.openRestaurantInfoSheet = async function (name = '', app = '') {
-    const scr = openScreen('proRestScreen', name ? name : 'Restaurants & Reviews', `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Loading restaurants...</div></div>`);
+    const scr = openScreen('proRestScreen', name ? name : 'Restaurants & Reviews', `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Loading restaurants...</div></div>`);
 
     async function showDetail(rName, rApp) {
-      scr.body.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Loading reviews...</div></div>`;
+      scr.body.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Loading reviews...</div></div>`;
       try {
         const res = await fetch(`/restaurant/info?name=${encodeURIComponent(rName)}${rApp ? `&app=${encodeURIComponent(rApp)}` : ''}`);
         const d = await res.json();
@@ -824,7 +824,7 @@
           return { st, cnt, pct };
         });
         scr.body.innerHTML = `
-          <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Sample restaurant profile &amp; demo reviews.</div>
+          <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Sample restaurant profile &amp; demo reviews.</div>
           <button type="button" class="pro-btn sm sec" id="rrBackAll" style="align-self:flex-start;">${ico('back', 15)} All Restaurants</button>
           <div class="pro-card">
             <div style="font-size:18px;font-weight:700;">${esc(r.restaurant_name || rName)}</div>
@@ -835,7 +835,7 @@
             ${breakdown.map(b => `
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
                 <span style="width:26px;">${b.st}★</span>
-                <div style="flex:1;height:7px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:#FF7A1A;"></div></div>
+                <div style="flex:1;height:7px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:#B8F359;"></div></div>
                 <span class="pro-muted" style="width:28px;text-align:right;">${b.pct}%</span>
               </div>
             `).join('')}
@@ -855,7 +855,7 @@
           <div class="pro-lbl">Recent Reviews (${reviews.length})</div>
           ${reviews.length ? reviews.map(rv => `
             <div class="pro-card">
-              <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${esc(rv.user_name || 'Guest')}</strong><span style="color:#FF7A1A;">${rv.food_rating || 5}★</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${esc(rv.user_name || 'Guest')}</strong><span style="color:#B8F359;">${rv.food_rating || 5}★</span></div>
               <div class="pro-muted" style="margin-top:4px;">${esc(rv.comment || 'Great taste!')}</div>
             </div>
           `).join('') : '<div class="pro-muted">No reviews yet — be the first!</div>'}
@@ -902,7 +902,7 @@
         return;
       }
       scr.body.innerHTML = `
-        <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Sample Swiggy &amp; Zomato restaurant directory.</div>
+        <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Sample Swiggy &amp; Zomato restaurant directory.</div>
         <input id="rlQ" class="pro-input" placeholder="Search restaurants..." />
         <div class="pro-pills">
           <button type="button" class="pro-pill active" data-rso="rating">Top Rated</button>
@@ -924,7 +924,7 @@
         else rows.sort((a, b) => String(a.restaurant_name).localeCompare(String(b.restaurant_name)));
         listEl.innerHTML = rows.length ? rows.map((r, i) => `
           <button type="button" class="pro-item-row" data-rpick="${i}" style="text-align:left;cursor:pointer;color:#F5F7FA;">
-            <div style="width:42px;height:42px;border-radius:12px;background:rgba(255,122,26,0.14);color:#FF7A1A;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${Number(r.rating || 4).toFixed(1)}</div>
+            <div style="width:42px;height:42px;border-radius:12px;background:rgba(184,243,89,0.14);color:#B8F359;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${Number(r.rating || 4).toFixed(1)}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.restaurant_name)}</div>
               <div class="pro-muted" style="font-size:11.5px;">${esc(r.app)} • ${esc(r.area || 'Bengaluru')} • ${r.delivery_time_mins || 25}m</div>
@@ -988,14 +988,14 @@
         `).join('') : `<div class="pro-empty">${ico('bookmark', 26)}<div>No saved results yet.</div></div>`;
         return;
       }
-      content.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#FF7A1A')}<div>Running step analysis...</div></div>`;
+      content.innerHTML = `<div class="pro-empty">${ico('refresh', 24, '#B8F359')}<div>Running step analysis...</div></div>`;
       try {
         if (step === 'timing') {
           const d = await (await fetch('/timing-advisor?weather=clear')).json();
           content.innerHTML = `
             <div class="pro-card">
               <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(d.verdict)}</strong><span class="pro-badge">${d.pressure_index}/100</span></div>
-              <div style="height:8px;border-radius:999px;background:#0B0D12;margin:10px 0;overflow:hidden;"><div style="width:${d.pressure_index}%;height:100%;background:#FF7A1A;"></div></div>
+              <div style="height:8px;border-radius:999px;background:#0B0D12;margin:10px 0;overflow:hidden;"><div style="width:${d.pressure_index}%;height:100%;background:#B8F359;"></div></div>
               <div class="pro-muted">${esc(d.advice)}</div>
               <div class="pro-muted" style="margin-top:6px;font-size:11px;">Simulated kitchen load (${d.open_restaurants}/${d.total_restaurants} open in sample data).</div>
             </div>
@@ -1012,12 +1012,12 @@
           const axesArr = Array.isArray(d.axes) ? d.axes : [];
           content.innerHTML = `
             <div class="pro-card">
-              <strong style="color:#FF7A1A;">${esc(d.persona || 'Balanced Foodie')}</strong>
+              <strong style="color:#B8F359;">${esc(d.persona || 'Balanced Foodie')}</strong>
               <div class="pro-muted" style="font-size:11.5px;margin-top:2px;">${esc(d.tagline || '')}</div>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
                 ${axesArr.map(a => `
                   <div style="font-size:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${esc(a.label)}</span><span>${Number(a.score)}/100</span></div>
-                  <div style="height:6px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${Math.min(100, Number(a.score))}%;height:100%;background:#FF7A1A;"></div></div></div>
+                  <div style="height:6px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${Math.min(100, Number(a.score))}%;height:100%;background:#B8F359;"></div></div></div>
                 `).join('') || '<div class="pro-muted">Order a few demo dishes to build richer Taste DNA!</div>'}
               </div>
             </div>
@@ -1038,9 +1038,9 @@
             <div class="pro-card">
               <strong>${esc(d.dish || defaultDish)}</strong>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;">
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#FF7A1A;">${kcal}</strong><div class="pro-muted" style="font-size:11px;">kcal</div></div>
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#FF7A1A;">${walkM}m</strong><div class="pro-muted" style="font-size:11px;">walk</div></div>
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#FF7A1A;">${esc(ecoG)}</strong><div class="pro-muted" style="font-size:11px;">eco grade</div></div>
+                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${kcal}</strong><div class="pro-muted" style="font-size:11px;">kcal</div></div>
+                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${walkM}m</strong><div class="pro-muted" style="font-size:11px;">walk</div></div>
+                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${esc(ecoG)}</strong><div class="pro-muted" style="font-size:11px;">eco grade</div></div>
               </div>
               ${swap ? `<div class="pro-muted" style="margin-top:10px;">Lighter swap: <strong style="color:#F5F7FA;">${esc(swap.item_name || swap.dish || swap)}</strong></div>` : ''}
             </div>
@@ -1061,7 +1061,7 @@
   // ==================== 12. FULL MENU (EXACT CATEGORY COUNT, STICKY TABS, VEG TOGGLE, FLOATING CART BAR) ====================
   window.openMenuBrowser = async function (initialCategory = 'All') {
     const scr = openScreen('proMenuScreen', 'Full Menu', `
-      <div class="pro-demo">${ico('sparkles', 15, '#FF7A1A')} Sample demo menu across Swiggy &amp; Zomato references.</div>
+      <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Sample demo menu across Swiggy &amp; Zomato references.</div>
       <div style="display:flex;gap:8px;align-items:center;">
         <input id="pmSearch" class="pro-input" placeholder="Search dishes..." />
         <button type="button" id="pmVegBtn" class="pro-pill" style="padding:10px 12px;">${ico('leaf', 14)} Veg</button>
@@ -1118,7 +1118,7 @@
           <div style="flex:1;min-width:0;">
             <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.item_name)}</div>
             <div class="pro-muted" style="font-size:11.5px;">${esc(it.category)} • ${esc(it.restaurant_name)} [${esc(it.app)}]</div>
-            <div style="color:#FF9A4D;font-weight:700;font-size:13px;">₹${Number(it.price || 0).toFixed(0)}</div>
+            <div style="color:#A3E635;font-weight:700;font-size:13px;">₹${Number(it.price || 0).toFixed(0)}</div>
           </div>
           <button type="button" class="pro-btn sm" data-pmadd="${i}">Add</button>
         </div>
@@ -1182,12 +1182,12 @@
       <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
         <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
         ${[
-          ['dark', 'Dark', '#0B0D12 background • #FF7A1A orange accent (default)'],
-          ['light', 'Light', '#F7F8FA background • #B84A00 accessible orange links'],
+          ['dark', 'Dark', '#0D0916 background • #5B20B6 violet & #B8F359 lime (default)'],
+          ['light', 'Light', '#F6F4FB background • #5B20B6 violet links & #B8F359 buttons'],
           ['system', 'System', 'Follows your phone or browser appearance automatically'],
         ].map(([k, title, desc]) => `
-          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur===k?'#FF7A1A':'var(--border)'};background:${cur===k?'var(--accent-soft)':'var(--surface)'};">
-            <div style="width:24px;height:24px;border-radius:50%;background:${k==='light'?'#F7F8FA':(k==='dark'?'#0B0D12':'linear-gradient(135deg,#0B0D12 50%,#F7F8FA 50%)')};border:2px solid #FF7A1A;flex-shrink:0;"></div>
+          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur===k?'#B8F359':'var(--border)'};background:${cur===k?'var(--accent-soft)':'var(--surface)'};">
+            <div style="width:24px;height:24px;border-radius:50%;background:${k==='light'?'#F7F8FA':(k==='dark'?'#0B0D12':'linear-gradient(135deg,#0B0D12 50%,#F7F8FA 50%)')};border:2px solid #B8F359;flex-shrink:0;"></div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:15px;font-weight:600;color:var(--text);">${title}</div>
               <div class="pro-muted" style="font-size:12px;">${desc}</div>

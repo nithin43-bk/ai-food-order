@@ -75,14 +75,14 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#090C11"));
-        window.setNavigationBarColor(Color.parseColor("#090C11"));
+        window.setStatusBarColor(Color.parseColor("#0D0916"));
+        window.setNavigationBarColor(Color.parseColor("#0D0916"));
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#090C11"));
+        root.setBackgroundColor(Color.parseColor("#0D0916"));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#090C11"));
+        webView.setBackgroundColor(Color.parseColor("#0D0916"));
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
         splashOverlay = new LinearLayout(this);
         splashOverlay.setOrientation(LinearLayout.VERTICAL);
         splashOverlay.setGravity(Gravity.CENTER);
-        splashOverlay.setBackgroundColor(Color.parseColor("#090C11"));
+        splashOverlay.setBackgroundColor(Color.parseColor("#0D0916"));
         splashOverlay.setPadding(dp(28), dp(28), dp(28), dp(28));
 
         ImageView logo = new ImageView(this);
@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
 
         TextView tag = new TextView(this);
         tag.setText("Order Smart... Eat Happy...");
-        tag.setTextColor(Color.parseColor("#D4AF37"));
+        tag.setTextColor(Color.parseColor("#B8F359"));
         tag.setTextSize(13);
         tag.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tagLp = new LinearLayout.LayoutParams(
@@ -177,7 +177,7 @@ public class MainActivity extends Activity {
         errorOverlay = new LinearLayout(this);
         errorOverlay.setOrientation(LinearLayout.VERTICAL);
         errorOverlay.setGravity(Gravity.CENTER);
-        errorOverlay.setBackgroundColor(Color.parseColor("#090C11"));
+        errorOverlay.setBackgroundColor(Color.parseColor("#0D0916"));
         errorOverlay.setPadding(dp(32), dp(32), dp(32), dp(32));
         errorOverlay.setVisibility(View.GONE);
 
@@ -209,11 +209,11 @@ public class MainActivity extends Activity {
         Button retryBtn = new Button(this);
         retryBtn.setText("Retry");
         retryBtn.setAllCaps(false);
-        retryBtn.setTextColor(Color.parseColor("#090C11"));
+        retryBtn.setTextColor(Color.parseColor("#0D0916"));
         retryBtn.setTextSize(15);
         retryBtn.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#D4AF37"));
+        bg.setColor(Color.parseColor("#B8F359"));
         bg.setCornerRadius(dp(14));
         retryBtn.setBackground(bg);
         retryBtn.setPadding(dp(36), dp(12), dp(36), dp(12));
