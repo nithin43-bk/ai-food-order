@@ -302,13 +302,16 @@ def _extract_budget_and_target(text: str) -> tuple[Optional[float], Optional[flo
     low = text.lower()
 
     m_under = re.search(
-        r"(?:under|below|within|less than|max|budget|olage|ಒಳಗೆ|के अंदर|లోపు|க்குள்)\s*(?:rs\.?|₹|inr)?\s*(\d{2,5})",
+        r"(?:under|below|within|less than|max|budget|olage|ಒಳಗೆ|के अंदर|లోపు|க்குள்)\s*(?:rs\.?|₹|inr|rupees|bucks)?\s*(\d{2,5})",
         low,
     )
     if m_under:
         budget = float(m_under.group(1))
     else:
-        m_olage = re.search(r"(?:rs\.?|₹)?\s*(\d{2,5})\s*(?:olage|ಒಳಗೆ|ke andar|के अंदर|only|budget|under|below)", low)
+        m_olage = re.search(
+            r"(?:rs\.?|₹)?\s*(\d{2,5})\s*(?:rupees|rs\.?|₹|bucks|inr|ರೂಪಾಯಿ|रुपये)?\s*(?:olage|ಒಳಗೆ|ke andar|के अंदर|only|budget|under|below|max|within)",
+            low,
+        )
         if m_olage:
             budget = float(m_olage.group(1))
 
@@ -329,14 +332,18 @@ def _extract_budget_and_target(text: str) -> tuple[Optional[float], Optional[flo
 
 def _extract_spice(text: str) -> Optional[str]:
     low = text.lower()
-    if any(w in low for w in ("extra spicy", "super spicy", "very spicy", "jasti khara", "tuumba khara")):
-        return "extra spicy"
-    if any(w in low for w in ("spicy", "khara", "teekha", "hot", "masaledar")) or "ಖಾರ" in text or "तीखा" in text:
-        return "spicy"
-    if any(w in low for w in ("less spicy", "mild", "no spice", "sweet", "soft")) or "ಕಡಿಮೆ ಖಾರ" in text:
+    # Check mild / less spicy FIRST so "spicy kammi" / "less spicy" is never misread as "spicy"!
+    if (
+        any(w in low for w in ("less spicy", "mild", "no spice", "low spice", "not spicy", "spicy kammi", "khara kammi", "spice kammi", "kam teekha", "kam mirchi", "kam spice", "sweet", "soft"))
+        or any(k in text for k in ("ಕಡಿಮೆ ಖಾರ", "ಖಾರ ಕಡಿಮೆ", "कम तीखा", "तीखा कम"))
+    ):
         return "mild"
+    if any(w in low for w in ("extra spicy", "super spicy", "very spicy", "jasti khara", "tuumba khara", "bahut teekha")) or "ಜಾಸ್ತಿ ಖಾರ" in text or "बहुत तीखा" in text:
+        return "extra spicy"
     if "medium spicy" in low or "medium spice" in low:
         return "medium"
+    if any(w in low for w in ("spicy", "khara", "teekha", "hot", "masaledar")) or "ಖಾರ" in text or "तीखा" in text:
+        return "spicy"
     return None
 
 
@@ -448,6 +455,12 @@ class NitaBrain:
         if stripped:
             stripped = normalize_command_typos(stripped)
         lang = detect_voice_language(stripped or raw_text, hint=language_hint or ctx.preferred_language)
+        low_detect = (stripped or raw_text).lower()
+        if not language_hint and lang == "english":
+            if re.search(r"\b(?:mera|kahan|kaha|hai|mujhe|chahiye|kitna|hatao|dikhao|khali|batao|karo|andar)\b", low_detect):
+                lang = "hindi"
+            elif re.search(r"\b(?:eradu|ondu|olage|beku|ellide|yellide|kammi|torsu|torisu|adralli|nanna|maadu|madu|irodu|sigutte)\b", low_detect):
+                lang = "kanglish"
         speech_lang = LANG_TO_BCP47.get(lang, "en-IN")
         low = stripped.lower().strip()
 
@@ -571,8 +584,11 @@ class NitaBrain:
             plan.append({"tool": "show_order_history", "args": {"current_only": "current" in low}})
             return {"intent": "show_order_history", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        # ── ORDER TRACKING (supports English, Kannada & Kanglish — skip 'budget tracker'!) ──
-        if "budget tracker" not in low and any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ಟ್ರ್ಯಾಕ್", "ಎಲ್ಲಿದೆ")):
+        # ── ORDER TRACKING (EN / KN / Kanglish / HI) — skip 'budget tracker'! ──
+        if "budget tracker" not in low and (
+            any(w in low for w in ("track", "where is my food", "where is my order", "delivery status", "delivery boy", "rider", "live status", "ellide", "yellide", "kahan hai", "kaha hai", "ಟ್ರ್ಯಾಕ್", "ಎಲ್ಲಿದೆ", "कहाँ", "कहा"))
+            and (any(w in low for w in ("order", "food", "delivery", "rider", "track", "status", "ಟ್ರ್ಯಾಕ್", "ಆರ್ಡರ್", "ऑर्डर")) or "ellide" in low or "yellide" in low or "ಎಲ್ಲಿದೆ" in stripped)
+        ):
             plan.append({"tool": "track_order", "args": {}})
             return {"intent": "track_order", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
@@ -582,22 +598,41 @@ class NitaBrain:
             return {"intent": "expense_analysis", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
         # ── CART CLEAR / CANCEL / REMOVE / QTY / SHOW / TOTAL / CHECKOUT ──
-        if re.search(r"\b(?:clear|empty|delete all)\b", low) and any(w in low for w in ("cart", "bag", "basket", "everything", "all")):
+        if re.search(r"\b(?:clear|empty|delete all|khali)\b", low) and any(w in low for w in ("cart", "bag", "basket", "everything", "all")) or any(k in stripped for k in ("ಕಾರ್ಟ್ ಖಾಲಿ", "कार्ट खाली", "कार्ट साफ")):
             plan.append({"tool": "clear_cart", "args": {}})
             return {"intent": "clear_cart", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        if re.search(r"\b(?:cancel|remove|delete|drop)\b", low) and any(w in low for w in ("cart", "item", "burger", "pizza", "biryani", "coffee", "order", "last", "it", "this")):
+        if (
+            (re.search(r"\b(?:cancel|remove|delete|drop|tegi|tegedu|hatao|hatado|nikalo)\b", low) or any(k in stripped for k in ("ತೆಗೆ", "ಹಾಕಬೇಡಿ", "हटाओ", "निकालो")))
+            and (dishes or any(w in low for w in ("cart", "item", "burger", "pizza", "biryani", "coffee", "order", "last", "it", "this", "adralli", "adrali", "isme", "usme", "ondu", "one", "ek")) or any(k in stripped for k in ("ತೆಗೆ", "हटाओ", "निकालो")))
+        ):
             target_dish = dishes[0]["dish"] if dishes else None
+            # "Adralli ondu remove maadu" -> decrement by 1 instead of wiping whole line when qty > 1!
+            is_one_unit = bool(re.search(r"\b(?:ondu|one|1|ek|ಒಂದು|एक)\b", low)) and any(w in low for w in ("adralli", "adrali", "isme", "usme", "of", "from", "ಒಂದು", "remove", "hatao", "tegi"))
+            if is_one_unit and any(w in low for w in ("adralli", "adrali", "isme", "usme")):
+                plan.append({"tool": "update_cart_qty", "args": {"delta": -1, "dish": target_dish}})
+                return {"intent": "decrease_qty", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
             plan.append({"tool": "remove_from_cart", "args": {"dish": target_dish}})
             return {"intent": "remove_from_cart", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        if any(w in low for w in ("increase quantity", "increase qty", "add one more", "plus one", "more of")):
+        if any(w in low for w in ("increase quantity", "increase qty", "add one more", "plus one", "more of", "innu ondu", "ek aur")):
             plan.append({"tool": "update_cart_qty", "args": {"delta": 1, "dish": dishes[0]["dish"] if dishes else None}})
             return {"intent": "increase_qty", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        if any(w in low for w in ("decrease quantity", "decrease qty", "reduce quantity", "minus one", "one less")):
+        if any(w in low for w in ("decrease quantity", "decrease qty", "reduce quantity", "minus one", "one less", "ondu kammi", "ek kam")):
             plan.append({"tool": "update_cart_qty", "args": {"delta": -1, "dish": dishes[0]["dish"] if dishes else None}})
             return {"intent": "decrease_qty", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
+        # ── SHORT / AMBIGUOUS REQUEST -> Ask 1 short question instead of guessing! ──
+        if re.fullmatch(r"(?:order|add|remove|buy|want|beku|chahiye|order food|order something|kuch order karo|enaadru order madu)\s*[.!?]?", low) and not ctx.last_dish:
+            return {
+                "intent": "clarify_request",
+                "had_wake": had_wake,
+                "language": lang,
+                "speech_lang": speech_lang,
+                "entities": entities,
+                "plan": [],
+            }
 
         if any(w in low for w in ("checkout", "place order", "place my order", "confirm order", "proceed to checkout")):
             plan.append({"tool": "checkout_request", "args": {}})
@@ -616,10 +651,17 @@ class NitaBrain:
             plan.append({"tool": "settings_control", "args": {"raw": stripped}})
             return {"intent": "settings_control", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        # ── FOLLOW-UP CUSTOMIZATION ("make it spicy", "make it mild") ──
-        if spice and not dishes and not restaurant and ctx.last_item:
+        # ── FOLLOW-UP CUSTOMIZATION ("make it spicy", "spicy kammi irodu torsu") ──
+        if spice and not dishes and not restaurant and (ctx.last_item or ctx.last_dish):
+            if any(w in low for w in ("show", "torsu", "torisu", "dikhao", "find", "irodu", "ತೋರಿಸಿ")):
+                plan.append({"tool": "search_food", "args": {"dish": ctx.last_dish, "quantity": qty_global, "budget": budget, "spice": spice, "veg_only": veg_only, "auto_add": False}})
+                return {"intent": "search_food", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
             plan.append({"tool": "customize_last", "args": {"spice": spice}})
             return {"intent": "customize_last", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
+
+        # Spice-only filter with no prior dish -> ask one short clarifying question
+        if spice and not dishes and not restaurant and not ctx.last_dish:
+            return {"intent": "clarify_request", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": []}
 
         # ── RECIPE / PREPARATION ──
         if any(w in low for w in ("recipe", "how to make", "how is", "prepared", "ingredients", "cook", "hege mad", "ಹೇಗೆ ಮಾಡ")):
@@ -990,8 +1032,16 @@ class NitaOrchestrator:
                     idx = i
                     break
         new_q = max(0, int(cart[idx].get("quantity") or 1) + delta)
+        name = cart[idx].get("item_name", "item")
         state["cart_actions"].append({"type": "set_qty", "index": idx, "quantity": new_q})
-        return {"summary": f"Updated {cart[idx].get('item_name', 'item')} quantity to {new_q}."}
+        lang = state["ctx"].preferred_language
+        if lang == "kannada":
+            return {"summary": f"{name} ಪ್ರಮಾಣ ಈಗ {new_q}."}
+        if lang == "kanglish":
+            return {"summary": f"{name} quantity eega {new_q} aytu."}
+        if lang == "hindi":
+            return {"summary": f"{name} की मात्रा अब {new_q} हो गई।"}
+        return {"summary": f"Updated {name} quantity to {new_q}."}
 
     def _tool_show_cart(self, args: dict, state: dict) -> dict:
         state["ui_actions"].append({"type": "open_cart"})
@@ -1047,9 +1097,23 @@ class NitaOrchestrator:
                 check_time=state.get("check_time"),
             )
             state["ui_actions"].append({"type": "open_tracking"})
+            lang = state["ctx"].preferred_language
+            if lang == "kannada":
+                return {"tracking": tr, "summary": f"ಆರ್ಡರ್ {tr['order_id']}: {tr['stage_label']}. ಸುಮಾರು {tr['eta_mins']} ನಿಮಿಷದಲ್ಲಿ ತಲುಪುತ್ತದೆ (ಡೆಮೊ)."}
+            if lang == "kanglish":
+                return {"tracking": tr, "summary": f"Order {tr['order_id']} {tr['stage_label']}! ETA ~{tr['eta_mins']}m, Rider: {tr['delivery_partner']['name']} (demo)."}
+            if lang == "hindi":
+                return {"tracking": tr, "summary": f"ऑर्डर {tr['order_id']}: {tr['stage_label']}। लगभग {tr['eta_mins']} मिनट में पहुंचेगा (डेमो)।"}
             return {"tracking": tr, "summary": f"Order {tr['order_id']}: {tr['stage_label']} (ETA ~{tr['eta_mins']}m, Rider: {tr['delivery_partner']['name']})."}
         state["ui_actions"].append({"type": "open_tracking"})
-        return {"summary": "No active order yet — place an order to start live tracking."}
+        lang = state["ctx"].preferred_language
+        if lang == "kannada":
+            return {"summary": "ಈಗ ಯಾವುದೇ ಸಕ್ರಿಯ ಆರ್ಡರ್ ಇಲ್ಲ. ಮೊದಲು ಡೆಮೊ ಆರ್ಡರ್ ಮಾಡಿ."}
+        if lang == "kanglish":
+            return {"summary": "Eega active order illa maga. Modalu ondu order madi!"}
+        if lang == "hindi":
+            return {"summary": "अभी कोई एक्टिव ऑर्डर नहीं है। पहले ऑर्डर करें।"}
+        return {"summary": "No active order yet — place a demo order to start live tracking."}
 
     def _tool_repeat_last_order(self, args: dict, state: dict) -> dict:
         orders = state.get("orders") or []
@@ -1240,7 +1304,14 @@ class NitaOrchestrator:
         })
 
         if not plan:
-            msg = "Sorry, I couldn't understand that clearly. Try saying: 'Hello Tara, open games' or 'Find chicken biryani under ₹300'."
+            if lang == "kannada":
+                msg = "ಯಾವ ತಿಂಡಿ ಬೇಕು? ಉದಾಹರಣೆಗೆ: 'ಎರಡು ಚಿಕನ್ ಬಿರಿಯಾನಿ 400 ಒಳಗೆ' ಎಂದು ಹೇಳಿ."
+            elif lang == "kanglish":
+                msg = "Yava dish beku? Example: 'Eradu chicken biryani 400 rupees olage' antha heli."
+            elif lang == "hindi":
+                msg = "कौन सा खाना चाहिए? जैसे बोलें: 'दो चिकन बिरयानी 400 के अंदर'।"
+            else:
+                msg = "Which dish would you like? Try: 'Two chicken biryani under ₹400'."
             return {
                 "assistant": "TARA",
                 "command": clean,
@@ -1290,13 +1361,33 @@ class NitaOrchestrator:
             perm = PermissionManager.check(tool_name, user_confirmed=confirmed_flag)
             if not perm["allowed"]:
                 requires_confirmation = True
-                confirmation_prompt = perm["reason"]
-                ctx.pending_action = {"tool": tool_name, "args": tool_args, "reason": perm["reason"]}
+                reason = perm["reason"]
+                # Read back live cart count & exact sample total before confirming checkout/clear!
+                if tool_name in ("checkout_request", "clear_cart") and state["cart_items"]:
+                    c_qty = sum(max(1, int(c.get("quantity") or 1)) for c in state["cart_items"])
+                    c_tot = 0.0
+                    for c in state["cart_items"]:
+                        q = max(1, int(c.get("quantity") or 1))
+                        sub = float(c.get("price") or 0) * q
+                        tax = round(sub * float(c.get("tax_percent") or 0) / 100.0, 2)
+                        c_tot += max(0.0, round(sub + float(c.get("delivery_fee") or 0) + tax - float(c.get("discount") or 0), 2))
+                    c_tot = round(c_tot, 2)
+                    act_word = "place this demo order" if tool_name == "checkout_request" else "clear your cart"
+                    if lang == "kannada":
+                        reason = f"ಕಾರ್ಟ್‌ನಲ್ಲಿ {c_qty} ಐಟಮ್ ಇದೆ, ಒಟ್ಟು ₹{c_tot:.0f}. ದೃಢೀಕರಿಸಲು 'ಹೌದು' ಹೇಳಿ (ನಿಜವಾದ ಪೇಮೆಂಟ್ ಇಲ್ಲ)."
+                    elif lang == "kanglish":
+                        reason = f"Cart alli {c_qty} item ide, total ₹{c_tot:.0f}. Confirm madoke 'Yes' heli (no real payment)."
+                    elif lang == "hindi":
+                        reason = f"कार्ट में {c_qty} आइटम हैं, कुल ₹{c_tot:.0f}। कन्फर्म करने के लिए 'हाँ' बोलें (असली पेमेंट नहीं)।"
+                    else:
+                        reason = f"Your cart has {c_qty} item(s), total ₹{c_tot:.0f}. Say 'Yes' to {act_word} (demo, no real payment)."
+                confirmation_prompt = reason
+                ctx.pending_action = {"tool": tool_name, "args": tool_args, "reason": reason}
                 steps_executed.append({
                     "tool": tool_name,
                     "status": "awaiting_confirmation",
                     "verified": True,
-                    "summary": perm["reason"],
+                    "summary": reason,
                 })
                 continue
 

@@ -1098,90 +1098,113 @@
     }
     .swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
 
-    /* ==================== NITA AI ORB & AUTONOMOUS AGENT STUDIO ==================== */
+    /* ==================== TARA ORANGE BOTTOM SHEET ==================== */
     @keyframes nitaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes nitaPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(56,189,248,0.45), 0 0 60px rgba(139,92,246,0.25); } 50% { transform: scale(1.07); box-shadow: 0 0 44px rgba(56,189,248,0.75), 0 0 90px rgba(139,92,246,0.45); } }
-    @keyframes nitaListen { 0%, 100% { transform: scale(1); box-shadow: 0 0 36px rgba(16,185,129,0.6), 0 0 80px rgba(56,189,248,0.4); } 50% { transform: scale(1.13); box-shadow: 0 0 58px rgba(16,185,129,0.9), 0 0 110px rgba(56,189,248,0.6); } }
-    .nita-fab {
-      position: fixed; right: 16px; bottom: 88px; z-index: 28;
-      width: 50px; height: 50px; border-radius: 50%;
-      border: 1px solid var(--accent-border);
-      background: linear-gradient(145deg, var(--accent), var(--accent-end));
-      color: var(--accent-text); font-family: "Plus Jakarta Sans", sans-serif;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.5px;
-      cursor: pointer; display: grid; place-items: center;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.12) inset;
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-    .nita-fab:hover { transform: translateY(-2px) scale(1.04); }
+    @keyframes nitaPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,122,26,0.28); } 50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(255,122,26,0); } }
+    @keyframes nitaListen { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,122,26,0.52); } 50% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(255,122,26,0); } }
+    @keyframes taraShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
     .nita-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 60;
-      background: rgba(6, 9, 15, 0.94);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      overflow-y: auto; padding: 16px 14px 28px;
+      position: fixed; inset: 0; z-index: 95;
+      display: flex; align-items: flex-end; justify-content: center;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 220ms ease-out, visibility 220ms ease-out;
     }
-    .nita-backdrop.show { display: block; }
+    .nita-backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
     .nita-panel {
-      max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px;
-      color: #f0f9ff;
+      width: 100%; max-width: 600px; max-height: 88dvh;
+      background: #0B0D12; color: #F5F7FA;
+      border-top: 1px solid #232936;
+      border-left: 1px solid #232936;
+      border-right: 1px solid #232936;
+      border-radius: 24px 24px 0 0;
+      padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 12px;
+      overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-width: none;
+      transform: translateY(100%);
+      transition: transform 250ms ease-out;
+    }
+    .nita-panel::-webkit-scrollbar { display: none; }
+    .nita-backdrop.show .nita-panel { transform: translateY(0); }
+    .tara-grab {
+      width: 40px; height: 4px; border-radius: 999px;
+      background: #232936; margin: 0 auto 2px; flex-shrink: 0;
     }
     .nita-orb-wrap {
       display: flex; flex-direction: column; align-items: center; gap: 10px;
-      padding: 14px 10px; border-radius: 22px;
-      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 16px 12px; border-radius: 16px;
+      background: #151922; border: 1px solid #232936;
     }
     .nita-orb {
-      width: 112px; height: 112px; border-radius: 50%; position: relative;
-      background: conic-gradient(from 0deg, #06b6d4, #6366f1, #a855f7, #10b981, #06b6d4);
+      width: 78px; height: 78px; border-radius: 50%; position: relative;
+      background: radial-gradient(circle at 35% 30%, #FF9A4D, #FF7A1A 68%, #C2410C);
       display: grid; place-items: center; cursor: pointer;
-      animation: nitaPulse 3s infinite ease-in-out;
-      transition: transform 0.2s ease;
+      color: #0B0D12;
+      animation: nitaPulse 2.8s infinite ease-in-out;
+      transition: transform 180ms ease, background 200ms ease;
     }
     .nita-orb::before {
-      content: ""; position: absolute; inset: 6px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, rgba(125,211,252,0.5), #070d1f 70%);
-      border: 1px solid rgba(255,255,255,0.22);
+      content: ""; position: absolute; inset: 4px; border-radius: 50%;
+      background: #0B0D12;
+      border: 1.5px solid rgba(255, 122, 26, 0.55);
     }
-    .nita-orb span { position: relative; z-index: 2; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #e0f2fe; }
-    .nita-orb.listening { animation: nitaListen 1.1s infinite ease-in-out; }
-    .nita-orb.thinking { animation: nitaSpin 1.8s linear infinite; }
-    .nita-orb.speaking { animation: nitaListen 1.4s infinite ease-in-out; }
-    .nita-stage-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    .nita-orb span, .nita-orb svg { position: relative; z-index: 2; color: #FF7A1A; }
+    .nita-orb.listening { animation: nitaListen 1.05s infinite ease-in-out; }
+    .nita-orb.thinking {
+      background: conic-gradient(from 0deg, #FF7A1A, #FF9A4D, #232936, #FF7A1A);
+      animation: nitaSpin 1.1s linear infinite;
     }
-    @media (min-width: 600px) { .nita-stage-grid { grid-template-columns: repeat(6, 1fr); } }
-    .nita-stage {
-      padding: 7px 6px; border-radius: 10px; text-align: center; font-size: 10.5px; font-weight: 700;
-      background: rgba(15,23,42,0.7); border: 1px solid rgba(148,163,184,0.2); color: #94a3b8;
+    .nita-orb.speaking { animation: nitaListen 1.3s infinite ease-in-out; }
+    .nita-orb.error {
+      background: #EF4444;
+      animation: taraShake 0.36s ease;
     }
-    .nita-stage.done { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
-    .nita-stage.active { background: rgba(14,165,233,0.24); border-color: #38bdf8; color: #bae6fd; }
-    .nita-stage.warning { background: rgba(245,158,11,0.18); border-color: #fbbf24; color: #fde68a; }
-    .nita-stage.awaiting_confirmation { background: rgba(168,85,247,0.22); border-color: #c084fc; color: #e9d5ff; }
+    .nita-orb.error::before { border-color: rgba(239,68,68,0.65); }
+    .nita-orb.error svg { color: #FCA5A5; }
+    .tara-state-pill {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px;
+      background: rgba(255,122,26,0.14); color: #FF7A1A;
+    }
+    .tara-state-pill.error { background: rgba(239,68,68,0.16); color: #FCA5A5; }
+    .tara-transcript {
+      width: 100%; min-height: 22px; text-align: center;
+      font-size: 13.5px; color: #F5F7FA; line-height: 1.4;
+      padding: 0 4px;
+    }
+    .tara-transcript.muted { color: #8B93A7; font-size: 12.5px; }
     .nita-chip {
-      padding: 6px 10px; border-radius: 999px; font-size: 11px; cursor: pointer;
-      background: rgba(30,41,59,0.75); border: 1px solid rgba(56,189,248,0.28); color: #bae6fd;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      cursor: pointer; background: #0B0D12; border: 1px solid #232936; color: #F5F7FA;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
     }
-    .nita-chip:hover { background: rgba(14,165,233,0.25); }
-    .tara-auto-pill {
-      position: fixed; left: 12px; bottom: 88px; z-index: 27;
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 11px; border-radius: 999px;
-      font-size: 11px; font-weight: 700;
-      background: rgba(9, 15, 32, 0.88);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #e0f2fe; cursor: pointer; max-width: calc(100vw - 90px);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    .nita-chip:hover { border-color: #FF7A1A; color: #FF7A1A; background: rgba(255,122,26,0.10); }
+    .nita-chip.active { background: rgba(255,122,26,0.14); border-color: #FF7A1A; color: #FF7A1A; }
+    .tara-add-btn {
+      padding: 7px 14px; border-radius: 999px; border: none;
+      background: #FF7A1A; color: #0B0D12; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
     }
+    .tara-add-btn:active { transform: scale(0.95); }
+    .nita-stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    @media (min-width: 560px) { .nita-stage-grid { grid-template-columns: repeat(6, 1fr); } }
+    .nita-stage {
+      padding: 6px 4px; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 600;
+      background: #151922; border: 1px solid #232936; color: #8B93A7;
+    }
+    .nita-stage.done { background: rgba(255,122,26,0.14); border-color: rgba(255,122,26,0.45); color: #FF9A4D; }
+    .nita-stage.active { background: rgba(255,122,26,0.22); border-color: #FF7A1A; color: #F5F7FA; }
+    .nita-stage.warning { background: rgba(245,158,11,0.16); border-color: #F59E0B; color: #FDE68A; }
+    .nita-stage.awaiting_confirmation { background: rgba(255,122,26,0.18); border-color: #FF7A1A; color: #FDE68A; }
     .tara-dot {
       width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-      background: #94a3b8;
+      background: #FF7A1A;
     }
-    .tara-dot.live { background: #10b981; box-shadow: 0 0 8px #10b981; animation: voicePulse 1.4s infinite; }
-    .tara-dot.wait { background: #fbbf24; }
-    .tara-dot.busy { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .tara-dot.live { background: #FF7A1A; box-shadow: 0 0 8px #FF7A1A; animation: voicePulse 1.4s infinite; }
+    .tara-dot.wait { background: #8B93A7; }
+    .tara-dot.busy { background: #FF9A4D; box-shadow: 0 0 8px #FF9A4D; }
   </style>
 </head>
 <body>
@@ -1277,72 +1300,80 @@
     </div>
   </div>
 
-  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="TARA AI Assistant">
+  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="TARA Voice Assistant" onclick="if(event.target===this) closeNitaStudio()">
     <div class="nita-panel">
+      <div class="tara-grab"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
-          <div style="font-size:18px;font-weight:800;letter-spacing:-0.3px;">AI.ORDER • <span style="color:#38bdf8;">TARA</span> <span class="tag" style="vertical-align:middle;">Opens All</span></div>
-          <div style="font-size:11px;color:#94a3b8;">Say "Hello Tara" — Ask anything &amp; I open it for you!</div>
+          <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">TARA <span style="color:#FF7A1A;font-size:12px;font-weight:600;">Voice Assistant</span></div>
+          <div style="font-size:11.5px;color:#8B93A7;">Kannada • English • Hindi • Kanglish • Demo mode</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select id="nitaLang" class="voice-select" title="TARA Language">
-            <option value="auto">Auto (EN/KN+)</option>
+          <select id="nitaLang" class="voice-select" title="TARA Language" style="background:#151922;border-color:#232936;color:#F5F7FA;">
+            <option value="auto">Auto</option>
+            <option value="kn-IN">ಕನ್ನಡ</option>
             <option value="en-IN">English</option>
-            <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
-            <option value="hi-IN">हिन्दी (Hindi)</option>
-            <option value="te-IN">తెలుగు (Telugu)</option>
-            <option value="ta-IN">தமிழ் (Tamil)</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="te-IN">తెలుగు</option>
+            <option value="ta-IN">தமிழ்</option>
             <option value="ml-IN">മലയാളം</option>
           </select>
-          <button type="button" class="icon-btn" onclick="closeNitaStudio()" style="border:1px solid rgba(148,163,184,0.3);">✕</button>
+          <button type="button" class="drw-close" onclick="closeNitaStudio()" aria-label="Close TARA">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
         </div>
       </div>
 
       <div class="nita-orb-wrap">
-        <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt TARA"><span>TARA</span></div>
-        <div id="nitaStateLabel" style="font-size:13px;font-weight:700;color:#7dd3fc;">Ready — Say "Hello Tara" or tap the orb</div>
-        <div id="miaContextPill" class="subtle" style="min-height:14px;color:#93c5fd;"></div>
-        <canvas id="nitaWave" width="520" height="54" style="width:100%;max-width:520px;height:50px;border-radius:12px;background:rgba(2,6,23,0.65);border:1px solid rgba(56,189,248,0.2);"></canvas>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" id="nitaMicBtn" class="btn-select" onclick="toggleNitaVoice()" style="padding:8px 18px;font-size:12.5px;">🎤 Speak to TARA</button>
-          <button type="button" id="nitaContBtn" class="nita-chip" onclick="toggleNitaContinuous()">🔁 Continuous: Off</button>
-          <button type="button" id="nitaWakeBtn" class="nita-chip" onclick="toggleNitaWakeMode()">👂 Wake Word: Off</button>
-          <button type="button" id="nitaSpeakBtn" class="nita-chip" onclick="toggleNitaAutoSpeak()">🔊 Voice Reply: On</button>
-          <button type="button" class="nita-chip" onclick="resetMiaMemory()">🧹 Reset Memory</button>
+        <span id="taraStateBadge" class="tara-state-pill">Idle</span>
+        <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt TARA">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
         </div>
-        <div style="display:flex;gap:6px;width:100%;margin-top:4px;">
-          <input id="nitaCmdInput" placeholder='Say anything: "Open games", "Open camera", "Open Meghana Foods", "Find ₹399 biryani"...' style="flex:1;margin:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.3);background:#091022;color:#f8fafc;font-size:13px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
-          <button type="button" class="btn-select" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" style="padding:0 16px;">Run</button>
+        <div id="nitaStateLabel" class="tara-transcript muted">Tap mic or say "Hello Tara"</div>
+        <div id="miaContextPill" class="subtle" style="min-height:12px;color:#FF9A4D;font-size:11px;"></div>
+        <canvas id="nitaWave" width="520" height="44" style="width:100%;max-width:460px;height:40px;border-radius:10px;background:#0B0D12;border:1px solid #232936;"></canvas>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" id="nitaMicBtn" class="tara-add-btn" onclick="toggleNitaVoice()">Speak</button>
+          <button type="button" id="nitaSpeakBtn" class="nita-chip" onclick="toggleNitaAutoSpeak()">Sound: On</button>
+          <button type="button" id="taraSpeedBtn" class="nita-chip" onclick="cycleTaraSpeed()">1.0x</button>
+          <button type="button" id="nitaContBtn" class="nita-chip" onclick="toggleNitaContinuous()">Auto: Off</button>
+          <button type="button" class="nita-chip" onclick="resetMiaMemory()">Clear</button>
+        </div>
+        <div style="display:flex;gap:8px;width:100%;margin-top:2px;">
+          <input id="nitaCmdInput" placeholder="Type if mic is off..." style="flex:1;margin:0;padding:10px 14px;border-radius:999px;border:1px solid #232936;background:#0B0D12;color:#F5F7FA;font-size:13.5px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
+          <button type="button" class="send-btn" style="width:40px;height:40px;" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" class="nita-chip" onclick="runNitaCommand('What features do you have?')">All 18 Features</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open deals')">Live Deals</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open games')">Open Games</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open squadcart')">SquadCart</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Hello Tara, open budget tracker')">Budget</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('ನನಗೆ ಒಂದು ಚಿಕನ್ ಬಿರಿಯಾನಿ ಬೇಕು')">ಕನ್ನಡ Order</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Eradu chicken biryani 400 rupees olage')">Eradu biryani ≤₹400</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Nanna order ellide?')">Nanna order ellide?</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('open deals')">Daily deals</button>
         </div>
       </div>
 
-      <div class="nita-stage-grid" id="nitaStages">
-        <div class="nita-stage" data-st="listening">Listening</div>
-        <div class="nita-stage" data-st="understanding">Understanding</div>
-        <div class="nita-stage" data-st="planning">Planning</div>
-        <div class="nita-stage" data-st="executing">Executing</div>
-        <div class="nita-stage" data-st="verifying">Verifying</div>
-        <div class="nita-stage" data-st="completed">Completed</div>
-      </div>
-
-      <div id="nitaResponseCard" class="order-item" style="display:none;border-color:rgba(56,189,248,0.4);background:rgba(15,23,42,0.82);"></div>
+      <div id="nitaResponseCard" class="order-item" style="display:none;border-color:#232936;background:#151922;"></div>
       <div id="nitaResults" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <div id="nitaTimeline" class="order-item" style="display:none;background:rgba(9,14,28,0.85);"></div>
-      <div id="nitaHistory" class="order-item" style="background:rgba(9,14,28,0.8);">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:12px;color:#7dd3fc;">📜 TARA Action History</strong>
-          <button type="button" class="nita-chip" onclick="loadNitaHistory()" style="padding:3px 9px;font-size:10.5px;">Refresh</button>
+
+      <details style="background:#151922;border:1px solid #232936;border-radius:12px;padding:8px 12px;">
+        <summary style="font-size:11.5px;font-weight:600;color:#8B93A7;cursor:pointer;">Execution Details &amp; History</summary>
+        <div class="nita-stage-grid" id="nitaStages" style="margin-top:8px;">
+          <div class="nita-stage" data-st="listening">Listening</div>
+          <div class="nita-stage" data-st="understanding">Understanding</div>
+          <div class="nita-stage" data-st="planning">Planning</div>
+          <div class="nita-stage" data-st="executing">Executing</div>
+          <div class="nita-stage" data-st="verifying">Verifying</div>
+          <div class="nita-stage" data-st="completed">Completed</div>
         </div>
-        <div id="nitaHistoryBody" class="subtle" style="margin-top:6px;">No autonomous actions executed yet.</div>
-      </div>
+        <div id="nitaTimeline" style="display:none;margin-top:8px;font-size:11.5px;color:#8B93A7;"></div>
+        <div id="nitaHistory" style="margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:11.5px;color:#F5F7FA;">Recent Actions</strong>
+            <button type="button" class="nita-chip" onclick="loadNitaHistory()" style="padding:2px 8px;font-size:10.5px;">Refresh</button>
+          </div>
+          <div id="nitaHistoryBody" class="subtle" style="margin-top:4px;">No actions yet.</div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -5056,7 +5087,7 @@
       const prefix = targetLang.split('-')[0].toLowerCase();
       const partial = exact || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
       if (partial) utter.voice = partial;
-      utter.rate = 0.98;
+      utter.rate = (typeof getTaraSpeechRate === 'function') ? getTaraSpeechRate() : 1;
       window.speechSynthesis.speak(utter);
       showToast(`🔊 Speaking (${targetLang})...`);
     }
@@ -6097,13 +6128,37 @@
       document.getElementById('nitaStudio').classList.remove('show');
     }
 
+    function getTaraSpeechRate() {
+      const r = parseFloat(localStorage.getItem('tara_speech_rate') || '1');
+      return [0.85, 1, 1.25, 1.5].includes(r) ? r : 1;
+    }
+
+    function cycleTaraSpeed() {
+      const rates = [0.85, 1, 1.25, 1.5];
+      const cur = getTaraSpeechRate();
+      const next = rates[(rates.indexOf(cur) + 1) % rates.length];
+      localStorage.setItem('tara_speech_rate', String(next));
+      const btn = document.getElementById('taraSpeedBtn');
+      if (btn) btn.textContent = `${next.toFixed(next === 1 ? 1 : (next === 1.5 ? 1 : 2))}x`;
+      if (typeof showToast === 'function') showToast(`Voice speed: ${next}x`);
+    }
+
     function setNitaOrbState(state, label) {
       const orb = document.getElementById('nitaOrb');
       const lbl = document.getElementById('nitaStateLabel');
+      const badge = document.getElementById('taraStateBadge');
       const mic = document.getElementById('nitaMicBtn');
-      if (orb) orb.className = 'nita-orb' + (state && state !== 'idle' ? ' ' + state : '');
-      if (lbl && label) lbl.textContent = label;
-      if (mic) mic.textContent = state === 'listening' ? '⏹ Stop Listening' : '🎤 Speak to TARA';
+      const st = state || 'idle';
+      if (orb) orb.className = 'nita-orb' + (st !== 'idle' ? ' ' + st : '');
+      if (badge) {
+        badge.className = 'tara-state-pill' + (st === 'error' ? ' error' : '');
+        badge.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+      }
+      if (lbl && label) {
+        lbl.textContent = label;
+        lbl.className = 'tara-transcript' + (st === 'idle' ? ' muted' : '');
+      }
+      if (mic) mic.textContent = st === 'listening' ? 'Stop' : 'Speak';
     }
 
     function setNitaStageHighlight(activeStages) {
@@ -6138,8 +6193,8 @@
             ? Math.max(4, (dataArr[i % dataArr.length] / 255) * (canvas.height - 8))
             : (NITA_UI.listening ? 12 + Math.abs(Math.sin(NITA_UI.phase + i * 0.35)) * 22 : 4 + Math.abs(Math.sin(NITA_UI.phase * 0.6 + i * 0.4)) * 7);
           const grad = ctx.createLinearGradient(0, mid - amp / 2, 0, mid + amp / 2);
-          grad.addColorStop(0, '#38bdf8');
-          grad.addColorStop(1, NITA_UI.listening ? '#10b981' : '#818cf8');
+          grad.addColorStop(0, '#FF9A4D');
+          grad.addColorStop(1, NITA_UI.listening ? '#FF7A1A' : 'rgba(255,122,26,0.45)');
           ctx.fillStyle = grad;
           ctx.fillRect(i * step + 2, mid - amp / 2, step - 4, amp);
         }
@@ -6195,19 +6250,35 @@
 
     function toggleNitaContinuous() {
       NITA_UI.continuous = !NITA_UI.continuous;
-      document.getElementById('nitaContBtn').textContent = `🔁 Continuous: ${NITA_UI.continuous ? 'On' : 'Off'}`;
+      const el = document.getElementById('nitaContBtn');
+      if (el) { el.textContent = `Auto: ${NITA_UI.continuous ? 'On' : 'Off'}`; el.classList.toggle('active', NITA_UI.continuous); }
     }
 
     function toggleNitaWakeMode() {
       NITA_UI.wakeMode = !NITA_UI.wakeMode;
-      document.getElementById('nitaWakeBtn').textContent = `👂 Wake Word: ${NITA_UI.wakeMode ? 'On' : 'Off'}`;
+      const el = document.getElementById('nitaWakeBtn');
+      if (el) el.textContent = `Wake: ${NITA_UI.wakeMode ? 'On' : 'Off'}`;
       if (NITA_UI.wakeMode && !NITA_UI.listening) toggleNitaVoice();
     }
 
     function toggleNitaAutoSpeak() {
       NITA_UI.autoSpeak = !NITA_UI.autoSpeak;
-      document.getElementById('nitaSpeakBtn').textContent = `🔊 Voice Reply: ${NITA_UI.autoSpeak ? 'On' : 'Off'}`;
+      const el = document.getElementById('nitaSpeakBtn');
+      if (el) { el.textContent = `Sound: ${NITA_UI.autoSpeak ? 'On' : 'Muted'}`; el.classList.toggle('active', !NITA_UI.autoSpeak); }
       if (!NITA_UI.autoSpeak && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function runTaraLocalFallback(cmd) {
+      const low = String(cmd || '').toLowerCase();
+      if (low.includes('cart')) { closeNitaStudio(); openCartSheet(); return 'Opening your cart (offline fallback).'; }
+      if (low.includes('menu')) { closeNitaStudio(); openMenuBrowser(); return 'Opening menu (offline fallback).'; }
+      if (low.includes('deal')) { closeNitaStudio(); openDealsSheet(); return 'Opening deals (offline fallback).'; }
+      if (low.includes('budget')) { closeNitaStudio(); openBudgetTrackerSheet(); return 'Opening budget tracker (offline fallback).'; }
+      if (low.includes('track') || low.includes('ellide') || low.includes('kahan')) { closeNitaStudio(); openLastOrderTracking(); return 'Opening order tracking (offline fallback).'; }
+      if (low.includes('squad')) { closeNitaStudio(); openSquadCart(); return 'Opening SquadCart (offline fallback).'; }
+      if (low.includes('game')) { closeNitaStudio(); openGameArcade('Order'); return 'Opening games (offline fallback).'; }
+      if (low.includes('pay') || low.includes('upi') || low.includes('cod')) { closeNitaStudio(); openPaymentSheet(); return 'Opening payment options (offline fallback).'; }
+      return 'Server unreachable right now. Try "open cart", "menu", "deals", or "track order".';
     }
 
     async function toggleNitaVoice() {
@@ -6251,7 +6322,7 @@
       rec.onerror = (e) => {
         const code = e && e.error;
         stopNitaVoice();
-        setNitaOrbState('idle', code === 'not-allowed' ? 'Mic permission denied — allow mic in browser settings or type below.' : 'Could not hear clearly — tap orb to retry.');
+        setNitaOrbState('error', code === 'not-allowed' ? 'Mic permission denied — allow mic or type below.' : 'Could not hear clearly — tap mic to retry.');
       };
 
       rec.onend = () => {
@@ -6432,52 +6503,63 @@
 
         const resWrap = document.getElementById('nitaResults');
         resWrap.innerHTML = (data.results || []).slice(0, 4).map((opt, idx) => `
-          <div class="card" style="padding:10px;background:rgba(15,23,42,0.85);border-color:rgba(56,189,248,0.28);">
+          <div class="card" style="padding:10px;background:#151922;border:1px solid #232936;border-radius:14px;">
             <div style="display:flex;gap:10px;align-items:center;">
-              <img src="${miaEsc(opt.image_url)}" alt="${miaEsc(opt.item_name)}" style="width:66px;height:50px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
+              <img src="${miaEsc(opt.image_url)}" alt="${miaEsc(opt.item_name)}" style="width:60px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;" />
               <div style="flex:1;min-width:0;">
-                <div style="font-size:13.5px;font-weight:700;">${miaEsc(opt.item_name)}${opt.customization && opt.customization.spice ? ` <span class="tag">${miaEsc(opt.customization.spice)}</span>` : ''}</div>
-                <div class="subtle">${miaEsc(opt.restaurant_name)} [${miaEsc(opt.app)}] • ★${opt.rating} • ${opt.delivery_time_mins}m</div>
-                <div style="color:#38bdf8;font-weight:800;font-size:13.5px;">₹${Number(opt.price).toFixed(2)} <span class="subtle">(Total ₹${Number(opt.total).toFixed(2)})</span></div>
+                <div style="font-size:13.5px;font-weight:600;color:#F5F7FA;">${miaEsc(opt.item_name)}${opt.customization && opt.customization.spice ? ` <span class="drw-badge accent">${miaEsc(opt.customization.spice)}</span>` : ''}</div>
+                <div class="subtle" style="font-size:11.5px;">${miaEsc(opt.restaurant_name)} • ${miaEsc(opt.app)} • ${opt.delivery_time_mins}m</div>
+                <div style="color:#FF9A4D;font-weight:700;font-size:13px;">₹${Number(opt.price).toFixed(0)} <span class="subtle" style="font-size:10.5px;">sample price</span></div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:4px;">
-                <button type="button" class="nita-chip" data-ncart="${idx}">+ Cart</button>
-                <button type="button" class="btn-select" data-nord="${idx}" style="padding:5px 10px;font-size:11px;">Order</button>
-              </div>
+              <button type="button" class="tara-add-btn" data-ncart="${idx}">Add</button>
             </div>
           </div>
         `).join('');
-        resWrap.querySelectorAll('[data-ncart]').forEach(b => b.onclick = () => addToCart(data.results[Number(b.dataset.ncart)]));
-        resWrap.querySelectorAll('[data-nord]').forEach(b => b.onclick = () => { closeNitaStudio(); openSheet(data.results[Number(b.dataset.nord)]); });
+        resWrap.querySelectorAll('[data-ncart]').forEach(b => b.onclick = () => {
+          addToCart(data.results[Number(b.dataset.ncart)]);
+          b.textContent = 'Added';
+        });
 
         const tl = document.getElementById('nitaTimeline');
         tl.style.display = 'block';
-        tl.innerHTML = `<strong style="font-size:11.5px;color:#7dd3fc;">⚙ EXECUTION TIMELINE (${(data.steps_executed||[]).length} step)</strong>` +
-          (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:4px;">• <strong>${miaEsc(s.tool)}</strong> [${miaEsc(s.status)}] — ${miaEsc(s.summary)}</div>`).join('');
+        tl.innerHTML = `<strong style="font-size:11px;color:#FF9A4D;">STEPS (${(data.steps_executed||[]).length})</strong>` +
+          (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:3px;">• <strong>${miaEsc(s.tool)}</strong> — ${miaEsc(s.summary)}</div>`).join('');
 
-        setNitaOrbState('speaking', data.requires_confirmation ? 'Awaiting your confirmation' : 'Completed & Verified!');
+        setNitaOrbState('speaking', data.reply_text || (data.requires_confirmation ? 'Awaiting confirmation' : 'Done'));
         if (NITA_UI.autoSpeak && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(String(data.reply_text || ''));
           u.lang = data.speech_lang || 'en-IN';
+          u.rate = getTaraSpeechRate();
           const voices = window.speechSynthesis.getVoices() || [];
           const match = voices.find(v => v.lang && v.lang.toLowerCase() === u.lang.toLowerCase()) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith(u.lang.split('-')[0].toLowerCase()));
           if (match) u.voice = match;
           u.onend = () => {
-            setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Tara"');
+            setNitaOrbState('idle', 'Tap mic or say "Hello Tara"');
             if (NITA_UI.continuous && !data.requires_confirmation && document.getElementById('nitaStudio').classList.contains('show') && !NITA_UI.listening) {
               toggleNitaVoice();
             }
           };
           window.speechSynthesis.speak(u);
-        } else if (NITA_UI.continuous && !data.requires_confirmation) {
+        } else {
           setTimeout(() => {
-            if (document.getElementById('nitaStudio').classList.contains('show') && NITA_UI.continuous && !NITA_UI.listening) toggleNitaVoice();
-          }, 900);
+            if (!NITA_UI.listening) setNitaOrbState('idle', 'Tap mic or say "Hello Tara"');
+          }, 1200);
+          if (NITA_UI.continuous && !data.requires_confirmation) {
+            setTimeout(() => {
+              if (document.getElementById('nitaStudio').classList.contains('show') && NITA_UI.continuous && !NITA_UI.listening) toggleNitaVoice();
+            }, 900);
+          }
         }
         loadNitaHistory();
       } catch (err) {
-        setNitaOrbState('idle', `Error: ${err.message}`);
+        const fbMsg = runTaraLocalFallback(cmd);
+        setNitaOrbState('error', fbMsg);
+        const respEl = document.getElementById('nitaResponseCard');
+        if (respEl) {
+          respEl.style.display = 'block';
+          respEl.textContent = fbMsg;
+        }
       }
     }
 
@@ -6841,6 +6923,24 @@
     function armTaraOnFirstInteraction() {
       if (!TARA_BG.enabled || TARA_BG.active || TARA_BG.denied) return;
       startTaraBgListener();
+    }
+
+    // Turn off microphone immediately whenever the app/tab goes to the background
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopTaraBg();
+        if (NITA_UI.listening) stopNitaVoice();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } else if (TARA_BG.enabled && !TARA_BG.denied && !document.getElementById('nitaStudio')?.classList.contains('show')) {
+        startTaraBgListener();
+      }
+    });
+
+    // Initialize saved speech speed label
+    const _spdBtn = document.getElementById('taraSpeedBtn');
+    if (_spdBtn) {
+      const _sr = getTaraSpeechRate();
+      _spdBtn.textContent = `${_sr === 1 ? '1.0' : _sr}x`;
     }
 
     saveCart();
