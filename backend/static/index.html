@@ -12,7 +12,8 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css?v=1" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
@@ -3878,23 +3879,9 @@
     }
 
     function loadSavedTheme() {
-      try {
-        const raw = localStorage.getItem('app_theme_v2');
-        if (!raw) {
-          applyTheme(THEMES.slate);
-          return;
-        }
-        const saved = JSON.parse(raw);
-        if (saved.preset && THEMES[saved.preset]) {
-          applyTheme(THEMES[saved.preset]);
-        } else if (saved.customHex) {
-          applyTheme({ ...THEMES.slate, accent: saved.customHex, end: saved.customHex, price: saved.customHex, btnText: '#0B0D12' });
-        } else {
-          applyTheme(THEMES.slate);
-        }
-      } catch {
-        applyTheme(THEMES.slate);
-      }
+      // Unified theme system lives in /static/theme.css (Dark / Light / System via data-theme)
+      const mode = localStorage.getItem('aiorder_theme_mode') || 'dark';
+      document.documentElement.setAttribute('data-theme', mode);
     }
 
     function openThemePicker() {

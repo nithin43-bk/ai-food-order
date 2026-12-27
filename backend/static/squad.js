@@ -625,7 +625,7 @@
         const chatLog = bodyEl.querySelector('#sqChatLog');
         chatLog.innerHTML = msgs.map(m => `
           <div style="font-size:12px;">
-            <strong style="color:${esc(m.color || '#38bdf8')};">${esc(m.sender_name)}</strong>
+            <strong style="color:${esc(m.color || 'var(--accent-link)')};">${esc(m.sender_name)}</strong>
             <span class="subtle" style="font-size:10px;margin-left:4px;">${esc(m.time)}</span>
             <div>${esc(m.text)}</div>
           </div>

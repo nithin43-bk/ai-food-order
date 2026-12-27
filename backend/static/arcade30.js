@@ -237,7 +237,7 @@
       id: 'spin', icon: '🎡', name: 'Lucky Coupon Wheel', cat: 'Luck', desc: 'Spin for fun demo reward badges',
       run(el) {
         const prizes = ['₹50 Demo Coupon', 'Free Coffee Badge', '2× XP Boost', '+80 Foodie Coins', 'Chef Crown', 'Try Again'];
-        el.innerHTML = `<div style="text-align:center;padding:14px 0;"><div id="gW" style="width:126px;height:126px;margin:0 auto 12px;border-radius:50%;background:conic-gradient(#f59e0b,#10b981,#3b82f6,#ec4899,#8b5cf6,#ef4444);display:grid;place-items:center;font-size:38px;transition:transform 1.2s cubic-bezier(.17,.67,.2,1);">🎡</div><button id="gSp" style="${primaryBtn}">Spin Now!</button><div id="gRes" style="margin-top:10px;font-weight:800;color:#6ee7b7;"></div></div>`;
+        el.innerHTML = `<div style="text-align:center;padding:14px 0;"><div id="gW" style="width:126px;height:126px;margin:0 auto 12px;border-radius:50%;background:conic-gradient(#f59e0b,#10b981,var(--accent),#ec4899,#8b5cf6,#ef4444);display:grid;place-items:center;font-size:38px;transition:transform 1.2s cubic-bezier(.17,.67,.2,1);">🎡</div><button id="gSp" style="${primaryBtn}">Spin Now!</button><div id="gRes" style="margin-top:10px;font-weight:800;color:#6ee7b7;"></div></div>`;
         let deg = 0;
         el.querySelector('#gSp').onclick = () => {
           deg += 720 + rand(360);
@@ -304,7 +304,7 @@
           if (by > 205 || bricks.every(b => !b.alive)) { clearInterval(loop); finishBanner(el, 'breaker', sc); return; }
           ctx.clearRect(0, 0, 280, 200);
           bricks.forEach(b => { if (b.alive) { ctx.fillStyle = '#f59e0b'; ctx.fillRect(b.x, b.y, 42, 13); } });
-          ctx.fillStyle = '#38bdf8'; ctx.fillRect(px, 184, 60, 8);
+          ctx.fillStyle = 'var(--accent)'; ctx.fillRect(px, 184, 60, 8);
           ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(bx, by, 6, 0, Math.PI * 2); ctx.fill();
         }, 20);
         return () => clearInterval(loop);
@@ -335,7 +335,7 @@
       id: 'reflex', icon: '⚡', name: 'Chai Reflex Tap', cat: 'Speed', desc: 'Tap when cup turns green!',
       run(el) {
         let ready = false, t0 = 0, timer = null;
-        el.innerHTML = `<button id="gPad" style="width:100%;height:180px;border-radius:16px;border:none;background:#1e293b;color:#fff;font-size:18px;font-weight:800;cursor:pointer;">Wait for GREEN...</button>`;
+        el.innerHTML = `<button id="gPad" style="width:100%;height:180px;border-radius:16px;border:none;background:var(--surface-raised);color:#fff;font-size:18px;font-weight:800;cursor:pointer;">Wait for GREEN...</button>`;
         const pad = el.querySelector('#gPad');
         timer = setTimeout(() => { ready = true; t0 = performance.now(); pad.style.background = '#10b981'; pad.textContent = 'SERVE NOW! TAP!'; }, 1200 + rand(2200));
         pad.onclick = () => {
@@ -407,7 +407,7 @@
     {
       id: 'simon', icon: '🎨', name: 'Masala Simon Says', cat: 'Puzzle', desc: 'Repeat the glowing spice pattern',
       run(el) {
-        const cols = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+        const cols = ['#ef4444', '#f59e0b', '#10b981', 'var(--accent)'];
         let seq = [], user = [], lock = true;
         el.innerHTML = `<div id="gSt" class="subtle" style="margin-bottom:8px;">Watch closely...</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:220px;margin:0 auto;">${cols.map((c,i)=>`<button data-i="${i}" style="height:74px;border-radius:14px;border:none;background:${c};opacity:0.45;cursor:pointer;transition:opacity .15s;"></button>`).join('')}</div>`;
         const btns = Array.from(el.querySelectorAll('[data-i]'));

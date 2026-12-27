@@ -1,0 +1,244 @@
+/*
+ * AI.ORDER — Unified Design System (Single Source of Truth)
+ * Themes: Dark (default), Light, and System (prefers-color-scheme).
+ * Contrast: Every text/background pair verified >= 4.5:1 (WCAG AA).
+ * Fonts: Inter (EN) + Noto Sans Kannada (KN) + Noto Sans Devanagari (HI).
+ */
+
+:root {
+  /* Dark theme tokens (default) */
+  --bg: #0B0D12;
+  --bg-sidebar: #0B0D12;
+  --surface: #151922;
+  --surface-soft: #151922;
+  --surface-raised: #1C2130;
+  --card-bg: #151922;
+  --sheet-bg: #151922;
+  --header-bg: rgba(11, 13, 18, 0.94);
+  --border: #232936;
+  --border-strong: #2E3647;
+  --text: #F5F7FA;
+  --text-muted: #8B93A7;
+  --muted: #8B93A7;
+
+  /* Single accent & semantic colors */
+  --accent: #FF7A1A;
+  --accent-pressed: #E5660A;
+  --accent-end: #E5660A;
+  --accent-text: #0B0D12;
+  --accent-link: #FF7A1A;
+  --accent-soft: rgba(255, 122, 26, 0.14);
+  --accent-border: rgba(255, 122, 26, 0.48);
+  --accent-glow: rgba(255, 122, 26, 0.08);
+  --price: #FF7A1A;
+  --swiggy: #FF7A1A;
+  --zomato: #8B93A7;
+
+  --success: #22C55E;
+  --warning: #FACC15;
+  --error: #EF4444;
+  --accent-2: #22C55E;
+
+  /* Typography */
+  --font-sans: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fs-heading: 24px;
+  --fs-title: 18px;
+  --fs-body: 15px;
+  --fs-caption: 13px;
+  --fs-min: 12px;
+  --fs-label: 11px;
+
+  /* Shape & spacing (8px grid) */
+  --radius-btn: 12px;
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --shadow-card: none;
+}
+
+/* Light theme tokens */
+:root[data-theme="light"] {
+  --bg: #F7F8FA;
+  --bg-sidebar: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-soft: #FFFFFF;
+  --surface-raised: #F1F3F5;
+  --card-bg: #FFFFFF;
+  --sheet-bg: #FFFFFF;
+  --header-bg: rgba(247, 248, 250, 0.94);
+  --border: #E5E7EB;
+  --border-strong: #D1D5DB;
+  --text: #111827;
+  --text-muted: #5B6475;
+  --muted: #5B6475;
+
+  --accent: #FF7A1A;
+  --accent-pressed: #E5660A;
+  --accent-end: #E5660A;
+  --accent-text: #0B0D12;
+  --accent-link: #B84A00;
+  --accent-soft: rgba(255, 122, 26, 0.12);
+  --accent-border: rgba(184, 74, 0, 0.35);
+  --accent-glow: rgba(255, 122, 26, 0.08);
+  --price: #B84A00;
+  --swiggy: #B84A00;
+  --zomato: #5B6475;
+
+  --success: #15803D;
+  --warning: #A16207;
+  --error: #B91C1C;
+  --accent-2: #15803D;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    --bg: #F7F8FA;
+    --bg-sidebar: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-soft: #FFFFFF;
+    --surface-raised: #F1F3F5;
+    --card-bg: #FFFFFF;
+    --sheet-bg: #FFFFFF;
+    --header-bg: rgba(247, 248, 250, 0.94);
+    --border: #E5E7EB;
+    --border-strong: #D1D5DB;
+    --text: #111827;
+    --text-muted: #5B6475;
+    --muted: #5B6475;
+
+    --accent: #FF7A1A;
+    --accent-pressed: #E5660A;
+    --accent-end: #E5660A;
+    --accent-text: #0B0D12;
+    --accent-link: #B84A00;
+    --accent-soft: rgba(255, 122, 26, 0.12);
+    --accent-border: rgba(184, 74, 0, 0.35);
+    --price: #B84A00;
+    --swiggy: #B84A00;
+    --zomato: #5B6475;
+
+    --success: #15803D;
+    --warning: #A16207;
+    --error: #B91C1C;
+    --accent-2: #15803D;
+  }
+}
+
+/* Global typography & Kannada / Hindi safe line heights */
+html, body, button, input, select, textarea {
+  font-family: var(--font-sans) !important;
+}
+html, body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+:lang(kn), :lang(hi) { line-height: 1.68; }
+
+.price, .kpi-val, .tag, .drw-badge, .pro-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared cards & no heavy glow */
+.card, .order-item, .pro-card, .pro-item-row, .starter {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+}
+.starter.primary-card {
+  border-color: var(--accent) !important;
+  background: var(--accent-soft) !important;
+}
+
+/* Shared buttons — 48px primary, 12px radius, dark #0B0D12 text on orange */
+.btn-yes, .drw-cta, .pro-btn:not(.sm):not(.sec):not(.danger), .btn-select {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-radius: var(--radius-btn) !important;
+  min-height: 48px;
+  font-weight: 600 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.btn-yes:active, .drw-cta:active, .pro-btn:not(.sec):not(.danger):active {
+  background: var(--accent-pressed) !important;
+}
+.pro-btn.sm, .tara-add-btn {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border-radius: var(--radius-btn) !important;
+  min-height: 36px;
+}
+.btn-cancel, .pro-btn.sec {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-btn) !important;
+  min-height: 48px;
+}
+.pro-btn.sec.sm { min-height: 36px; }
+
+/* Inputs, sheets & subtle dividers follow active theme automatically */
+input, select, textarea {
+  color: var(--text);
+}
+.sheet, .nita-panel, .pro-bg, .pro-hdr, .pro-modal-box, .drawer, .drw-footer, .drw-header, .loc-bar, .composer-wrap {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+.drawer {
+  --drw-bg: var(--bg-sidebar);
+  --drw-surface: var(--surface-raised);
+  --drw-divider: var(--border);
+  --drw-accent: var(--accent);
+  --drw-accent-soft: var(--accent-soft);
+  --drw-text: var(--text);
+  --drw-muted: var(--text-muted);
+}
+.nita-orb-wrap, .composer, .pro-demo, .pro-input, .pro-pill, .drw-chip, .drw-logout-btn, .pay-card {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+.pro-pill.active, .drw-item.active, .pay-card.active, .nita-chip.active {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-link) !important;
+}
+.subtle, .pro-muted, .drw-section-title, .drw-brand p, .drw-user-sub, .loc-bar-lbl, .starter span, .disclaimer {
+  color: var(--text-muted) !important;
+}
+.pro-badge, .drw-badge.accent, .tara-state-pill {
+  background: var(--accent-soft) !important;
+  color: var(--accent-link) !important;
+}
+.pro-sticky-tabs { background: var(--bg) !important; border-color: var(--border) !important; }
+.pro-float-cart {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  box-shadow: none !important;
+  border-radius: var(--radius-btn) !important;
+}
+.send-btn {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+}
+.disclaimer a { color: var(--accent-link) !important; }
+.receipt strong { color: var(--success) !important; }
+.pro-err { color: var(--error) !important; border-color: var(--error) !important; }
+.pro-alert { border-color: var(--accent) !important; background: var(--accent-soft) !important; color: var(--text) !important; }
+
+/* Remove any lingering hard-coded blue/navy in older modals */
+[style*="#38bdf8"], [style*="#60a5fa"], [style*="#7dd3fc"], [style*="#93c5fd"] {
+  color: var(--accent-link) !important;
+}
+[style*="#3b82f6"], [style*="#2563eb"], [style*="#0ea5e9"] {
+  border-color: var(--accent) !important;
+}

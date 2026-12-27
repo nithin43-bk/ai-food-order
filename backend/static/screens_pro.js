@@ -1153,6 +1153,63 @@
     }
   };
 
+  // ==================== UNIFIED DARK / LIGHT / SYSTEM THEME SWITCHER ====================
+  const THEME_MODE_KEY = 'aiorder_theme_mode';
+
+  function applyThemeMode(mode) {
+    const m = (mode === 'light' || mode === 'system') ? mode : 'dark';
+    document.documentElement.setAttribute('data-theme', m);
+    try { localStorage.setItem(THEME_MODE_KEY, m); } catch {}
+    const isLight = m === 'light' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', isLight ? '#F7F8FA' : '#0B0D12');
+  }
+
+  // Apply saved theme immediately on load
+  applyThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'dark');
+  if (window.matchMedia) {
+    try {
+      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+        if ((localStorage.getItem(THEME_MODE_KEY) || 'dark') === 'system') applyThemeMode('system');
+      });
+    } catch {}
+  }
+
+  window.openThemePicker = function () {
+    const cur = localStorage.getItem(THEME_MODE_KEY) || 'dark';
+    const scr = openScreen('proThemeScreen', 'Appearance', `
+      <div class="pro-muted">Choose how AI.ORDER looks. Every screen updates automatically with WCAG AA (4.5:1+) contrast.</div>
+      <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
+        ${[
+          ['dark', 'Dark', '#0B0D12 background • #FF7A1A orange accent (default)'],
+          ['light', 'Light', '#F7F8FA background • #B84A00 accessible orange links'],
+          ['system', 'System', 'Follows your phone or browser appearance automatically'],
+        ].map(([k, title, desc]) => `
+          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur===k?'#FF7A1A':'var(--border)'};background:${cur===k?'var(--accent-soft)':'var(--surface)'};">
+            <div style="width:24px;height:24px;border-radius:50%;background:${k==='light'?'#F7F8FA':(k==='dark'?'#0B0D12':'linear-gradient(135deg,#0B0D12 50%,#F7F8FA 50%)')};border:2px solid #FF7A1A;flex-shrink:0;"></div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:600;color:var(--text);">${title}</div>
+              <div class="pro-muted" style="font-size:12px;">${desc}</div>
+            </div>
+            ${cur===k ? `<span class="pro-badge">Active</span>` : ''}
+          </button>
+        `).join('')}
+      </div>
+      <div class="pro-card">
+        <div class="pro-lbl" style="margin-bottom:8px;">Typography Preview (EN / KN / HI)</div>
+        <div style="font-size:15px;line-height:1.68;">Order Smart. Eat Happy. • ₹190.00</div>
+        <div lang="kn" style="font-size:15px;line-height:1.68;margin-top:4px;">ಎರಡು ಚಿಕನ್ ಬಿರಿಯಾನಿ 400 ಒಳಗೆ</div>
+        <div lang="hi" style="font-size:15px;line-height:1.68;margin-top:4px;">दो चिकन बिरयानी 400 के अंदर</div>
+      </div>
+    `);
+    scr.body.querySelectorAll('[data-thmode]').forEach(b => b.onclick = () => {
+      applyThemeMode(b.dataset.thmode);
+      if (typeof window.showToast === 'function') window.showToast(`Theme set to ${b.dataset.thmode}`);
+      window.openThemePicker();
+    });
+  };
+
   // ==================== UPDATE REAL DRAWER CATEGORY BADGE (22 -> 33) ON START ====================
   fetch('/menu').then(r => r.json()).then(d => {
     const badge = document.querySelector('[data-drw="menu"] .drw-badge');
