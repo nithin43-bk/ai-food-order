@@ -1892,6 +1892,37 @@
 </head>
 
 <body>
+  <!-- Instant 1-second Namaskara welcome animation (theme-aware, tap to skip) -->
+  <div id="namaskaraSplash" aria-hidden="true" onclick="this.classList.add('hide');setTimeout(()=>this.remove(),260);"
+    style="position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#FFFFFF);color:var(--text,#111827);transition:opacity 280ms cubic-bezier(0.22,1,0.36,1),transform 280ms ease;cursor:pointer;">
+    <style>
+      @keyframes nmkPop { 0% { opacity:0; transform:scale(0.84) translateY(8px); } 100% { opacity:1; transform:scale(1) translateY(0); } }
+      @keyframes nmkText { 0% { opacity:0; transform:translateY(12px); } 100% { opacity:1; transform:translateY(0); } }
+      @keyframes nmkBar { 0% { transform:scaleX(0); } 100% { transform:scaleX(1); } }
+      #namaskaraSplash.hide { opacity:0 !important; pointer-events:none !important; transform:scale(1.02); }
+      .nmk-logo { width:72px; height:72px; border-radius:50%; object-fit:cover; background:#5B20B6; animation:nmkPop 320ms cubic-bezier(0.22,1,0.36,1) both; }
+      .nmk-word { font-family:"Inter",sans-serif; font-size:32px; font-weight:800; letter-spacing:-0.03em; color:var(--text,#111827); animation:nmkText 360ms 80ms cubic-bezier(0.22,1,0.36,1) both; }
+      .nmk-kn { font-family:"Noto Sans Kannada",sans-serif; font-size:17px; font-weight:600; color:var(--brand-violet,#5B20B6); animation:nmkText 360ms 140ms cubic-bezier(0.22,1,0.36,1) both; margin-top:-6px; }
+      .nmk-line { width:64px; height:3.5px; border-radius:999px; background:var(--brand-lime,#B8F359); transform-origin:center; animation:nmkBar 520ms 180ms cubic-bezier(0.22,1,0.36,1) both; }
+      @media (prefers-reduced-motion: reduce) {
+        .nmk-logo, .nmk-word, .nmk-kn, .nmk-line { animation:none !important; }
+      }
+    </style>
+    <img src="/static/icon-192.png?v=3" alt="AI.ORDER" class="nmk-logo" />
+    <div class="nmk-word">Namaskara</div>
+    <div class="nmk-kn">ನಮಸ್ಕಾರ</div>
+    <div class="nmk-line"></div>
+  </div>
+  <script>
+    (function () {
+      const s = document.getElementById('namaskaraSplash');
+      if (!s) return;
+      setTimeout(() => {
+        s.classList.add('hide');
+        setTimeout(() => { if (s.parentNode) s.remove(); }, 300);
+      }, 1000);
+    })();
+  </script>
   <div class="app">
     <header>
       <div class="header-left">
