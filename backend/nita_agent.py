@@ -198,6 +198,7 @@ SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("eco", "burn time", "co2", "footprint", "impact"), "eco"),
     (("mealtwin", "meal twin"), "mealtwin"),
     (("nutrition", "calories", "protein", "macros", "kcal"), "nutrition"),
+    (("squad", "squadcart", "group order", "friends order", "invite friends", "share link", "ಸ್ನೇಹಿತರ"), "squad"),
     (("cart", "basket", "bag", "ಕಾರ್ಟ್", "कार्ट"), "cart"),
     (("camera", "photo", "scan food", "image search", "upload photo", "upload image", "scanner", "ಫೋಟೋ"), "camera"),
     (("location", "gps", "address", "area", "ಸ್ಥಳ", "लोकेशन"), "location"),
@@ -215,7 +216,6 @@ SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("combo", "bundle", "budget combo"), "combo"),
     (("surprise", "mood picker", "mood", "random"), "surprise"),
     (("deal", "deals", "offer", "offers", "discount", "discounts", "coupon", "save money", "ಆಫರ್", "ಡೀಲ್"), "deals"),
-    (("squad", "squadcart", "group order", "friends order", "invite friends", "share link", "ಸ್ನೇಹಿತರ"), "squad"),
     (("login", "sign in", "sign up", "account", "register", "ಲಾಗಿನ್"), "login"),
     (("logout", "log out", "sign out", "ಲಾಗ್ ಔಟ್"), "logout"),
     (("new search", "search screen", "food search", "ಹುಡುಕಾಟ"), "search"),
@@ -649,7 +649,7 @@ class NitaBrain:
             plan.append({"tool": "cart_total", "args": {}})
             return {"intent": "cart_total", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        if re.search(r"\b(?:show|view|open|check)\b", low) and any(w in low for w in ("cart", "bag", "basket")):
+        if re.search(r"\b(?:show|view|open|check)\b", low) and any(w in low for w in ("cart", "bag", "basket")) and "squad" not in low:
             plan.append({"tool": "show_cart", "args": {}})
             return {"intent": "show_cart", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
@@ -1184,7 +1184,32 @@ class NitaOrchestrator:
     def _tool_navigate(self, args: dict, state: dict) -> dict:
         screen = args.get("screen") or "home"
         state["ui_actions"].append({"type": "navigate", "screen": screen})
-        return {"summary": f"Opening {screen.replace('_', ' ').title()}."}
+        info = {
+            "menu": "Opening Full Menu — 345 dishes across 33 categories with sticky tabs, veg toggle, search, and floating cart bar.",
+            "deals": "Opening Daily Deals — sample demo discounts with veg, under ₹200, and top savings filters.",
+            "budget": "Opening Budget Tracker — monthly spending limit, 80% alert, and weekly spending chart.",
+            "digital_twin": "Opening AI Food Digital Twin — edit your veg, spice, and budget profile to see matched dishes and reasons.",
+            "digital_twin_sim": "Opening Digital Twin What-If Simulator — test dietary or budget swaps instantly.",
+            "mealtwin": "Opening MealTwin Lab — 3-step lab for surge timing advisor, Taste DNA radar, and eco/calorie impact.",
+            "timing": "Opening Timing Advisor — check estimated preparation & surge demand right now.",
+            "taste_dna": "Opening Taste DNA — radar chart built from your dish choices.",
+            "eco": "Opening Eco & Burn Footprint — calories, walk time, and sustainability grade.",
+            "squad": "Opening SquadCart — invite friends with a shared link and split the bill per person.",
+            "tracking": "Opening Order Tracking — simulated timeline, ETA, map preview, and demo rider call/comment.",
+            "restaurants": "Opening Restaurants & Reviews — search, Open Only filter, rating breakdown, and add reviews.",
+            "payment": "Opening Payment Methods — choose UPI, Cash on Delivery, Card, or Wallet preview (no real charge).",
+            "cart": "Opening Cart — adjust quantities, choose location and payment, and place a demo order.",
+            "games": "Opening 30-Game Arcade — play mini-games while waiting for your order.",
+            "theme": "Opening Theme & Colors Studio — 6 presets plus custom accent color picker.",
+            "camera": "Opening Food Photo Scanner — upload food images to detect dishes and check menu availability.",
+            "search": "Opening New Food Search — recent searches, suggestions, and filters.",
+            "login": "Opening Account & Login — profile, saved addresses, preferences, and logout.",
+            "logout": "Opening Account — confirm logout safely.",
+            "favorites": "Opening Favorites — quickly reorder your saved dishes.",
+            "analytics": "Opening Project Analytics Dashboard — menu metrics and AI model stats.",
+            "about": "Opening About AI.ORDER — project details and official Swiggy & Zomato reference links.",
+        }
+        return {"summary": info.get(screen, f"Opening {screen.replace('_', ' ').title()}.")}
 
     def _tool_settings(self, args: dict, state: dict) -> dict:
         raw = (args.get("raw") or "").lower()
