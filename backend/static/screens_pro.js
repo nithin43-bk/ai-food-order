@@ -1154,7 +1154,7 @@
   };
 
   // ==================== WHITE & LUXURY / DARK LUXURY / SYSTEM THEME SWITCHER ====================
-  const THEME_MODE_KEY = 'aiorder_theme_mode_v4';
+  const THEME_MODE_KEY = 'aiorder_theme_mode_v5';
 
   function applyThemeMode(mode) {
     const m = (mode === 'dark' || mode === 'system') ? mode : 'light';
@@ -1182,8 +1182,8 @@
       <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
         <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
         ${[
-        ['light', 'White & Luxury (Default)', '#FAF8F5 warm ivory • #FFFFFF silk cards • Brushed Gold'],
-        ['dark', 'Dark Luxury', '#141210 obsidian • #D4AF37 champagne gold'],
+        ['light', 'White & Luxury (Default)', '#FFFFFF pure white • #2563EB blue voice button • Clean ChatGPT style'],
+        ['dark', 'Dark Luxury', '#212121 background • #171717 sidebar • #ECECEC dark mode'],
         ['system', 'System', 'Follows your phone or browser appearance automatically'],
       ].map(([k, title, desc]) => `
           <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur === k ? '#B88D3B' : 'var(--border)'};background:${cur === k ? 'var(--accent-soft)' : 'var(--surface)'};">
