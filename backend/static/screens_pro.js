@@ -1,6 +1,6 @@
 /*
  * AI.ORDER — Pro Screens Upgrade Layer
- * Unified Design System: #0B0D12 bg, #151922 surface, #232936 border, #B8F359 accent, Inter, Lucide outline icons.
+ * Unified Design System: #e0e1e5ff bg, #151922 surface, #232936 border, #B8F359 accent, Inter, Lucide outline icons.
  * Adds Android Back Button stack, loading/empty/error states, 360px safe layouts & honest demo labels
  * across all side-menu options WITHOUT breaking any existing backend routes or handlers.
  */
@@ -50,7 +50,7 @@
     try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch { return fallback; }
   }
   function writeJson(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch { }
   }
 
   // Inject clean unified CSS once
@@ -225,11 +225,11 @@
             ignorePop = true;
             window.history.back();
           }
-        } catch {}
+        } catch { }
       }
     };
     stack.push({ id, closeFn });
-    try { window.history.pushState({ proScreen: id }, ''); } catch {}
+    try { window.history.pushState({ proScreen: id }, ''); } catch { }
     wrap.querySelector('[data-pro-back]').onclick = () => closeFn(false);
     return { wrap, body: wrap.querySelector('[data-pro-body]'), close: () => closeFn(false) };
   }
@@ -635,7 +635,7 @@
       (d.orders || []).forEach(o => {
         if (!orders.some(x => x.order_id === o.order_id)) orders.push(o);
       });
-    } catch {}
+    } catch { }
 
     const spent = orders.reduce((s, o) => s + Number(o.grand_total || (o.item && o.item.total) || 0), 0);
     const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -676,13 +676,13 @@
           <div class="pro-lbl" style="margin-bottom:10px;">Weekly Spending Chart</div>
           <svg viewBox="0 0 280 110" width="100%" style="display:block;">
             ${weekTotals.map((val, i) => {
-              const bh = Math.max(4, Math.round((val / maxW) * 76));
-              const x = i * 40 + 8;
-              return `
+        const bh = Math.max(4, Math.round((val / maxW) * 76));
+        const x = i * 40 + 8;
+        return `
                 <rect x="${x}" y="${84 - bh}" width="24" height="${bh}" rx="6" fill="${val > 0 ? '#B8F359' : '#232936'}" />
                 <text x="${x + 12}" y="102" text-anchor="middle" fill="#8B93A7" font-size="10" font-family="Inter,sans-serif">${days[i]}</text>
               `;
-            }).join('')}
+      }).join('')}
           </svg>
         </div>
 
@@ -731,13 +731,13 @@
       content.innerHTML = `
         <div class="pro-card" style="display:flex;flex-direction:column;gap:12px;">
           <div><div class="pro-lbl" style="margin-bottom:6px;">Diet</div>
-            <div class="pro-pills wrap">${[['veg','Veg Only'],['both','Both'],['nonveg','Non-Veg']].map(([k,l]) => `<button type="button" class="pro-pill ${p.diet===k?'active':''}" data-td="${k}">${l}</button>`).join('')}</div>
+            <div class="pro-pills wrap">${[['veg', 'Veg Only'], ['both', 'Both'], ['nonveg', 'Non-Veg']].map(([k, l]) => `<button type="button" class="pro-pill ${p.diet === k ? 'active' : ''}" data-td="${k}">${l}</button>`).join('')}</div>
           </div>
           <div><div class="pro-lbl" style="margin-bottom:6px;">Spice Level</div>
-            <div class="pro-pills wrap">${[['mild','Mild'],['medium','Medium'],['spicy','Spicy']].map(([k,l]) => `<button type="button" class="pro-pill ${p.spice===k?'active':''}" data-ts="${k}">${l}</button>`).join('')}</div>
+            <div class="pro-pills wrap">${[['mild', 'Mild'], ['medium', 'Medium'], ['spicy', 'Spicy']].map(([k, l]) => `<button type="button" class="pro-pill ${p.spice === k ? 'active' : ''}" data-ts="${k}">${l}</button>`).join('')}</div>
           </div>
           <div><div class="pro-lbl" style="margin-bottom:6px;">Goal</div>
-            <div class="pro-pills wrap">${[['savings','Save Money'],['balanced','Balanced'],['health','Lighter Meals']].map(([k,l]) => `<button type="button" class="pro-pill ${p.goal===k?'active':''}" data-tg="${k}">${l}</button>`).join('')}</div>
+            <div class="pro-pills wrap">${[['savings', 'Save Money'], ['balanced', 'Balanced'], ['health', 'Lighter Meals']].map(([k, l]) => `<button type="button" class="pro-pill ${p.goal === k ? 'active' : ''}" data-tg="${k}">${l}</button>`).join('')}</div>
           </div>
           <div><div class="pro-lbl" style="margin-bottom:6px;">Max Meal Budget (₹)</div>
             <input id="dtMaxB" type="number" class="pro-input" value="${Number(p.max_budget || 300)}" />
@@ -1153,46 +1153,46 @@
     }
   };
 
-  // ==================== UNIFIED DARK / LIGHT / SYSTEM THEME SWITCHER ====================
-  const THEME_MODE_KEY = 'aiorder_theme_mode';
+  // ==================== WHITE & LUXURY / DARK LUXURY / SYSTEM THEME SWITCHER ====================
+  const THEME_MODE_KEY = 'aiorder_theme_mode_v4';
 
   function applyThemeMode(mode) {
-    const m = (mode === 'light' || mode === 'system') ? mode : 'dark';
+    const m = (mode === 'dark' || mode === 'system') ? mode : 'light';
     document.documentElement.setAttribute('data-theme', m);
-    try { localStorage.setItem(THEME_MODE_KEY, m); } catch {}
-    const isLight = m === 'light' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+    try { localStorage.setItem(THEME_MODE_KEY, m); } catch { }
+    const isDark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isLight ? '#F7F8FA' : '#0B0D12');
+    if (meta) meta.setAttribute('content', isDark ? '#141210' : '#FAF8F5');
   }
 
-  // Apply saved theme immediately on load
-  applyThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'dark');
+  // Apply White & Luxury theme immediately on load
+  applyThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'light');
   if (window.matchMedia) {
     try {
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
-        if ((localStorage.getItem(THEME_MODE_KEY) || 'dark') === 'system') applyThemeMode('system');
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if ((localStorage.getItem(THEME_MODE_KEY) || 'light') === 'system') applyThemeMode('system');
       });
-    } catch {}
+    } catch { }
   }
 
   window.openThemePicker = function () {
-    const cur = localStorage.getItem(THEME_MODE_KEY) || 'dark';
+    const cur = localStorage.getItem(THEME_MODE_KEY) || 'light';
     const scr = openScreen('proThemeScreen', 'Appearance', `
       <div class="pro-muted">Choose how AI.ORDER looks. Every screen updates automatically with WCAG AA (4.5:1+) contrast.</div>
       <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
         <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
         ${[
-          ['dark', 'Dark', '#212121 background • #171717 sidebar • #ECECEC ChatGPT Dark (default)'],
-          ['light', 'Light', '#FFFFFF background • #F9F9F9 sidebar • #0D0D0D ChatGPT Light'],
-          ['system', 'System', 'Follows your phone or browser appearance automatically'],
-        ].map(([k, title, desc]) => `
-          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur===k?'#B8F359':'var(--border)'};background:${cur===k?'var(--accent-soft)':'var(--surface)'};">
-            <div style="width:24px;height:24px;border-radius:50%;background:${k==='light'?'#F7F8FA':(k==='dark'?'#0B0D12':'linear-gradient(135deg,#0B0D12 50%,#F7F8FA 50%)')};border:2px solid #B8F359;flex-shrink:0;"></div>
+        ['light', 'White & Luxury (Default)', '#FAF8F5 warm ivory • #FFFFFF silk cards • Brushed Gold'],
+        ['dark', 'Dark Luxury', '#141210 obsidian • #D4AF37 champagne gold'],
+        ['system', 'System', 'Follows your phone or browser appearance automatically'],
+      ].map(([k, title, desc]) => `
+          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur === k ? '#B88D3B' : 'var(--border)'};background:${cur === k ? 'var(--accent-soft)' : 'var(--surface)'};">
+            <div style="width:24px;height:24px;border-radius:50%;background:${k === 'light' ? '#FAF8F5' : (k === 'dark' ? '#141210' : 'linear-gradient(135deg,#FAF8F5 50%,#141210 50%)')};border:2px solid #B88D3B;flex-shrink:0;"></div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:15px;font-weight:600;color:var(--text);">${title}</div>
               <div class="pro-muted" style="font-size:12px;">${desc}</div>
             </div>
-            ${cur===k ? `<span class="pro-badge">Active</span>` : ''}
+            ${cur === k ? `<span class="pro-badge">Active</span>` : ''}
           </button>
         `).join('')}
       </div>
@@ -1216,14 +1216,14 @@
     if (badge && Array.isArray(d.categories) && d.categories.length) {
       badge.textContent = String(d.categories.length);
     }
-  }).catch(() => {});
+  }).catch(() => { });
 
   // Keep order history synced whenever localStorage receipt updates
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (k, v) {
     origSetItem(k, v);
     if (k === 'last_order_receipt') {
-      try { window.saveOrderHistoryLocal(JSON.parse(v)); } catch {}
+      try { window.saveOrderHistoryLocal(JSON.parse(v)); } catch { }
     }
   };
 })();

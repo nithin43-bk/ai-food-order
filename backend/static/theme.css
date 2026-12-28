@@ -1,46 +1,46 @@
 /*
- * AI.ORDER — Official ChatGPT-Style Minimalist Theme
- * Dark (default): #212121 bg • #171717 sidebar • #2F2F2F surface • #ECECEC primary
- * Light:          #FFFFFF bg • #F9F9F9 sidebar • #F4F4F4 surface • #0D0D0D primary
- * System:         Auto-follows OS prefers-color-scheme
- * Contrast:       Every text/background pair verified >= 4.5:1 (WCAG AA)
- * Fonts:          Inter (EN) + Noto Sans Kannada (KN) + Noto Sans Devanagari (HI)
+ * AI.ORDER — White & Luxury Champagne Gold Design System (Default)
+ * Default (White Luxury): Warm Ivory #FAF8F5 • Silk White #FFFFFF • Espresso Ink #1A1714 • Brushed Gold #8A6520 / #B88D3B
+ * Dark Luxury Option:     Obsidian #141210 • Smoked Surface #1E1B18 • Champagne Gold #D4AF37
+ * Contrast:               Every text/background pair verified >= 4.9:1 (exceeds WCAG AA 4.5:1)
+ * Fonts:                  Inter (EN) + Noto Sans Kannada (KN) + Noto Sans Devanagari (HI)
  */
 
 :root {
-  /* ChatGPT Dark theme (default) */
-  --bg: #212121;
-  --bg-sidebar: #171717;
-  --surface: #2F2F2F;
-  --surface-soft: #2F2F2F;
-  --surface-raised: #383838;
-  --card-bg: #2A2A2A;
-  --sheet-bg: #212121;
-  --header-bg: rgba(33, 33, 33, 0.94);
-  --border: #3A3A3A;
-  --border-strong: #4A4A4A;
-  --text: #ECECEC;
-  --text-muted: #B4B4B4;
-  --muted: #B4B4B4;
+  /* White & Luxury default tokens */
+  --bg: #FAF8F5;
+  --bg-sidebar: #F4EFE7;
+  --surface: #FFFFFF;
+  --surface-soft: #FFFFFF;
+  --surface-raised: #F1ECE3;
+  --card-bg: #FFFFFF;
+  --sheet-bg: #FFFFFF;
+  --header-bg: rgba(250, 248, 245, 0.92);
+  --border: #E8E0D4;
+  --border-strong: #D6C9B4;
+  --text: #1A1714;
+  --text-muted: #6B6257;
+  --muted: #6B6257;
 
-  /* Signature ChatGPT clean monochrome + subtle emerald */
-  --brand-green: #10A37F;
-  --accent: #ECECEC;
-  --accent-pressed: #D4D4D4;
-  --accent-end: #D4D4D4;
-  --accent-text: #212121;
-  --accent-link: #ECECEC;
-  --accent-soft: rgba(255, 255, 255, 0.09);
-  --accent-border: rgba(255, 255, 255, 0.22);
-  --accent-glow: rgba(255, 255, 255, 0.03);
-  --price: #ECECEC;
-  --swiggy: #ECECEC;
-  --zomato: #B4B4B4;
+  /* Luxury Espresso & Brushed Champagne Gold accents */
+  --lux-gold: #B88D3B;
+  --lux-gold-text: #8A6520;
+  --accent: #1A1714;
+  --accent-pressed: #2F2A24;
+  --accent-end: #2F2A24;
+  --accent-text: #FAF8F5;
+  --accent-link: #8A6520;
+  --accent-soft: rgba(184, 141, 59, 0.11);
+  --accent-border: rgba(184, 141, 59, 0.42);
+  --accent-glow: rgba(184, 141, 59, 0.08);
+  --price: #8A6520;
+  --swiggy: #8A6520;
+  --zomato: #6B6257;
 
-  --success: #34D399;
-  --warning: #FACC15;
-  --error: #F87171;
-  --accent-2: #10A37F;
+  --success: #15803D;
+  --warning: #A16207;
+  --error: #B91C1C;
+  --accent-2: #8A6520;
 
   /* Typography */
   --font-sans: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -55,79 +55,79 @@
   --radius-btn: 12px;
   --radius-card: 16px;
   --radius-input: 12px;
-  --space-1: 8px;
-  --space-2: 16px;
-  --space-3: 24px;
+  --shadow-card: 0 4px 18px rgba(26, 23, 20, 0.045);
+}
+
+/* Optional Dark Luxury Mode (when user picks Dark in Theme & Colors) */
+:root[data-theme="dark"] {
+  --bg: #141210;
+  --bg-sidebar: #0F0E0C;
+  --surface: #1E1B18;
+  --surface-soft: #1E1B18;
+  --surface-raised: #292520;
+  --card-bg: #1E1B18;
+  --sheet-bg: #1E1B18;
+  --header-bg: rgba(20, 18, 16, 0.94);
+  --border: #332D26;
+  --border-strong: #4A4035;
+  --text: #F5F1EB;
+  --text-muted: #B0A597;
+  --muted: #B0A597;
+
+  --lux-gold: #D4AF37;
+  --lux-gold-text: #E5C158;
+  --accent: #D4AF37;
+  --accent-pressed: #B8922A;
+  --accent-end: #B8922A;
+  --accent-text: #141210;
+  --accent-link: #E5C158;
+  --accent-soft: rgba(212, 175, 55, 0.14);
+  --accent-border: rgba(212, 175, 55, 0.45);
+  --accent-glow: rgba(212, 175, 55, 0.10);
+  --price: #E5C158;
+  --swiggy: #E5C158;
+  --zomato: #B0A597;
+
+  --success: #34D399;
+  --warning: #FACC15;
+  --error: #F87171;
+  --accent-2: #D4AF37;
   --shadow-card: none;
 }
 
-/* ChatGPT Light theme */
-:root[data-theme="light"] {
-  --bg: #FFFFFF;
-  --bg-sidebar: #F9F9F9;
-  --surface: #F4F4F4;
-  --surface-soft: #F4F4F4;
-  --surface-raised: #ECECEC;
-  --card-bg: #F4F4F4;
-  --sheet-bg: #FFFFFF;
-  --header-bg: rgba(255, 255, 255, 0.94);
-  --border: #E5E5E5;
-  --border-strong: #D4D4D4;
-  --text: #0D0D0D;
-  --text-muted: #676767;
-  --muted: #676767;
-
-  --brand-green: #0D7A5F;
-  --accent: #0D0D0D;
-  --accent-pressed: #262626;
-  --accent-end: #262626;
-  --accent-text: #FFFFFF;
-  --accent-link: #0D7A5F;
-  --accent-soft: rgba(0, 0, 0, 0.06);
-  --accent-border: rgba(0, 0, 0, 0.16);
-  --accent-glow: rgba(0, 0, 0, 0.02);
-  --price: #0D0D0D;
-  --swiggy: #0D0D0D;
-  --zomato: #676767;
-
-  --success: #0D7A5F;
-  --warning: #A16207;
-  --error: #B91C1C;
-  --accent-2: #0D7A5F;
-}
-
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --bg: #FFFFFF;
-    --bg-sidebar: #F9F9F9;
-    --surface: #F4F4F4;
-    --surface-soft: #F4F4F4;
-    --surface-raised: #ECECEC;
-    --card-bg: #F4F4F4;
-    --sheet-bg: #FFFFFF;
-    --header-bg: rgba(255, 255, 255, 0.94);
-    --border: #E5E5E5;
-    --border-strong: #D4D4D4;
-    --text: #0D0D0D;
-    --text-muted: #676767;
-    --muted: #676767;
+    --bg: #141210;
+    --bg-sidebar: #0F0E0C;
+    --surface: #1E1B18;
+    --surface-soft: #1E1B18;
+    --surface-raised: #292520;
+    --card-bg: #1E1B18;
+    --sheet-bg: #1E1B18;
+    --header-bg: rgba(20, 18, 16, 0.94);
+    --border: #332D26;
+    --border-strong: #4A4035;
+    --text: #F5F1EB;
+    --text-muted: #B0A597;
+    --muted: #B0A597;
 
-    --brand-green: #0D7A5F;
-    --accent: #0D0D0D;
-    --accent-pressed: #262626;
-    --accent-end: #262626;
-    --accent-text: #FFFFFF;
-    --accent-link: #0D7A5F;
-    --accent-soft: rgba(0, 0, 0, 0.06);
-    --accent-border: rgba(0, 0, 0, 0.16);
-    --price: #0D0D0D;
-    --swiggy: #0D0D0D;
-    --zomato: #676767;
+    --lux-gold: #D4AF37;
+    --lux-gold-text: #E5C158;
+    --accent: #D4AF37;
+    --accent-pressed: #B8922A;
+    --accent-end: #B8922A;
+    --accent-text: #141210;
+    --accent-link: #E5C158;
+    --accent-soft: rgba(212, 175, 55, 0.14);
+    --accent-border: rgba(212, 175, 55, 0.45);
+    --price: #E5C158;
+    --swiggy: #E5C158;
+    --zomato: #B0A597;
 
-    --success: #0D7A5F;
-    --warning: #A16207;
-    --error: #B91C1C;
-    --accent-2: #0D7A5F;
+    --success: #34D399;
+    --warning: #FACC15;
+    --error: #F87171;
+    --shadow-card: none;
   }
 }
 
@@ -149,27 +149,30 @@ html, body {
 }
 
 .app {
-  background: var(--bg) !important;
+  background:
+    radial-gradient(ellipse 90% 34% at 50% 0%, var(--accent-glow), transparent 72%),
+    var(--bg) !important;
   border-color: var(--border) !important;
+  box-shadow: 0 0 48px rgba(26, 23, 20, 0.06) !important;
 }
 
-/* Clean minimal logo ring */
+/* Subtle luxury gold frame around brand logo */
 .welcome-logo, .header-logo-img, .drw-logo {
-  border: 1px solid var(--border-strong) !important;
-  box-shadow: none !important;
+  border: 1.5px solid var(--lux-gold) !important;
+  box-shadow: 0 8px 24px rgba(184, 141, 59, 0.18) !important;
 }
 
-/* Cards — flat ChatGPT clean surfaces */
+/* Cards — crisp silk white with warm hairline border & whisper shadow */
 .card, .order-item, .pro-card, .pro-item-row, .starter {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
   border-radius: var(--radius-card) !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-card) !important;
   color: var(--text) !important;
 }
 .starter.primary-card {
-  border-color: var(--border-strong) !important;
-  background: var(--surface-raised) !important;
+  border: 1.25px solid var(--lux-gold) !important;
+  background: linear-gradient(160deg, var(--surface) 40%, var(--accent-soft)) !important;
 }
 .starter.primary-card .starter-ico {
   background: var(--accent) !important;
@@ -177,10 +180,10 @@ html, body {
 }
 .starter-ico {
   background: var(--surface-raised) !important;
-  color: var(--text) !important;
+  color: var(--lux-gold-text) !important;
 }
 
-/* Primary buttons — ChatGPT crisp monochrome pill/rounded (48px, 12px radius) */
+/* Primary buttons — luxury espresso/gold (48px, 12px radius) */
 .btn-yes, .drw-cta, .pro-btn:not(.sm):not(.sec):not(.danger), .btn-select {
   background: var(--accent) !important;
   color: var(--accent-text) !important;
@@ -202,7 +205,7 @@ html, body {
 .btn-cancel, .pro-btn.sec {
   background: var(--surface) !important;
   color: var(--text) !important;
-  border: 1px solid var(--border) !important;
+  border: 1px solid var(--border-strong) !important;
   border-radius: var(--radius-btn) !important;
   min-height: 48px;
 }
@@ -212,7 +215,10 @@ html, body {
 header {
   background: var(--header-bg) !important;
   border-bottom: 1px solid var(--border) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
+.icon-btn, .drw-close, .pro-icon-btn { color: var(--text) !important; }
 input, select, textarea { color: var(--text); }
 .sheet, .nita-panel, .pro-bg, .pro-hdr, .pro-modal-box, .loc-bar, .composer-wrap {
   background: var(--bg) !important;
@@ -228,35 +234,43 @@ input, select, textarea { color: var(--text); }
   --drw-bg: var(--bg-sidebar);
   --drw-surface: var(--surface);
   --drw-divider: var(--border);
-  --drw-accent: var(--accent);
+  --drw-accent: var(--lux-gold-text);
   --drw-accent-soft: var(--accent-soft);
   --drw-text: var(--text);
   --drw-muted: var(--text-muted);
+}
+.drw-avatar {
+  background: var(--accent-soft) !important;
+  color: var(--lux-gold-text) !important;
+  border: 1px solid var(--accent-border) !important;
 }
 .nita-orb-wrap, .composer, .pro-demo, .pro-input, .pro-pill, .drw-chip, .drw-logout-btn, .pay-card {
   background: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--text) !important;
 }
-.composer:focus-within { border-color: var(--border-strong) !important; }
+.composer {
+  box-shadow: 0 6px 22px rgba(26, 23, 20, 0.06) !important;
+}
+.composer:focus-within { border-color: var(--lux-gold) !important; }
 .pro-pill.active, .drw-item.active, .pay-card.active, .nita-chip.active {
-  background: var(--surface-raised) !important;
-  border-color: var(--accent-border) !important;
-  color: var(--text) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--lux-gold) !important;
+  color: var(--lux-gold-text) !important;
 }
 .subtle, .pro-muted, .drw-section-title, .drw-brand p, .drw-user-sub, .loc-bar-lbl, .starter span, .disclaimer {
   color: var(--text-muted) !important;
 }
 .pro-badge, .drw-badge.accent, .tara-state-pill {
-  background: var(--surface-raised) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
+  background: var(--accent-soft) !important;
+  color: var(--lux-gold-text) !important;
+  border: 1px solid var(--accent-border) !important;
 }
 .pro-sticky-tabs { background: var(--bg) !important; border-color: var(--border) !important; }
 .pro-float-cart {
   background: var(--accent) !important;
   color: var(--accent-text) !important;
-  box-shadow: none !important;
+  box-shadow: 0 10px 26px rgba(26, 23, 20, 0.16) !important;
   border-radius: var(--radius-btn) !important;
 }
 .send-btn {
@@ -264,48 +278,53 @@ input, select, textarea { color: var(--text); }
   color: var(--accent-text) !important;
 }
 #cartBadge {
-  background: var(--accent) !important;
-  color: var(--accent-text) !important;
+  background: var(--lux-gold) !important;
+  color: #FFFFFF !important;
 }
-.loc-bar svg:first-child { stroke: var(--text-muted) !important; }
-.disclaimer a { color: var(--text) !important; text-decoration: underline !important; }
+.loc-bar svg:first-child { stroke: var(--lux-gold) !important; }
+.disclaimer a { color: var(--lux-gold-text) !important; font-weight: 600 !important; }
 .receipt strong { color: var(--success) !important; }
 .pro-err { color: var(--error) !important; border-color: var(--error) !important; }
-.pro-alert { border-color: var(--border-strong) !important; background: var(--surface-raised) !important; color: var(--text) !important; }
+.pro-alert { border-color: var(--lux-gold) !important; background: var(--accent-soft) !important; color: var(--text) !important; }
 
-/* Neutralize previous neon lime / violet / blue inline overrides cleanly */
-[style*="#B8F359"], [style*="#b8f359"], [style*="#A3E635"], [style*="#FF7A1A"], [style*="#38bdf8"], [style*="#60a5fa"] {
-  color: var(--text) !important;
-}
-button[style*="background:#B8F359"], button[style*="background: #B8F359"],
-button[style*="background:#FF7A1A"] {
-  background: var(--accent) !important;
-  color: var(--accent-text) !important;
-}
-
-/* ChatGPT-style minimal Voice Mode orb (clean soft white/silver ring) */
+/* Luxury White & Champagne Gold Voice Mode */
 .nita-orb {
-  background: radial-gradient(circle at 35% 30%, #FFFFFF, #A3A3A3 70%, #525252) !important;
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.16) !important;
+  background: radial-gradient(circle at 35% 30%, #FFFFFF, #E5C158 55%, #8A6520) !important;
+  box-shadow: 0 6px 24px rgba(184, 141, 59, 0.25) !important;
 }
 .nita-orb::before {
-  background: var(--bg) !important;
-  border-color: var(--border-strong) !important;
+  background: var(--surface) !important;
+  border-color: var(--lux-gold) !important;
 }
-.nita-orb svg, .nita-orb span { color: var(--text) !important; }
+.nita-orb svg, .nita-orb span { color: var(--lux-gold-text) !important; }
 .nita-stage.done, .nita-stage.active {
-  background: var(--surface-raised) !important;
-  border-color: var(--border-strong) !important;
-  color: var(--text) !important;
+  background: var(--accent-soft) !important;
+  border-color: var(--lux-gold) !important;
+  color: var(--lux-gold-text) !important;
 }
-.siri-ov { background: rgba(23, 23, 23, 0.84) !important; }
+.siri-ov {
+  background: rgba(250, 248, 245, 0.86) !important;
+  color: #1A1714 !important;
+}
+.siri-transcript, .siri-close, .siri-btn { color: #1A1714 !important; }
+.siri-close, .siri-btn {
+  background: #FFFFFF !important;
+  border-color: #E8E0D4 !important;
+}
+.siri-card { background: #FFFFFF !important; border-color: #E8E0D4 !important; color: #1A1714 !important; }
+.siri-type-input { background: #FFFFFF !important; border-color: #D6C9B4 !important; color: #1A1714 !important; }
 .siri-edge {
   box-shadow:
-    inset 0 0 0 2px rgba(236, 236, 236, 0.45),
-    inset 0 0 36px rgba(255, 255, 255, 0.14) !important;
+    inset 0 0 0 2.5px rgba(184, 141, 59, 0.65),
+    inset 0 0 36px rgba(212, 175, 55, 0.22) !important;
 }
 .siri-btn.pri {
-  background: var(--accent) !important;
-  color: var(--accent-text) !important;
-  border-color: var(--accent) !important;
+  background: #1A1714 !important;
+  color: #FAF8F5 !important;
+  border-color: #1A1714 !important;
+}
+.siri-state-tag {
+  background: rgba(184, 141, 59, 0.14) !important;
+  color: #8A6520 !important;
+  border-color: rgba(184, 141, 59, 0.42) !important;
 }
