@@ -2,7 +2,7 @@
  * AI.ORDER — Siri-Style Listening Overlay for TARA
  * Reuses existing TARA_BG wake listener, /tara/execute API, applyNitaSideEffects & addToCart.
  * Features:
- *   - Edge glow border in #B8F359 + soft amber while actively listening
+ *   - Edge glow border in #ECECEC + soft amber while actively listening
  *   - Real mic volume-reactive 60fps Canvas orb/wave (AudioContext + AnalyserNode)
  *   - Soft Web Audio chime + short haptic vibration on listen start
  *   - Localized labels (Kanglish default, Kannada, English, Hindi)
@@ -106,9 +106,9 @@
       position: fixed; inset: 0; pointer-events: none; z-index: 121;
       opacity: 0; transition: opacity 250ms ease;
       box-shadow:
-        inset 0 0 0 2.5px rgba(184, 243, 89, 0.75),
-        inset 0 0 28px rgba(184, 243, 89, 0.42),
-        inset 0 0 64px rgba(91, 32, 182, 0.18);
+        inset 0 0 0 2.5px rgba(236, 236, 236, 0.75),
+        inset 0 0 28px rgba(236, 236, 236, 0.42),
+        inset 0 0 64px rgba(255, 255, 255, 0.18);
     }
     .siri-ov.listening .siri-edge { opacity: 1; animation: siriEdgePulse 1.8s ease-in-out infinite; }
     .siri-ov.speaking .siri-edge { opacity: 0.72; }
@@ -128,7 +128,7 @@
     .siri-state-tag {
       font-size: 13px; font-weight: 600; color: #FF9A4D;
       padding: 6px 14px; border-radius: 999px;
-      background: rgba(184, 243, 89, 0.14); border: 1px solid rgba(184, 243, 89, 0.4);
+      background: rgba(236, 236, 236, 0.14); border: 1px solid rgba(236, 236, 236, 0.4);
     }
     .siri-ov.error .siri-state-tag { color: #FCA5A5; background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); }
     .siri-close {
@@ -167,7 +167,7 @@
     .siri-canvas { width: 156px; height: 156px; display: block; }
     .siri-ring {
       position: absolute; inset: 12px; border-radius: 50%;
-      border: 2.5px solid transparent; border-top-color: #B8F359; border-right-color: #5B20B6;
+      border: 2.5px solid transparent; border-top-color: #ECECEC; border-right-color: #A3A3A3;
       opacity: 0; pointer-events: none;
     }
     .siri-ov.thinking .siri-ring { opacity: 1; animation: siriSpin 1.2s linear infinite; }
@@ -182,7 +182,7 @@
       background: rgba(21,25,34,0.88); color: #F5F7FA;
       font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .siri-btn.pri { background: #B8F359; color: #0D0916; border-color: #B8F359; }
+    .siri-btn.pri { background: #ECECEC; color: #212121; border-color: #ECECEC; }
     .siri-type-row {
       width: 100%; display: none; gap: 8px; align-items: center;
     }
@@ -192,7 +192,7 @@
       border: 1px solid #232936; background: #151922; color: #F5F7FA;
       font-size: 14px; outline: none;
     }
-    .siri-type-input:focus { border-color: #B8F359; }
+    .siri-type-input:focus { border-color: #ECECEC; }
 
     .siri-help {
       width: 100%; padding: 12px 14px; border-radius: 14px;
@@ -393,9 +393,9 @@
         bg.addColorStop(0, 'rgba(239,68,68,0.55)');
         bg.addColorStop(1, 'rgba(239,68,68,0)');
       } else {
-        bg.addColorStop(0, 'rgba(184,243,89,0.65)');
-        bg.addColorStop(0.55, 'rgba(91,32,182,0.28)');
-        bg.addColorStop(1, 'rgba(184,243,89,0)');
+        bg.addColorStop(0, 'rgba(236,236,236,0.65)');
+        bg.addColorStop(0.55, 'rgba(255,255,255,0.28)');
+        bg.addColorStop(1, 'rgba(236,236,236,0)');
       }
       ctx.fillStyle = bg;
       ctx.beginPath();
@@ -417,7 +417,7 @@
         ctx.closePath();
         ctx.strokeStyle = state === 'error'
           ? `rgba(248,113,113,${0.7 - rIdx * 0.18})`
-          : (rIdx === 0 ? '#B8F359' : (rIdx === 1 ? '#5B20B6' : 'rgba(255,214,153,0.7)'));
+          : (rIdx === 0 ? '#ECECEC' : (rIdx === 1 ? '#A3A3A3' : 'rgba(255,214,153,0.7)'));
         ctx.lineWidth = rIdx === 0 ? 4 : 2.5;
         ctx.stroke();
       }
@@ -428,9 +428,9 @@
         core.addColorStop(0, '#FCA5A5');
         core.addColorStop(1, '#991B1B');
       } else {
-        core.addColorStop(0, '#D9F99D');
-        core.addColorStop(0.55, '#B8F359');
-        core.addColorStop(1, '#5B20B6');
+        core.addColorStop(0, '#FFFFFF');
+        core.addColorStop(0.55, '#ECECEC');
+        core.addColorStop(1, '#A3A3A3');
       }
       ctx.fillStyle = core;
       ctx.beginPath();

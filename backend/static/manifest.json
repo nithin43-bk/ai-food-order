@@ -4,8 +4,8 @@
   "description": "Order Smart... Eat Happy... • Official AI Food Ordering & Swiggy/Zomato Comparison Platform",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0D0916",
-  "theme_color": "#5B20B6",
+  "background_color": "#212121",
+  "theme_color": "#171717",
   "orientation": "portrait",
   "icons": [
     {

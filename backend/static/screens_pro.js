@@ -1182,8 +1182,8 @@
       <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
         <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
         ${[
-          ['dark', 'Dark', '#0D0916 background • #5B20B6 violet & #B8F359 lime (default)'],
-          ['light', 'Light', '#F6F4FB background • #5B20B6 violet links & #B8F359 buttons'],
+          ['dark', 'Dark', '#212121 background • #171717 sidebar • #ECECEC ChatGPT Dark (default)'],
+          ['light', 'Light', '#FFFFFF background • #F9F9F9 sidebar • #0D0D0D ChatGPT Light'],
           ['system', 'System', 'Follows your phone or browser appearance automatically'],
         ].map(([k, title, desc]) => `
           <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur===k?'#B8F359':'var(--border)'};background:${cur===k?'var(--accent-soft)':'var(--surface)'};">
