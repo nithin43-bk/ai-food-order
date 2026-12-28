@@ -10,8 +10,11 @@ Rules enforced here:
 """
 
 import json
+import logging
 import os
 from pathlib import Path
+
+logger = logging.getLogger("ai_order.parser")
 
 import requests
 from dotenv import load_dotenv
@@ -188,38 +191,48 @@ def parse_user_message(message: str) -> dict:
         )
 
     # 1. Prefer OpenAI ChatGPT if OPENAI_API_KEY is configured
+    fallback_reason = None
     try:
         openai_parsed = _try_openai_parse(clean_message)
         if openai_parsed is not None:
             res = _clean_parsed_output(openai_parsed)
             res["model"] = "openai_chatgpt"
             return res
-    except Exception:
-        pass
+    except Exception as err:
+        fallback_reason = f"OpenAI unavailable ({type(err).__name__}); using local AI."
+        logger.warning("OpenAI parse failed: %s", err)
 
     # 2. Otherwise use Gemini API if a valid GEMINI_API_KEY is configured
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if api_key and api_key != "your_gemini_api_key_here" and api_key.startswith("AIza"):
-        try:
-            client = _get_client()
-            response = client.models.generate_content(
-                model=DEFAULT_MODEL,
-                contents=f"User message: {clean_message}",
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_PROMPT,
-                    response_mime_type="application/json",
-                    temperature=0.1,
-                ),
-            )
-            raw_text = (response.text or "").strip()
-            res = _clean_parsed_output(json.loads(raw_text))
-            res["model"] = "gemini_api"
-            return res
-        except Exception:
-            pass
+    if api_key and api_key != "your_gemini_api_key_here":
+        if not api_key.startswith("AIza"):
+            fallback_reason = "GEMINI_API_KEY format looks invalid (expected 'AIza...'). Using local AI."
+            logger.warning(fallback_reason)
+        else:
+            try:
+                client = _get_client()
+                response = client.models.generate_content(
+                    model=DEFAULT_MODEL,
+                    contents=f"User message: {clean_message}",
+                    config=types.GenerateContentConfig(
+                        system_instruction=SYSTEM_PROMPT,
+                        response_mime_type="application/json",
+                        temperature=0.1,
+                    ),
+                )
+                raw_text = (response.text or "").strip()
+                res = _clean_parsed_output(json.loads(raw_text))
+                res["model"] = "gemini_api"
+                return res
+            except Exception as err:
+                fallback_reason = f"Gemini API error ({type(err).__name__}); using local AI."
+                logger.warning("Gemini parse failed: %s", err)
 
     # 3. Seamless fallback to our trained local TF-IDF Cosine AI model (zero API key needed!)
-    return parse_with_local_ai(clean_message)
+    local_res = parse_with_local_ai(clean_message)
+    if fallback_reason:
+        local_res["ai_fallback_reason"] = fallback_reason
+    return local_res
 
 
 def handle_food_query(

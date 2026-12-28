@@ -93,6 +93,23 @@ app = FastAPI(
     version="1.0.0",
 )
 
+import logging as _logging
+from fastapi.responses import JSONResponse as _JSONResponse
+
+_app_logger = _logging.getLogger("ai_order.api")
+
+
+@app.exception_handler(Exception)
+async def _unhandled_exception_handler(request, exc):
+    _app_logger.exception("Unhandled server error on %s %s", request.method, request.url.path)
+    return _JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Something went wrong on the server. Please try again in a moment.",
+            "error_type": type(exc).__name__,
+        },
+    )
+
 # Allow Flutter app (web / emulator / mobile on local Wi-Fi) to call this backend
 app.add_middleware(
     CORSMiddleware,

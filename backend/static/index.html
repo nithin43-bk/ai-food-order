@@ -6888,6 +6888,9 @@
       } catch {}
 
       try {
+        if (!navigator.onLine) {
+          throw new Error('No internet connection.');
+        }
         const res = await fetch('/tara/execute', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -6900,6 +6903,7 @@
             check_time: (document.getElementById('fTime') && document.getElementById('fTime').value.trim()) || null,
           }),
         });
+        if (!res.ok) throw new Error(`Server busy (${res.status})`);
         const data = await res.json();
 
         // Execute real app navigation, cart updates, settings & food results directly!
@@ -7087,6 +7091,7 @@
   <script src="/static/arcade30.js"></script>
   <script src="/static/squad.js"></script>
   <script src="/static/screens_pro.js"></script>
+  <script src="/static/error_guard.js"></script>
   <script src="/static/tara_siri.js"></script>
 </body>
 </html>

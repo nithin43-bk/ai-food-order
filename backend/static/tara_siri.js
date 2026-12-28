@@ -536,6 +536,11 @@
     resWrap.innerHTML = '';
 
     try {
+      if (!navigator.onLine) {
+        setState('error', 'No internet connection. Tap Retry when online.');
+        resetSilenceTimer(8000);
+        return;
+      }
       const res = await fetch('/tara/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -547,6 +552,7 @@
           user_location: localStorage.getItem('saved_location') || 'Bengaluru',
         }),
       });
+      if (!res.ok) throw new Error(`Server error (${res.status})`);
       const data = await res.json();
       if (typeof window.applyNitaSideEffects === 'function') window.applyNitaSideEffects(data);
 

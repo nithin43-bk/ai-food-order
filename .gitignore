@@ -8,6 +8,13 @@ __pycache__/
 .venv/
 venv/
 
-# Flutter / Dart (for later steps)
+# Flutter / Dart
 frontend/build/
 frontend/.dart_tool/
+
+# Android Gradle cache & build outputs
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+*.iml
