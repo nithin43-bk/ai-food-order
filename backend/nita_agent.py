@@ -217,6 +217,8 @@ SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("deal", "deals", "offer", "offers", "discount", "discounts", "coupon", "save money", "ಆಫರ್", "ಡೀಲ್"), "deals"),
     (("squad", "squadcart", "group order", "friends order", "invite friends", "share link", "ಸ್ನೇಹಿತರ"), "squad"),
     (("login", "sign in", "sign up", "account", "register", "ಲಾಗಿನ್"), "login"),
+    (("logout", "log out", "sign out", "ಲಾಗ್ ಔಟ್"), "logout"),
+    (("new search", "search screen", "food search", "ಹುಡುಕಾಟ"), "search"),
     (("payment", "payment method", "pay option", "upi mode", "cod option", "ಪೇಮೆಂಟ್", "पेमेंट"), "payment"),
     (("about", "references", "swiggy link", "zomato link"), "about"),
     (("home", "ai.order", "new chat", "start page", "front page", "main screen", "app"), "home"),

@@ -555,6 +555,27 @@
     const resWrap = ov.querySelector('#siriResults');
     resWrap.innerHTML = '';
 
+    // Instant full-app voice control (scroll, back/close, themes, confirm/cancel, add item, rider call, direct nav)
+    if (typeof window.tryRunClientVoiceCommand === 'function') {
+      const local = window.tryRunClientVoiceCommand(command);
+      if (local && local.handled) {
+        setState('speaking', local.reply, true);
+        if ('speechSynthesis' in window && local.reply) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(String(local.reply));
+          u.lang = getLang();
+          u.rate = (typeof window.getTaraSpeechRate === 'function') ? window.getTaraSpeechRate() : 1;
+          window.speechSynthesis.speak(u);
+        }
+        if (local.closeOverlay) {
+          setTimeout(() => { if (ov && ov.classList.contains('show')) window.closeTaraSiri(); }, 350);
+        } else {
+          setTimeout(() => { if (ov && ov.classList.contains('show')) beginListening(); }, 950);
+        }
+        return;
+      }
+    }
+
     try {
       if (!navigator.onLine) {
         setState('error', 'No internet connection. Tap Retry when online.');
@@ -602,7 +623,12 @@
         u.lang = data.speech_lang || 'en-IN';
         u.rate = (typeof window.getTaraSpeechRate === 'function') ? window.getTaraSpeechRate() : 1;
         u.onend = () => {
-          if (ov && ov.classList.contains('show')) resetSilenceTimer(8000);
+          if (ov && ov.classList.contains('show')) {
+            // Keep hands-free loop alive for continuous multi-turn voice control!
+            setTimeout(() => {
+              if (ov && ov.classList.contains('show') && state === 'speaking') beginListening();
+            }, 350);
+          }
         };
         window.speechSynthesis.speak(u);
       } else {

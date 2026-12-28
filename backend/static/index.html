@@ -7476,6 +7476,8 @@
             squad: () => { if (typeof openSquadCart === 'function') openSquadCart(); },
             login: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
             payment: () => { if (typeof openPaymentSheet === 'function') openPaymentSheet(); },
+            search: () => { if (typeof openNewSearchSheet === 'function') openNewSearchSheet(); },
+            logout: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
             deals: () => openDealsSheet(),
             budget: () => openBudgetTrackerSheet(),
             home: () => { },
@@ -7785,6 +7787,7 @@
     }
 
     function closeAnyOpenOverlay() {
+      if (typeof window.closeAllAppScreens === 'function' && window.closeAllAppScreens()) return true;
       let closed = false;
       const studio = document.getElementById('nitaStudio');
       if (studio && studio.classList.contains('show')) { closeNitaStudio(); closed = true; }
@@ -7825,6 +7828,15 @@
       stopTaraBg();
       const low = command.toLowerCase().trim();
       setTaraPill('busy', `TARA: "${command.slice(0, 28)}"`);
+
+      // Instant full-app voice control (scroll, close, themes, confirm/cancel, rider call, direct nav)
+      if (typeof window.tryRunClientVoiceCommand === 'function') {
+        const local = window.tryRunClientVoiceCommand(command);
+        if (local && local.handled) {
+          speakHandsFreeReply(local.reply, 'en-IN');
+          return;
+        }
+      }
 
       // Instant voice close/back for ANY open modal or drawer
       if (/^(?:(?:hello|hey|ok|hi)?\s*(?:tara|thara|taara|ತಾರಾ)?[,\s]*)?(?:close|back|go back|exit|home|band madu|ಮುಚ್ಚಿ)[!.\s]*$/i.test(low)) {
@@ -8049,9 +8061,10 @@
   </script>
   <script src="/static/arcade30.js"></script>
   <script src="/static/squad.js"></script>
-  <script src="/static/screens_pro.js?v=10"></script>
+  <script src="/static/screens_pro.js?v=12"></script>
   <script src="/static/error_guard.js"></script>
-  <script src="/static/tara_siri.js?v=11"></script>
+  <script src="/static/tara_siri.js?v=12"></script>
+  <script src="/static/voice_control.js?v=12"></script>
 </body>
 
 </html>

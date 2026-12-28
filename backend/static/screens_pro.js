@@ -1289,7 +1289,14 @@
     if (meta) meta.setAttribute('content', preset.vars['--bg']);
   }
 
+  window.closeTopProScreen = function () {
+    if (!stack.length) return false;
+    stack[stack.length - 1].closeFn(false);
+    return true;
+  };
+
   // Restore saved theme preset immediately on load
+  window.applyThemePreset = applyThemePreset;
   applyThemePreset(
     localStorage.getItem(THEME_PRESET_KEY) || 'white_violet',
     localStorage.getItem(THEME_CUSTOM_KEY) || undefined
