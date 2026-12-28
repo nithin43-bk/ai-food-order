@@ -2,7 +2,7 @@
  * AI.ORDER — Siri-Style Listening Overlay for TARA
  * Reuses existing TARA_BG wake listener, /tara/execute API, applyNitaSideEffects & addToCart.
  * Features:
- *   - Edge glow border in #5B20B6 + soft amber while actively listening
+ *   - Edge glow border in #2563EB + soft amber while actively listening
  *   - Real mic volume-reactive 60fps Canvas orb/wave (AudioContext + AnalyserNode)
  *   - Soft Web Audio chime + short haptic vibration on listen start
  *   - Localized labels (Kanglish default, Kannada, English, Hindi)
@@ -106,9 +106,9 @@
       position: fixed; inset: 0; pointer-events: none; z-index: 121;
       opacity: 0; transition: opacity 250ms ease;
       box-shadow:
-        inset 0 0 0 2.5px rgba(91, 32, 182, 0.75),
-        inset 0 0 28px rgba(91, 32, 182, 0.42),
-        inset 0 0 64px rgba(184, 243, 89, 0.18);
+        inset 0 0 0 2.5px rgba(37, 99, 235, 0.75),
+        inset 0 0 28px rgba(37, 99, 235, 0.42),
+        inset 0 0 64px rgba(96, 165, 250, 0.18);
     }
     .siri-ov.listening .siri-edge { opacity: 1; animation: siriEdgePulse 1.8s ease-in-out infinite; }
     .siri-ov.speaking .siri-edge { opacity: 0.72; }
@@ -128,11 +128,11 @@
     .siri-state-tag {
       font-size: 13px; font-weight: 600; color: #FF9A4D;
       padding: 6px 14px; border-radius: 999px;
-      background: rgba(91, 32, 182, 0.14); border: 1px solid rgba(91, 32, 182, 0.4);
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(37, 99, 235, 0.4);
     }
     .siri-ov.error .siri-state-tag { color: #FCA5A5; background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); }
     .siri-close {
-      width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(184,243,89,0.16);
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(96,165,250,0.16);
       background: rgba(21,25,34,0.8); color: #F5F7FA;
       display: grid; place-items: center; cursor: pointer;
     }
@@ -167,7 +167,7 @@
     .siri-canvas { width: 156px; height: 156px; display: block; }
     .siri-ring {
       position: absolute; inset: 12px; border-radius: 50%;
-      border: 2.5px solid transparent; border-top-color: #5B20B6; border-right-color: #B8F359;
+      border: 2.5px solid transparent; border-top-color: #2563EB; border-right-color: #60A5FA;
       opacity: 0; pointer-events: none;
     }
     .siri-ov.thinking .siri-ring { opacity: 1; animation: siriSpin 1.2s linear infinite; }
@@ -178,11 +178,11 @@
     }
     .siri-btn {
       height: 40px; padding: 0 18px; border-radius: 999px;
-      border: 1px solid rgba(184,243,89,0.16);
+      border: 1px solid rgba(96,165,250,0.16);
       background: rgba(21,25,34,0.88); color: #F5F7FA;
       font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .siri-btn.pri { background: #5B20B6; color: #212121; border-color: #5B20B6; }
+    .siri-btn.pri { background: #2563EB; color: #212121; border-color: #2563EB; }
     .siri-type-row {
       width: 100%; display: none; gap: 8px; align-items: center;
     }
@@ -192,7 +192,7 @@
       border: 1px solid #232936; background: #151922; color: #F5F7FA;
       font-size: 14px; outline: none;
     }
-    .siri-type-input:focus { border-color: #5B20B6; }
+    .siri-type-input:focus { border-color: #2563EB; }
 
     .siri-help {
       width: 100%; padding: 12px 14px; border-radius: 14px;
@@ -393,9 +393,9 @@
         bg.addColorStop(0, 'rgba(239,68,68,0.55)');
         bg.addColorStop(1, 'rgba(239,68,68,0)');
       } else {
-        bg.addColorStop(0, 'rgba(91,32,182,0.65)');
-        bg.addColorStop(0.55, 'rgba(184,243,89,0.28)');
-        bg.addColorStop(1, 'rgba(91,32,182,0)');
+        bg.addColorStop(0, 'rgba(37,99,235,0.65)');
+        bg.addColorStop(0.55, 'rgba(96,165,250,0.28)');
+        bg.addColorStop(1, 'rgba(37,99,235,0)');
       }
       ctx.fillStyle = bg;
       ctx.beginPath();
@@ -417,7 +417,7 @@
         ctx.closePath();
         ctx.strokeStyle = state === 'error'
           ? `rgba(248,113,113,${0.7 - rIdx * 0.18})`
-          : (rIdx === 0 ? '#5B20B6' : (rIdx === 1 ? '#B8F359' : 'rgba(255,214,153,0.7)'));
+          : (rIdx === 0 ? '#2563EB' : (rIdx === 1 ? '#60A5FA' : 'rgba(255,214,153,0.7)'));
         ctx.lineWidth = rIdx === 0 ? 4 : 2.5;
         ctx.stroke();
       }
@@ -429,8 +429,8 @@
         core.addColorStop(1, '#991B1B');
       } else {
         core.addColorStop(0, '#FFFFFF');
-        core.addColorStop(0.55, '#5B20B6');
-        core.addColorStop(1, '#B8F359');
+        core.addColorStop(0.55, '#2563EB');
+        core.addColorStop(1, '#60A5FA');
       }
       ctx.fillStyle = core;
       ctx.beginPath();
