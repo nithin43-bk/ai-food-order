@@ -1,6 +1,6 @@
 /*
  * AI.ORDER — Clean White + Royal Violet (#5B20B6) + Electric Lime (#B8F359) Theme
- * v8: Fixed invisible white-on-white drawer & modal text; zero leftover old styles.
+ * v9: Refined calm motion system, theme-aware voice overlay, zero flashy color animations.
  */
 
 :root {
@@ -49,7 +49,8 @@
   --radius-btn: 12px;
   --radius-card: 16px;
   --radius-input: 999px;
-  --shadow-card: 0 2px 12px rgba(91, 32, 182, 0.04);
+  --ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 1px 3px rgba(17, 24, 39, 0.04), 0 4px 12px rgba(17, 24, 39, 0.03);
 }
 
 /* Optional Dark Mode */
@@ -163,14 +164,24 @@ header {
   padding: 16px !important;
   box-shadow: var(--shadow-card) !important;
   color: var(--text) !important;
+  transition: transform 180ms var(--ease-pro), border-color 180ms ease, background 180ms ease, box-shadow 180ms ease !important;
 }
+.starter:hover {
+  border-color: var(--border-strong) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.06) !important;
+}
+.starter:active { transform: scale(0.985); }
 .starter-ico {
   width: 40px !important; height: 40px !important; border-radius: 12px !important;
   background: var(--surface-raised) !important; color: var(--text) !important; margin-bottom: 12px !important;
 }
 .starter.primary-card {
   border: 1.5px solid var(--brand-violet) !important;
-  background: rgba(91, 32, 182, 0.045) !important;
+  background: var(--accent-soft) !important;
+}
+.starter.primary-card:hover {
+  border-color: var(--brand-violet) !important;
 }
 .starter.primary-card .starter-ico { background: var(--brand-violet) !important; color: #FFFFFF !important; }
 .starter strong { font-size: 15px !important; font-weight: 700 !important; color: var(--text) !important; }
@@ -347,17 +358,32 @@ header {
   color: var(--text) !important;
 }
 
-/* White + Royal Violet & Lime Voice Mode */
-.siri-ov { background: rgba(255, 255, 255, 0.88) !important; color: #111827 !important; }
-.siri-transcript, .siri-close, .siri-btn { color: #111827 !important; }
-.siri-close, .siri-btn { background: #FFFFFF !important; border-color: #E5E0EE !important; }
-.siri-card { background: #FFFFFF !important; border-color: #E5E0EE !important; color: #111827 !important; }
-.siri-type-input { background: #FFFFFF !important; border-color: #D1C9E2 !important; color: #111827 !important; }
+/* Theme-aware, calm professional Voice Mode (no garish color strobe) */
+.siri-ov { background: var(--header-bg) !important; color: var(--text) !important; }
+.siri-transcript, .siri-close, .siri-btn { color: var(--text) !important; }
+.siri-close, .siri-btn { background: var(--surface) !important; border-color: var(--border) !important; }
+.siri-card { background: var(--surface) !important; border-color: var(--border) !important; color: var(--text) !important; }
+.siri-type-input { background: var(--surface) !important; border-color: var(--border-strong) !important; color: var(--text) !important; }
 .siri-edge {
-  box-shadow: inset 0 0 0 2.5px rgba(91, 32, 182, 0.55), inset 0 0 34px rgba(184, 243, 89, 0.35) !important;
+  box-shadow: inset 0 0 0 2px var(--brand-violet) !important;
 }
-.siri-btn.pri { background: #B8F359 !important; color: #111827 !important; border-color: #B8F359 !important; }
-.siri-state-tag { background: rgba(91, 32, 182, 0.10) !important; color: #5B20B6 !important; border-color: rgba(91, 32, 182, 0.35) !important; }
-.nita-orb { background: radial-gradient(circle at 35% 30%, #B8F359, #5B20B6 72%) !important; }
-.nita-orb::before { background: #FFFFFF !important; border-color: #5B20B6 !important; }
-.nita-orb svg, .nita-orb span { color: #5B20B6 !important; }
+.siri-btn.pri { background: var(--brand-lime) !important; color: #111827 !important; border-color: var(--brand-lime) !important; }
+.siri-state-tag { background: var(--accent-soft) !important; color: var(--brand-violet) !important; border-color: var(--accent-border) !important; }
+.nita-orb { background: var(--brand-violet) !important; box-shadow: 0 8px 20px rgba(17, 24, 39, 0.10) !important; }
+.nita-orb.thinking { background: var(--surface-raised) !important; }
+.nita-orb.error { background: var(--error) !important; }
+.nita-orb::before { background: var(--surface) !important; border-color: var(--border) !important; }
+.nita-orb svg, .nita-orb span { color: var(--brand-violet) !important; }
+.nita-orb.error svg { color: var(--error) !important; }
+
+/* Restrained motion accessibility */
+button, .starter, .drw-item, .card, .pro-card {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

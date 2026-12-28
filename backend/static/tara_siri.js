@@ -2,7 +2,7 @@
  * AI.ORDER — Siri-Style Listening Overlay for TARA
  * Reuses existing TARA_BG wake listener, /tara/execute API, applyNitaSideEffects & addToCart.
  * Features:
- *   - Edge glow border in #5B20B6 + soft amber while actively listening
+ *   - Subtle theme-aware edge hairline while actively listening
  *   - Real mic volume-reactive 60fps Canvas orb/wave (AudioContext + AnalyserNode)
  *   - Soft Web Audio chime + short haptic vibration on listen start
  *   - Localized labels (Kanglish default, Kannada, English, Hindi)
@@ -92,33 +92,30 @@
     .siri-ov {
       position: fixed; inset: 0; z-index: 120;
       display: flex; flex-direction: column; justify-content: flex-end;
-      background: rgba(11, 13, 18, 0.72);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: var(--header-bg, rgba(255, 255, 255, 0.94));
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
       opacity: 0; visibility: hidden; pointer-events: none;
-      transition: opacity 220ms ease-out, visibility 220ms ease-out;
+      transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 220ms ease-out;
       font-family: var(--font-sans, "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif);
-      color: #F5F7FA;
+      color: var(--text, #111827);
     }
     .siri-ov.show { opacity: 1; visibility: visible; pointer-events: auto; }
 
-    /* Thin glowing orange/amber border around screen edges while listening */
+    /* Calm subtle edge hairline while listening (no harsh neon strobe) */
     .siri-edge {
       position: fixed; inset: 0; pointer-events: none; z-index: 121;
-      opacity: 0; transition: opacity 250ms ease;
-      box-shadow:
-        inset 0 0 0 2.5px rgba(91, 32, 182, 0.75),
-        inset 0 0 28px rgba(91, 32, 182, 0.42),
-        inset 0 0 64px rgba(184, 243, 89, 0.18);
+      opacity: 0; transition: opacity 260ms ease;
+      box-shadow: inset 0 0 0 2px var(--brand-violet, #5B20B6);
     }
-    .siri-ov.listening .siri-edge { opacity: 1; animation: siriEdgePulse 1.8s ease-in-out infinite; }
-    .siri-ov.speaking .siri-edge { opacity: 0.72; }
+    .siri-ov.listening .siri-edge { opacity: 0.45; animation: siriEdgePulse 2.4s ease-in-out infinite; }
+    .siri-ov.speaking .siri-edge { opacity: 0.25; }
     .siri-ov.error .siri-edge {
-      opacity: 0.9;
-      box-shadow: inset 0 0 0 2.5px rgba(239, 68, 68, 0.8), inset 0 0 30px rgba(239, 68, 68, 0.35);
+      opacity: 0.55;
+      box-shadow: inset 0 0 0 2px var(--error, #EF4444);
     }
     @keyframes siriEdgePulse {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.32); }
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.52; }
     }
 
     .siri-top {
@@ -126,17 +123,20 @@
       display: flex; align-items: center; justify-content: space-between; z-index: 122;
     }
     .siri-state-tag {
-      font-size: 13px; font-weight: 600; color: #FF9A4D;
+      font-size: 13px; font-weight: 600; color: var(--brand-violet, #5B20B6);
       padding: 6px 14px; border-radius: 999px;
-      background: rgba(91, 32, 182, 0.14); border: 1px solid rgba(91, 32, 182, 0.4);
+      background: var(--accent-soft, rgba(91, 32, 182, 0.08));
+      border: 1px solid var(--accent-border, rgba(91, 32, 182, 0.28));
     }
-    .siri-ov.error .siri-state-tag { color: #FCA5A5; background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); }
+    .siri-ov.error .siri-state-tag { color: var(--error, #B91C1C); background: rgba(239,68,68,0.10); border-color: rgba(239,68,68,0.35); }
     .siri-close {
-      width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(184,243,89,0.16);
-      background: rgba(21,25,34,0.8); color: #F5F7FA;
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border, #E5E0EE);
+      background: var(--surface, #FFFFFF); color: var(--text, #111827);
       display: grid; place-items: center; cursor: pointer;
+      transition: background 150ms ease, transform 140ms ease;
     }
-    .siri-close:active { transform: scale(0.92); }
+    .siri-close:hover { background: var(--surface-raised, #EFEBF8); }
+    .siri-close:active { transform: scale(0.94); }
 
     .siri-stage {
       position: relative; z-index: 122; width: 100%; max-width: 560px; margin: 0 auto;
@@ -151,26 +151,27 @@
     .siri-results::-webkit-scrollbar { display: none; }
     .siri-card {
       display: flex; align-items: center; gap: 10px; padding: 10px;
-      border-radius: 14px; background: rgba(21, 25, 34, 0.92); border: 1px solid #232936;
+      border-radius: 14px; background: var(--surface, #FFFFFF); border: 1px solid var(--border, #E5E0EE);
+      color: var(--text, #111827);
     }
     .siri-card img { width: 52px; height: 44px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
     .siri-transcript {
-      width: 100%; text-align: center; font-size: 22px; font-weight: 600;
-      line-height: 1.45; letter-spacing: -0.02em; color: #F5F7FA;
+      width: 100%; text-align: center; font-size: 21px; font-weight: 600;
+      line-height: 1.45; letter-spacing: -0.02em; color: var(--text, #111827);
       min-height: 36px; max-height: 130px; overflow-y: auto;
     }
-    .siri-transcript.sub { font-size: 16px; font-weight: 500; color: #E2E8F0; }
+    .siri-transcript.sub { font-size: 15px; font-weight: 500; color: var(--text-muted, #5C566E); }
     .siri-orb-box {
       position: relative; width: 156px; height: 156px;
       display: grid; place-items: center; cursor: pointer;
     }
     .siri-canvas { width: 156px; height: 156px; display: block; }
     .siri-ring {
-      position: absolute; inset: 12px; border-radius: 50%;
-      border: 2.5px solid transparent; border-top-color: #5B20B6; border-right-color: #B8F359;
+      position: absolute; inset: 14px; border-radius: 50%;
+      border: 2.5px solid transparent; border-top-color: var(--brand-violet, #5B20B6);
       opacity: 0; pointer-events: none;
     }
-    .siri-ov.thinking .siri-ring { opacity: 1; animation: siriSpin 1.2s linear infinite; }
+    .siri-ov.thinking .siri-ring { opacity: 1; animation: siriSpin 0.95s linear infinite; }
     @keyframes siriSpin { to { transform: rotate(360deg); } }
 
     .siri-actions {
@@ -178,21 +179,23 @@
     }
     .siri-btn {
       height: 40px; padding: 0 18px; border-radius: 999px;
-      border: 1px solid rgba(184,243,89,0.16);
-      background: rgba(21,25,34,0.88); color: #F5F7FA;
+      border: 1px solid var(--border, #E5E0EE);
+      background: var(--surface, #FFFFFF); color: var(--text, #111827);
       font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease;
     }
-    .siri-btn.pri { background: #5B20B6; color: #212121; border-color: #5B20B6; }
+    .siri-btn:hover { background: var(--surface-raised, #EFEBF8); }
+    .siri-btn.pri { background: var(--brand-lime, #B8F359); color: #111827; border-color: var(--brand-lime, #B8F359); }
     .siri-type-row {
       width: 100%; display: none; gap: 8px; align-items: center;
     }
     .siri-type-row.show { display: flex; }
     .siri-type-input {
       flex: 1; height: 44px; padding: 0 14px; border-radius: 999px;
-      border: 1px solid #232936; background: #151922; color: #F5F7FA;
+      border: 1px solid var(--border-strong, #D1C9E2); background: var(--surface, #FFFFFF); color: var(--text, #111827);
       font-size: 14px; outline: none;
     }
-    .siri-type-input:focus { border-color: #5B20B6; }
+    .siri-type-input:focus { border-color: var(--brand-violet, #5B20B6); }
 
     .siri-help {
       width: 100%; padding: 12px 14px; border-radius: 14px;
@@ -386,28 +389,27 @@
         energy = 0.05;
       }
 
-      // Soft outer amber glow
-      const glowR = 92 + energy * 48;
-      const bg = ctx.createRadialGradient(cx, cy, 18, cx, cy, glowR);
-      if (state === 'error') {
-        bg.addColorStop(0, 'rgba(239,68,68,0.55)');
-        bg.addColorStop(1, 'rgba(239,68,68,0)');
-      } else {
-        bg.addColorStop(0, 'rgba(91,32,182,0.65)');
-        bg.addColorStop(0.55, 'rgba(184,243,89,0.28)');
-        bg.addColorStop(1, 'rgba(91,32,182,0)');
-      }
-      ctx.fillStyle = bg;
+      // Read live theme color so orb always matches the active preset cleanly
+      const cs = getComputedStyle(document.documentElement);
+      const primary = cs.getPropertyValue('--brand-violet').trim() || '#5B20B6';
+      const isError = state === 'error';
+
+      // Subtle monochrome ambient halo (no clashing rainbow glow)
+      const glowR = 64 + energy * 30;
+      ctx.save();
+      ctx.globalAlpha = isError ? 0.22 : (0.14 + energy * 0.14);
+      ctx.fillStyle = isError ? '#EF4444' : primary;
       ctx.beginPath();
       ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
 
-      // Organic Siri-style flowing ribbons (3 layered sine rings)
-      for (let rIdx = 0; rIdx < 3; rIdx++) {
+      // Two calm minimal concentric voice rings
+      for (let rIdx = 0; rIdx < 2; rIdx++) {
         ctx.beginPath();
-        const baseR = 54 + rIdx * 6;
-        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.08) {
-          const wave = Math.sin(a * (3 + rIdx) + phase * (1.2 + rIdx * 0.35)) * (6 + energy * (22 + rIdx * 6));
+        const baseR = 48 + rIdx * 10;
+        for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.1) {
+          const wave = Math.sin(a * (3 + rIdx) + phase * (0.9 + rIdx * 0.25)) * (2.5 + energy * (11 + rIdx * 4));
           const rad = baseR + (REDUCED_MOTION ? 0 : wave);
           const x = cx + Math.cos(a) * rad;
           const y = cy + Math.sin(a) * rad;
@@ -415,27 +417,45 @@
           else ctx.lineTo(x, y);
         }
         ctx.closePath();
-        ctx.strokeStyle = state === 'error'
-          ? `rgba(248,113,113,${0.7 - rIdx * 0.18})`
-          : (rIdx === 0 ? '#5B20B6' : (rIdx === 1 ? '#B8F359' : 'rgba(255,214,153,0.7)'));
-        ctx.lineWidth = rIdx === 0 ? 4 : 2.5;
+        ctx.save();
+        ctx.globalAlpha = rIdx === 0 ? 0.55 : 0.26;
+        ctx.strokeStyle = isError ? '#EF4444' : primary;
+        ctx.lineWidth = rIdx === 0 ? 2.5 : 1.5;
         ctx.stroke();
+        ctx.restore();
       }
 
-      // Inner crisp core
-      const core = ctx.createRadialGradient(cx - 10, cy - 10, 6, cx, cy, 46);
-      if (state === 'error') {
-        core.addColorStop(0, '#FCA5A5');
-        core.addColorStop(1, '#991B1B');
+      // Crisp clean solid core with subtle radial highlight
+      const coreR = 34 + energy * 6;
+      const core = ctx.createRadialGradient(cx - 10, cy - 12, 4, cx, cy, coreR + 8);
+      if (isError) {
+        core.addColorStop(0, '#F87171');
+        core.addColorStop(1, '#DC2626');
       } else {
-        core.addColorStop(0, '#FFFFFF');
-        core.addColorStop(0.55, '#5B20B6');
-        core.addColorStop(1, '#B8F359');
+        core.addColorStop(0, primary);
+        core.addColorStop(1, primary);
       }
       ctx.fillStyle = core;
       ctx.beginPath();
-      ctx.arc(cx, cy, 38 + energy * 8, 0, Math.PI * 2);
+      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
+
+      // Soft inner white mic dot glyph
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(cx - 5, cy - 11, 10, 16, 5);
+      else ctx.rect(cx - 5, cy - 11, 10, 16);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.94)';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 1, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + 8);
+      ctx.lineTo(cx, cy + 13);
+      ctx.stroke();
 
       rafId = requestAnimationFrame(frame);
     }

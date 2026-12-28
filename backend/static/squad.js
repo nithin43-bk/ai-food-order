@@ -571,7 +571,7 @@
             <span class="subtle">${room.all_ready ? '✅ Everyone OK!' : 'Waiting for friends...'}</span>
           </div>
           <div style="height:5px;border-radius:999px;background:var(--surface);overflow:hidden;margin-bottom:7px;">
-            <div style="width:${readyPct}%;height:100%;background:linear-gradient(90deg,#10b981,#f59e0b);transition:width .35s ease;"></div>
+            <div style="width:${readyPct}%;height:100%;background:var(--brand-violet, #5B20B6);border-radius:999px;transition:width .35s cubic-bezier(0.22,1,0.36,1);"></div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;">
             ${room.members.map(m => `

@@ -164,7 +164,7 @@
       border: none; border-radius: 14px; padding: 13px 16px;
       display: flex; align-items: center; justify-content: space-between;
       font-family: "Inter", sans-serif; font-size: 14px; font-weight: 700;
-      box-shadow: 0 12px 30px rgba(184,243,89,0.32); cursor: pointer;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.14); cursor: pointer;
     }
     .pro-item-row {
       display: flex; gap: 10px; align-items: center;
