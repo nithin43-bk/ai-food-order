@@ -250,18 +250,26 @@
       <div class="siri-edge"></div>
       <div class="siri-top">
         <span id="siriStateTag" class="siri-state-tag">TARA</span>
-        <button type="button" id="siriCloseBtn" class="siri-close" aria-label="Close">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="siriLangBtn" class="siri-btn" style="height:34px;padding:0 11px;font-size:12px;" title="Switch language">Auto</button>
+          <button type="button" id="siriMuteBtn" class="siri-close" style="width:36px;height:36px;" aria-label="Mute or unmute" title="Mute / Unmute">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button type="button" id="siriCloseBtn" class="siri-close" aria-label="Close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
       </div>
       <div class="siri-stage" id="siriStage">
+        <div id="siriHistory" style="width:100%;max-height:110px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:6px;"></div>
         <div id="siriResults" class="siri-results"></div>
         <div id="siriHelp" class="siri-help" style="display:none;"></div>
         <div id="siriTranscript" class="siri-transcript"></div>
-        <div id="siriOrbBox" class="siri-orb-box" title="Tap to listen or stop">
+        <div id="siriOrbBox" class="siri-orb-box" title="Tap to listen or interrupt">
           <canvas id="siriCanvas" class="siri-canvas" width="312" height="312"></canvas>
           <div class="siri-ring"></div>
         </div>
+        <div id="siriChips" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;"></div>
         <div id="siriActions" class="siri-actions">
           <button type="button" id="siriTypeToggle" class="siri-btn">${L().typeInstead}</button>
           <button type="button" id="siriRetryBtn" class="siri-btn pri" style="display:none;">${L().retry}</button>
@@ -275,6 +283,44 @@
     document.body.appendChild(ov);
     ov.addEventListener('click', (e) => { if (e.target === ov) closeTaraSiri(false); });
     ov.querySelector('#siriCloseBtn').onclick = () => closeTaraSiri(false);
+    const muteBtn = ov.querySelector('#siriMuteBtn');
+    const syncMuteUI = () => {
+      const muted = localStorage.getItem('tara_siri_muted') === '1';
+      muteBtn.style.opacity = muted ? '0.55' : '1';
+      muteBtn.innerHTML = muted
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" x2="17" y1="9" y2="15"/><line x1="17" x2="23" y1="9" y2="15"/></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+    };
+    syncMuteUI();
+    muteBtn.onclick = () => {
+      const next = localStorage.getItem('tara_siri_muted') === '1' ? '0' : '1';
+      localStorage.setItem('tara_siri_muted', next);
+      if (next === '1' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      syncMuteUI();
+    };
+    const langCycle = [
+      { val: 'auto', lbl: 'Auto' },
+      { val: 'kn-IN', lbl: 'ಕನ್ನಡ' },
+      { val: 'en-IN', lbl: 'EN' },
+      { val: 'hi-IN', lbl: 'हिन्दी' },
+    ];
+    const langBtn = ov.querySelector('#siriLangBtn');
+    const syncLangBtn = () => {
+      const cur = (document.getElementById('nitaLang') && document.getElementById('nitaLang').value) || 'auto';
+      const hit = langCycle.find(x => x.val === cur) || langCycle[0];
+      langBtn.textContent = hit.lbl;
+    };
+    syncLangBtn();
+    langBtn.onclick = () => {
+      const sel = document.getElementById('nitaLang');
+      if (!sel) return;
+      const curIdx = langCycle.findIndex(x => x.val === sel.value);
+      const next = langCycle[(curIdx + 1) % langCycle.length];
+      sel.value = next.val;
+      syncLangBtn();
+      renderQuickChips();
+      if (state === 'listening') beginListening();
+    };
     ov.querySelector('#siriOrbBox').onclick = () => {
       if (state === 'speaking') {
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -549,28 +595,121 @@
     }
   }
 
+  const siriHistory = [];
+  function pushHistory(role, text) {
+    if (!text) return;
+    siriHistory.push({ role, text: String(text).slice(0, 140) });
+    if (siriHistory.length > 4) siriHistory.shift();
+    const box = ov && ov.querySelector('#siriHistory');
+    if (!box) return;
+    box.innerHTML = siriHistory.slice(0, -1).map(h => `
+      <div style="font-size:12px;line-height:1.35;padding:5px 10px;border-radius:10px;max-width:88%;align-self:${h.role === 'user' ? 'flex-end' : 'flex-start'};background:${h.role === 'user' ? 'var(--accent-soft,rgba(91,32,182,0.08))' : 'var(--surface,#fff)'};border:1px solid var(--border,#e5e0ee);color:var(--text,#111827);">
+        ${esc(h.text)}
+      </div>
+    `).join('');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderQuickChips() {
+    const box = ov && ov.querySelector('#siriChips');
+    if (!box) return;
+    const lk = getLangKey();
+    const chips = lk === 'kannada'
+      ? ['ಪೂರ್ಣ ಮೆನು ತೆರೆಯಿರಿ', 'ಚಿಕನ್ ಬಿರಿಯಾನಿ ₹400 ಒಳಗೆ', 'ನೀನು ಹೇಗಿದ್ದೀಯ?', 'ಡಾರ್ಕ್ ಮೋಡ್']
+      : (lk === 'hindi'
+        ? ['फुल मेन्यू खोलो', '2 चिकन बिरयानी 400 में', 'कैसे हो?', 'डार्क मोड']
+        : ['Open full menu', '2 chicken biryani ≤₹400', 'En samachara?', 'Open SquadCart']);
+    box.innerHTML = chips.map(c => `<button type="button" class="siri-btn" data-schip="${esc(c)}" style="height:32px;padding:0 12px;font-size:12px;">${esc(c)}</button>`).join('');
+    box.querySelectorAll('[data-schip]').forEach(b => b.onclick = () => sendCommand(b.dataset.schip));
+  }
+
+  function playConfirmChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(784, now); // G5 -> E5 soft tick
+      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.08);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.18);
+      setTimeout(() => { try { ctx.close(); } catch {} }, 300);
+    } catch {}
+  }
+
+  function pickNaturalVoice(bcp) {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const target = String(bcp || 'en-IN').toLowerCase();
+    const prefix = target.split('-')[0];
+    const score = (v) => {
+      const l = (v.lang || '').toLowerCase();
+      const n = (v.name || '').toLowerCase();
+      let s = 0;
+      if (l === target) s += 10;
+      else if (l.startsWith(prefix)) s += 6;
+      if (n.includes('natural') || n.includes('neural') || n.includes('google')) s += 4;
+      if (n.includes('female') || n.includes('heera') || n.includes('neerja') || n.includes('aditi') || n.includes('raveena')) s += 2;
+      return s;
+    };
+    const ranked = voices.filter(v => score(v) >= 6).sort((a, b) => score(b) - score(a));
+    return ranked[0] || null;
+  }
+
+  function speakSiri(text, bcp, onDone) {
+    const isMuted = localStorage.getItem('tara_siri_muted') === '1';
+    if (isMuted || !('speechSynthesis' in window) || !text) {
+      if (onDone) setTimeout(onDone, 900);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = bcp || getSpeechBcp();
+    const best = pickNaturalVoice(u.lang);
+    if (best) u.voice = best;
+    u.rate = (typeof window.getTaraSpeechRate === 'function') ? window.getTaraSpeechRate() : 1.02;
+    u.pitch = 1.04;
+    let doneCalled = false;
+    const finish = () => {
+      if (doneCalled) return;
+      doneCalled = true;
+      if (onDone) onDone();
+    };
+    u.onend = finish;
+    u.onerror = finish;
+    setTimeout(finish, 11000);
+    window.speechSynthesis.speak(u);
+  }
+
   async function sendCommand(command) {
     clearTimeout(silenceTimer);
+    pushHistory('user', command);
     setState('thinking', command, true);
     const resWrap = ov.querySelector('#siriResults');
     resWrap.innerHTML = '';
 
-    // Instant full-app voice control (scroll, back/close, themes, confirm/cancel, add item, rider call, direct nav)
+    // Instant full-app voice control (scroll, back/close, themes, confirm/cancel, add item, rider call, open+info)
     if (typeof window.tryRunClientVoiceCommand === 'function') {
       const local = window.tryRunClientVoiceCommand(command);
       if (local && local.handled) {
+        playConfirmChime();
+        pushHistory('assistant', local.reply);
         setState('speaking', local.reply, true);
-        if ('speechSynthesis' in window && local.reply) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(String(local.reply));
-          u.lang = getLang();
-          u.rate = (typeof window.getTaraSpeechRate === 'function') ? window.getTaraSpeechRate() : 1;
-          window.speechSynthesis.speak(u);
-        }
+        speakSiri(local.reply, getSpeechBcp(), () => {
+          if (local.closeOverlay) {
+            if (ov && ov.classList.contains('show')) window.closeTaraSiri();
+          } else if (ov && ov.classList.contains('show') && state === 'speaking') {
+            beginListening();
+          }
+        });
         if (local.closeOverlay) {
-          setTimeout(() => { if (ov && ov.classList.contains('show')) window.closeTaraSiri(); }, 350);
-        } else {
-          setTimeout(() => { if (ov && ov.classList.contains('show')) beginListening(); }, 950);
+          setTimeout(() => { if (ov && ov.classList.contains('show')) window.closeTaraSiri(); }, 650);
         }
         return;
       }
@@ -615,25 +754,14 @@
       });
 
       const reply = data.reply_text || 'Done!';
+      playConfirmChime();
+      pushHistory('assistant', reply);
       setState('speaking', reply, true);
-
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(reply));
-        u.lang = data.speech_lang || 'en-IN';
-        u.rate = (typeof window.getTaraSpeechRate === 'function') ? window.getTaraSpeechRate() : 1;
-        u.onend = () => {
-          if (ov && ov.classList.contains('show')) {
-            // Keep hands-free loop alive for continuous multi-turn voice control!
-            setTimeout(() => {
-              if (ov && ov.classList.contains('show') && state === 'speaking') beginListening();
-            }, 350);
-          }
-        };
-        window.speechSynthesis.speak(u);
-      } else {
-        resetSilenceTimer(8000);
-      }
+      speakSiri(reply, data.speech_lang || getSpeechBcp(), () => {
+        if (ov && ov.classList.contains('show') && state === 'speaking') {
+          beginListening();
+        }
+      });
     } catch {
       setState('error', L().error);
       resetSilenceTimer(8000);
@@ -644,6 +772,7 @@
     ensureOverlay();
     ov.querySelector('#siriResults').innerHTML = '';
     ov.querySelector('#siriTypeRow').classList.remove('show');
+    renderQuickChips();
     ov.classList.add('show');
     if (!historyPushed) {
       try { window.history.pushState({ taraSiri: true }, ''); historyPushed = true; } catch {}
@@ -657,6 +786,7 @@
     ensureOverlay();
     ov.querySelector('#siriResults').innerHTML = '';
     ov.querySelector('#siriTypeRow').classList.remove('show');
+    renderQuickChips();
     ov.classList.add('show');
     if (!historyPushed) {
       try { window.history.pushState({ taraSiri: true }, ''); historyPushed = true; } catch {}
@@ -664,8 +794,7 @@
     playStartChime();
     try { if (navigator.vibrate) navigator.vibrate(25); } catch {}
     startCanvasLoop();
-    setState('thinking', command);
-    runCommand(command);
+    sendCommand(command);
   };
 
   window.closeTaraSiri = function (fromPop) {
