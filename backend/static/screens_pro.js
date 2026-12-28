@@ -1153,61 +1153,163 @@
     }
   };
 
-  // ==================== WHITE & LUXURY / DARK LUXURY / SYSTEM THEME SWITCHER ====================
-  const THEME_MODE_KEY = 'aiorder_theme_mode_v6';
+  // ==================== FULL THEME STUDIO (6 PRESETS + SYSTEM + CUSTOM COLOR) ====================
+  const THEME_PRESET_KEY = 'aiorder_theme_preset_v7';
+  const THEME_CUSTOM_KEY = 'aiorder_custom_accent_v7';
 
-  function applyThemeMode(mode) {
-    const m = (mode === 'dark' || mode === 'system') ? mode : 'light';
-    document.documentElement.setAttribute('data-theme', m);
-    try { localStorage.setItem(THEME_MODE_KEY, m); } catch { }
-    const isDark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const THEME_PRESETS = {
+    white_violet: {
+      name: 'White Violet & Lime',
+      desc: 'Default • #FFFFFF + #5B20B6 + #B8F359',
+      mode: 'light',
+      vars: {
+        '--bg': '#FFFFFF', '--bg-sidebar': '#F7F5FC', '--surface': '#FFFFFF', '--surface-raised': '#EFEBF8',
+        '--border': '#E5E0EE', '--border-strong': '#D1C9E2', '--text': '#111827', '--text-muted': '#5C566E',
+        '--brand-violet': '#5B20B6', '--brand-lime': '#B8F359', '--accent': '#B8F359', '--accent-text': '#111827',
+        '--accent-link': '#5B20B6', '--accent-soft': 'rgba(91,32,182,0.08)', '--accent-border': 'rgba(91,32,182,0.35)',
+        '--price': '#5B20B6',
+      },
+      swatches: ['#FFFFFF', '#5B20B6', '#B8F359'],
+    },
+    dark_violet: {
+      name: 'Dark Violet & Lime',
+      desc: 'Obsidian #0D0916 + #B8F359 lime',
+      mode: 'dark',
+      vars: {
+        '--bg': '#0D0916', '--bg-sidebar': '#0D0916', '--surface': '#161126', '--surface-raised': '#201836',
+        '--border': '#2B2145', '--border-strong': '#3C2E61', '--text': '#F5F4FA', '--text-muted': '#A39BB8',
+        '--brand-violet': '#7C3AED', '--brand-lime': '#B8F359', '--accent': '#B8F359', '--accent-text': '#0D0916',
+        '--accent-link': '#B8F359', '--accent-soft': 'rgba(184,243,89,0.14)', '--accent-border': 'rgba(184,243,89,0.45)',
+        '--price': '#B8F359',
+      },
+      swatches: ['#0D0916', '#7C3AED', '#B8F359'],
+    },
+    white_gold: {
+      name: 'White & Luxury Gold',
+      desc: 'Warm Ivory #FAF8F5 + Champagne Gold',
+      mode: 'light',
+      vars: {
+        '--bg': '#FAF8F5', '--bg-sidebar': '#F4EFE7', '--surface': '#FFFFFF', '--surface-raised': '#F1ECE3',
+        '--border': '#E8E0D4', '--border-strong': '#D6C9B4', '--text': '#1A1714', '--text-muted': '#6B6257',
+        '--brand-violet': '#8A6520', '--brand-lime': '#1A1714', '--accent': '#1A1714', '--accent-text': '#FAF8F5',
+        '--accent-link': '#8A6520', '--accent-soft': 'rgba(184,141,59,0.12)', '--accent-border': 'rgba(184,141,59,0.42)',
+        '--price': '#8A6520',
+      },
+      swatches: ['#FAF8F5', '#1A1714', '#B88D3B'],
+    },
+    dark_gold: {
+      name: 'Dark Luxury Gold',
+      desc: 'Obsidian #141210 + #D4AF37 Gold',
+      mode: 'dark',
+      vars: {
+        '--bg': '#141210', '--bg-sidebar': '#0F0E0C', '--surface': '#1E1B18', '--surface-raised': '#292520',
+        '--border': '#332D26', '--border-strong': '#4A4035', '--text': '#F5F1EB', '--text-muted': '#B0A597',
+        '--brand-violet': '#D4AF37', '--brand-lime': '#D4AF37', '--accent': '#D4AF37', '--accent-text': '#141210',
+        '--accent-link': '#E5C158', '--accent-soft': 'rgba(212,175,55,0.14)', '--accent-border': 'rgba(212,175,55,0.45)',
+        '--price': '#E5C158',
+      },
+      swatches: ['#141210', '#1E1B18', '#D4AF37'],
+    },
+    chatgpt_dark: {
+      name: 'ChatGPT Dark',
+      desc: 'Charcoal #212121 + #ECECEC minimal',
+      mode: 'dark',
+      vars: {
+        '--bg': '#212121', '--bg-sidebar': '#171717', '--surface': '#2F2F2F', '--surface-raised': '#383838',
+        '--border': '#3A3A3A', '--border-strong': '#4A4A4A', '--text': '#ECECEC', '--text-muted': '#B4B4B4',
+        '--brand-violet': '#ECECEC', '--brand-lime': '#ECECEC', '--accent': '#ECECEC', '--accent-text': '#212121',
+        '--accent-link': '#ECECEC', '--accent-soft': 'rgba(255,255,255,0.10)', '--accent-border': 'rgba(255,255,255,0.24)',
+        '--price': '#ECECEC',
+      },
+      swatches: ['#212121', '#2F2F2F', '#ECECEC'],
+    },
+    white_blue: {
+      name: 'White & Royal Blue',
+      desc: 'Pure #FFFFFF + #2563EB blue',
+      mode: 'light',
+      vars: {
+        '--bg': '#FFFFFF', '--bg-sidebar': '#F9FAFB', '--surface': '#FFFFFF', '--surface-raised': '#F3F4F6',
+        '--border': '#E5E7EB', '--border-strong': '#D1D5DB', '--text': '#0D0D0D', '--text-muted': '#6B7280',
+        '--brand-violet': '#2563EB', '--brand-lime': '#2563EB', '--accent': '#2563EB', '--accent-text': '#FFFFFF',
+        '--accent-link': '#1D4ED8', '--accent-soft': 'rgba(37,99,235,0.10)', '--accent-border': 'rgba(37,99,235,0.35)',
+        '--price': '#1D4ED8',
+      },
+      swatches: ['#FFFFFF', '#2563EB', '#0D0D0D'],
+    },
+  };
+
+  function applyThemePreset(key, customHex) {
+    const presetKey = THEME_PRESETS[key] ? key : 'white_violet';
+    const preset = THEME_PRESETS[presetKey];
+    const root = document.documentElement;
+    root.setAttribute('data-theme', preset.mode);
+    Object.entries(preset.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+    root.style.setProperty('--muted', preset.vars['--text-muted']);
+    if (customHex && /^#[0-9a-fA-F]{6}$/.test(customHex)) {
+      root.style.setProperty('--brand-violet', customHex);
+      root.style.setProperty('--brand-lime', customHex);
+      root.style.setProperty('--accent', customHex);
+      root.style.setProperty('--accent-link', customHex);
+      root.style.setProperty('--accent-text', '#FFFFFF');
+      try { localStorage.setItem(THEME_CUSTOM_KEY, customHex); } catch { }
+    } else if (customHex === null) {
+      try { localStorage.removeItem(THEME_CUSTOM_KEY); } catch { }
+    }
+    try { localStorage.setItem(THEME_PRESET_KEY, presetKey); } catch { }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isDark ? '#141210' : '#FAF8F5');
+    if (meta) meta.setAttribute('content', preset.vars['--bg']);
   }
 
-  // Apply White & Luxury theme immediately on load
-  applyThemeMode(localStorage.getItem(THEME_MODE_KEY) || 'light');
-  if (window.matchMedia) {
-    try {
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-        if ((localStorage.getItem(THEME_MODE_KEY) || 'light') === 'system') applyThemeMode('system');
-      });
-    } catch { }
-  }
+  // Restore saved theme preset immediately on load
+  applyThemePreset(
+    localStorage.getItem(THEME_PRESET_KEY) || 'white_violet',
+    localStorage.getItem(THEME_CUSTOM_KEY) || undefined
+  );
 
   window.openThemePicker = function () {
-    const cur = localStorage.getItem(THEME_MODE_KEY) || 'light';
-    const scr = openScreen('proThemeScreen', 'Appearance', `
-      <div class="pro-muted">Choose how AI.ORDER looks. Every screen updates automatically with WCAG AA (4.5:1+) contrast.</div>
-      <div class="pro-card" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="pro-lbl" style="margin-bottom:4px;">Theme Mode</div>
-        ${[
-        ['light', 'White & Luxury (Default)', '#FFFFFF white • #5B20B6 violet & #B8F359 lime (default)'],
-        ['dark', 'Dark Luxury', '#0D0916 dark violet • #B8F359 lime accents'],
-        ['system', 'System', 'Follows your phone or browser appearance automatically'],
-      ].map(([k, title, desc]) => `
-          <button type="button" class="pro-item-row" data-thmode="${k}" style="text-align:left;cursor:pointer;border-color:${cur === k ? '#B88D3B' : 'var(--border)'};background:${cur === k ? 'var(--accent-soft)' : 'var(--surface)'};">
-            <div style="width:24px;height:24px;border-radius:50%;background:${k === 'light' ? '#FAF8F5' : (k === 'dark' ? '#141210' : 'linear-gradient(135deg,#FAF8F5 50%,#141210 50%)')};border:2px solid #B88D3B;flex-shrink:0;"></div>
+    const cur = localStorage.getItem(THEME_PRESET_KEY) || 'white_violet';
+    const curCustom = localStorage.getItem(THEME_CUSTOM_KEY) || '#5B20B6';
+    const scr = openScreen('proThemeScreen', 'Theme & Colors', `
+      <div class="pro-muted">Pick any preset theme or your own custom color — updates every screen instantly and saves automatically.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${Object.entries(THEME_PRESETS).map(([k, th]) => `
+          <button type="button" class="pro-item-row" data-thpreset="${k}" style="text-align:left;cursor:pointer;border-color:${cur === k && !localStorage.getItem(THEME_CUSTOM_KEY) ? 'var(--brand-violet)' : 'var(--border)'};background:${cur === k ? 'var(--accent-soft)' : 'var(--surface)'};">
+            <div style="display:flex;align-items:center;flex-shrink:0;">
+              ${th.swatches.map((c, idx) => `<span style="width:18px;height:18px;border-radius:50%;background:${c};border:1.5px solid #D1D5DB;margin-left:${idx ? -5 : 0}px;display:inline-block;"></span>`).join('')}
+            </div>
             <div style="flex:1;min-width:0;">
-              <div style="font-size:15px;font-weight:600;color:var(--text);">${title}</div>
-              <div class="pro-muted" style="font-size:12px;">${desc}</div>
+              <div style="font-size:14.5px;font-weight:600;color:var(--text);">${th.name}</div>
+              <div class="pro-muted" style="font-size:11.5px;">${th.desc}</div>
             </div>
             ${cur === k ? `<span class="pro-badge">Active</span>` : ''}
           </button>
         `).join('')}
       </div>
-      <div class="pro-card">
-        <div class="pro-lbl" style="margin-bottom:8px;">Typography Preview (EN / KN / HI)</div>
-        <div style="font-size:15px;line-height:1.68;">Order Smart. Eat Happy. • ₹190.00</div>
-        <div lang="kn" style="font-size:15px;line-height:1.68;margin-top:4px;">ಎರಡು ಚಿಕನ್ ಬಿರಿಯಾನಿ 400 ಒಳಗೆ</div>
-        <div lang="hi" style="font-size:15px;line-height:1.68;margin-top:4px;">दो चिकन बिरयानी 400 के अंदर</div>
+      <div class="pro-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="pro-lbl">Custom Accent Color</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input id="thCustomColor" type="color" value="${curCustom}" style="width:52px;height:40px;border:1px solid var(--border);border-radius:10px;background:transparent;cursor:pointer;padding:2px;" />
+          <button type="button" id="thApplyCustom" class="pro-btn sm" style="flex:1;">Apply Custom Color</button>
+          <button type="button" id="thReset" class="pro-btn sm sec">Reset</button>
+        </div>
       </div>
     `);
-    scr.body.querySelectorAll('[data-thmode]').forEach(b => b.onclick = () => {
-      applyThemeMode(b.dataset.thmode);
-      if (typeof window.showToast === 'function') window.showToast(`Theme set to ${b.dataset.thmode}`);
+    scr.body.querySelectorAll('[data-thpreset]').forEach(b => b.onclick = () => {
+      applyThemePreset(b.dataset.thpreset, null);
+      if (typeof window.showToast === 'function') window.showToast(`Theme: ${THEME_PRESETS[b.dataset.thpreset].name}`);
       window.openThemePicker();
     });
+    scr.body.querySelector('#thApplyCustom').onclick = () => {
+      const hex = scr.body.querySelector('#thCustomColor').value;
+      applyThemePreset(cur, hex);
+      if (typeof window.showToast === 'function') window.showToast(`Custom color applied: ${hex}`);
+      window.openThemePicker();
+    };
+    scr.body.querySelector('#thReset').onclick = () => {
+      applyThemePreset('white_violet', null);
+      if (typeof window.showToast === 'function') window.showToast('Reset to White Violet & Lime!');
+      window.openThemePicker();
+    };
   };
 
   // ==================== UPDATE REAL DRAWER CATEGORY BADGE (22 -> 33) ON START ====================
