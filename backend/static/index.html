@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
@@ -12,8 +13,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=3" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/theme.css?v=5" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/theme.css?v=7" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
@@ -44,15 +47,34 @@
       --radius: 16px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     /* Sleek Official Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-    html, body {
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+
+    html,
+    body {
       height: 100%;
       background: #0B0D12;
       color: var(--text);
@@ -61,7 +83,11 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .price, .kpi-val, .tag { font-variant-numeric: tabular-nums; }
+    .price,
+    .kpi-val,
+    .tag {
+      font-variant-numeric: tabular-nums;
+    }
 
     .app {
       height: 100dvh;
@@ -91,6 +117,7 @@
       flex-shrink: 0;
       z-index: 10;
     }
+
     .header-left {
       display: flex;
       align-items: center;
@@ -112,8 +139,14 @@
       flex-shrink: 0;
       transition: background 150ms ease, transform 120ms ease;
     }
-    .icon-btn:hover { background: var(--surface); }
-    .icon-btn:active { transform: scale(0.94); }
+
+    .icon-btn:hover {
+      background: var(--surface);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
 
     .brand-grad {
       font-family: "Inter", sans-serif;
@@ -136,7 +169,11 @@
       flex-shrink: 0;
       transition: background 150ms ease;
     }
-    .loc-bar:hover { background: var(--surface); }
+
+    .loc-bar:hover {
+      background: var(--surface);
+    }
+
     .loc-bar-left {
       display: flex;
       align-items: center;
@@ -144,6 +181,7 @@
       min-width: 0;
       flex: 1;
     }
+
     .loc-bar-text {
       display: flex;
       align-items: baseline;
@@ -151,11 +189,13 @@
       min-width: 0;
       overflow: hidden;
     }
+
     .loc-bar-lbl {
       font-size: 12px;
       color: var(--muted);
       flex-shrink: 0;
     }
+
     .loc-bar-val {
       font-size: 13px;
       font-weight: 600;
@@ -190,9 +230,17 @@
       gap: 0;
       animation: officialFadeIn 0.3s ease-out;
     }
+
     @keyframes officialFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .welcome-logo {
@@ -207,12 +255,14 @@
       border: 1.5px solid rgba(184, 243, 89, 0.45);
       margin-bottom: 16px;
     }
+
     .welcome-logo img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
+
     .header-logo-img {
       width: 28px;
       height: 28px;
@@ -265,15 +315,21 @@
       cursor: pointer;
       transition: background 150ms ease, border-color 150ms ease, transform 120ms ease;
     }
+
     .starter.primary-card {
       border-color: var(--accent);
       background: rgba(184, 243, 89, 0.06);
     }
+
     .starter:hover {
       border-color: rgba(184, 243, 89, 0.55);
       background: #1A1F2B;
     }
-    .starter:active { transform: scale(0.98); }
+
+    .starter:active {
+      transform: scale(0.98);
+    }
+
     .starter-ico {
       width: 36px;
       height: 36px;
@@ -285,10 +341,12 @@
       margin-bottom: 12px;
       flex-shrink: 0;
     }
+
     .starter.primary-card .starter-ico {
       background: var(--accent-soft);
       color: var(--accent);
     }
+
     .starter strong {
       display: block;
       font-size: 15px;
@@ -299,6 +357,7 @@
       margin-bottom: 4px;
       width: 100%;
     }
+
     .starter span {
       display: block;
       font-size: 13px;
@@ -309,10 +368,20 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     @media (max-width: 390px) {
-      .starter { padding: 14px 12px; }
-      .starter strong { font-size: 14px; }
-      .starter span { font-size: 12px; white-space: normal; }
+      .starter {
+        padding: 14px 12px;
+      }
+
+      .starter strong {
+        font-size: 14px;
+      }
+
+      .starter span {
+        font-size: 12px;
+        white-space: normal;
+      }
     }
 
     /* Message rows */
@@ -340,7 +409,12 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .edit-btn:hover { background: var(--surface); border-color: var(--border); color: var(--text); }
+
+    .edit-btn:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
 
     .edit-box {
       width: 100%;
@@ -353,6 +427,7 @@
       flex-direction: column;
       gap: 8px;
     }
+
     .edit-box textarea {
       width: 100%;
       background: transparent;
@@ -364,11 +439,13 @@
       min-height: 44px;
       outline: none;
     }
+
     .edit-actions {
       display: flex;
       justify-content: flex-end;
       gap: 8px;
     }
+
     .edit-actions button {
       border-radius: 999px;
       padding: 6px 12px;
@@ -419,8 +496,13 @@
       line-height: 1.5;
     }
 
-    .bot-text { white-space: pre-wrap; }
-    .bot-text.err { color: #fca5a5; }
+    .bot-text {
+      white-space: pre-wrap;
+    }
+
+    .bot-text.err {
+      color: #fca5a5;
+    }
 
     .note {
       font-size: 12px;
@@ -431,53 +513,139 @@
       color: #fde68a;
     }
 
-    .subtle { font-size: 11.5px; color: var(--muted); }
+    .subtle {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
 
     /* Thinking dots */
-    .dots { display: inline-flex; gap: 5px; padding: 8px 2px; }
+    .dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 8px 2px;
+    }
+
     .dots span {
-      width: 7px; height: 7px; border-radius: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
       background: #fbbf24;
       animation: blink 1.2s infinite ease-in-out;
     }
-    .dots span:nth-child(2) { animation-delay: 0.2s; }
-    .dots span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
-    @keyframes scanbar { 0% { transform: translateX(-100%); } 100% { transform: translateX(220%); } }
-    @keyframes voicePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); } 50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
-    .mic-active { background: #ef4444 !important; color: #fff !important; animation: voicePulse 1.2s infinite; }
+
+    .dots span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .dots span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+
+      0%,
+      80%,
+      100% {
+        opacity: 0.25;
+      }
+
+      40% {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scanbar {
+      0% {
+        transform: translateX(-100%);
+      }
+
+      100% {
+        transform: translateX(220%);
+      }
+    }
+
+    @keyframes voicePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+      }
+
+      50% {
+        box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+      }
+    }
+
+    .mic-active {
+      background: #ef4444 !important;
+      color: #fff !important;
+      animation: voicePulse 1.2s infinite;
+    }
+
     .voice-bar {
-      display: none; flex-direction: column; gap: 6px;
-      padding: 9px 11px; margin-bottom: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
       background: var(--surface-soft);
       border: 1px solid var(--accent-border);
       border-radius: 14px;
     }
-    .voice-bar.show { display: flex; }
-    .voice-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .voice-bar.show {
+      display: flex;
+    }
+
+    .voice-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .voice-select {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; outline: none;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      outline: none;
     }
+
     .scan-loader {
-      width: 100%; height: 6px; border-radius: 999px;
-      background: var(--surface-soft); overflow: hidden; border: 1px solid var(--border);
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      border: 1px solid var(--border);
     }
-    .scan-loader > div {
-      width: 45%; height: 100%; border-radius: 999px;
+
+    .scan-loader>div {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
       background: linear-gradient(90deg, var(--accent), var(--accent-end));
       animation: scanbar 1.15s infinite ease-in-out;
     }
 
     /* Glass food comparison cards */
-    .cards { display: flex; flex-direction: column; gap: 11px; margin-top: 2px; }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 2px;
+    }
 
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 13px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
     }
 
     .card-top {
@@ -505,15 +673,42 @@
       border-radius: 999px;
       color: #fff;
     }
-    .app-pill.swiggy { background: linear-gradient(90deg, #ff7a00, #ea580c); }
-    .app-pill.zomato { background: linear-gradient(90deg, #e23744, #be123c); }
 
-    .rest-name { font-size: 15.5px; font-weight: 700; color: var(--text); }
-    .dish-line { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .breakdown { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .app-pill.swiggy {
+      background: linear-gradient(90deg, #ff7a00, #ea580c);
+    }
+
+    .app-pill.zomato {
+      background: linear-gradient(90deg, #e23744, #be123c);
+    }
+
+    .rest-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dish-line {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .breakdown {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
     .stats {
-      display: flex; flex-wrap: wrap; gap: 10px;
-      font-size: 12px; color: var(--text); margin-top: 7px; opacity: 0.88;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 7px;
+      opacity: 0.88;
     }
 
     .card-bottom {
@@ -522,10 +717,14 @@
       align-items: center;
       margin-top: 10px;
       padding-top: 9px;
-      border-top: 1px solid rgba(255,255,255,0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .price { font-size: 18px; font-weight: 800; color: var(--price); }
+    .price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--price);
+    }
 
     .btn-select {
       background: linear-gradient(90deg, var(--accent), var(--accent-end));
@@ -537,7 +736,10 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-select:hover { filter: brightness(1.08); }
+
+    .btn-select:hover {
+      filter: brightness(1.08);
+    }
 
     /* Receipt card */
     .receipt {
@@ -548,7 +750,10 @@
       font-size: 13px;
       line-height: 1.5;
     }
-    .receipt strong { color: #6ee7b7; }
+
+    .receipt strong {
+      color: #6ee7b7;
+    }
 
     /* Clean Bottom Composer */
     .composer-wrap {
@@ -578,22 +783,43 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .tara-status-inline.show { display: flex; }
+
+    .tara-status-inline.show {
+      display: flex;
+    }
 
     .filter-panel {
-      display: none; gap: 8px; margin-bottom: 8px;
+      display: none;
+      gap: 8px;
+      margin-bottom: 8px;
       padding: 8px 10px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      align-items: center; flex-wrap: wrap;
+      align-items: center;
+      flex-wrap: wrap;
     }
-    .filter-panel.show { display: flex; }
-    .filter-panel label { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+
+    .filter-panel.show {
+      display: flex;
+    }
+
+    .filter-panel label {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .filter-panel input {
-      width: 68px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 8px;
-      color: var(--text); padding: 5px 7px; font-size: 12.5px;
+      width: 68px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 5px 7px;
+      font-size: 12.5px;
     }
 
     .composer {
@@ -606,7 +832,10 @@
       padding: 6px 6px 6px 10px;
       transition: border-color 150ms ease;
     }
-    .composer:focus-within { border-color: rgba(184, 243, 89, 0.55); }
+
+    .composer:focus-within {
+      border-color: rgba(184, 243, 89, 0.55);
+    }
 
     .composer-tool {
       width: 36px;
@@ -621,9 +850,20 @@
       flex-shrink: 0;
       transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
-    .composer-tool:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
-    .composer-tool:active { transform: scale(0.92); }
-    .composer-tool.mic-active { color: var(--accent); background: var(--accent-soft); }
+
+    .composer-tool:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+    }
+
+    .composer-tool:active {
+      transform: scale(0.92);
+    }
+
+    .composer-tool.mic-active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
 
     .composer input {
       flex: 1;
@@ -636,7 +876,10 @@
       min-width: 0;
       padding: 6px 4px;
     }
-    .composer input::placeholder { color: var(--muted); }
+
+    .composer input::placeholder {
+      color: var(--muted);
+    }
 
     .send-btn {
       width: 40px;
@@ -651,9 +894,18 @@
       flex-shrink: 0;
       transition: filter 150ms ease, transform 120ms ease;
     }
-    .send-btn:hover { filter: brightness(1.06); }
-    .send-btn:active { transform: scale(0.94); }
-    .send-btn:disabled { opacity: 0.4; }
+
+    .send-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .send-btn:active {
+      transform: scale(0.94);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+    }
 
     .disclaimer {
       text-align: center;
@@ -663,11 +915,17 @@
       margin-top: 8px;
       opacity: 0.8;
     }
-    .disclaimer a { color: var(--text); text-decoration: none; font-weight: 500; }
+
+    .disclaimer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
 
     /* ==================== PREMIUM REDESIGNED HAMBURGER DRAWER ==================== */
     .drawer-backdrop {
-      position: fixed; inset: 0;
+      position: fixed;
+      inset: 0;
       display: flex;
       background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(10px);
@@ -678,6 +936,7 @@
       pointer-events: none;
       transition: opacity 250ms ease-out, visibility 250ms ease-out;
     }
+
     .drawer-backdrop.show {
       opacity: 1;
       visibility: visible;
@@ -715,6 +974,7 @@
       box-shadow: 16px 0 48px rgba(0, 0, 0, 0.65);
       touch-action: pan-y;
     }
+
     .drawer-backdrop.show .drawer {
       transform: translateX(0);
     }
@@ -727,6 +987,7 @@
       padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
       border-bottom: 1px solid var(--drw-divider);
     }
+
     .drw-logo {
       width: 40px;
       height: 40px;
@@ -736,10 +997,12 @@
       border: 1.5px solid rgba(184, 243, 89, 0.45);
       flex-shrink: 0;
     }
+
     .drw-brand {
       flex: 1;
       min-width: 0;
     }
+
     .drw-brand h2 {
       font-family: "Inter", sans-serif;
       font-size: 16px;
@@ -749,6 +1012,7 @@
       line-height: 1.2;
       margin: 0;
     }
+
     .drw-brand p {
       font-size: 12px;
       font-weight: 400;
@@ -758,6 +1022,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .drw-close {
       width: 36px;
       height: 36px;
@@ -771,8 +1036,15 @@
       flex-shrink: 0;
       transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
-    .drw-close:hover { background: var(--drw-surface); color: var(--drw-text); }
-    .drw-close:active { transform: scale(0.92); }
+
+    .drw-close:hover {
+      background: var(--drw-surface);
+      color: var(--drw-text);
+    }
+
+    .drw-close:active {
+      transform: scale(0.92);
+    }
 
     .drw-scroll {
       flex: 1;
@@ -786,7 +1058,12 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
     }
-    .drw-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+    .drw-scroll::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
 
     .drw-cta {
       width: 100%;
@@ -809,8 +1086,15 @@
       box-shadow: 0 6px 20px rgba(184, 243, 89, 0.25);
       transition: filter 150ms ease, transform 120ms ease;
     }
-    .drw-cta:hover { filter: brightness(1.06); }
-    .drw-cta:active { transform: scale(0.98); filter: brightness(0.96); }
+
+    .drw-cta:hover {
+      filter: brightness(1.06);
+    }
+
+    .drw-cta:active {
+      transform: scale(0.98);
+      filter: brightness(0.96);
+    }
 
     .drw-section-title {
       font-size: 11px;
@@ -821,6 +1105,7 @@
       padding: 16px 8px 4px;
       margin: 0;
     }
+
     .drw-divider {
       height: 1px;
       background: var(--drw-divider);
@@ -834,6 +1119,7 @@
       gap: 8px;
       padding: 4px 0 4px;
     }
+
     .drw-chip {
       border: none;
       border-radius: 999px;
@@ -847,8 +1133,15 @@
       cursor: pointer;
       transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
-    .drw-chip:hover { background: var(--drw-accent-soft); color: var(--drw-accent); }
-    .drw-chip:active { transform: scale(0.96); }
+
+    .drw-chip:hover {
+      background: var(--drw-accent-soft);
+      color: var(--drw-accent);
+    }
+
+    .drw-chip:active {
+      transform: scale(0.96);
+    }
 
     .drw-group {
       display: flex;
@@ -877,6 +1170,7 @@
       text-align: left;
       transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
+
     .drw-item svg {
       width: 20px;
       height: 20px;
@@ -884,6 +1178,7 @@
       flex-shrink: 0;
       transition: color 150ms ease;
     }
+
     .drw-item .drw-lbl {
       flex: 1;
       min-width: 0;
@@ -891,14 +1186,28 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .drw-item:hover { background: var(--drw-surface); }
-    .drw-item:hover svg { color: var(--drw-text); }
-    .drw-item:active { transform: scale(0.98); background: var(--drw-accent-soft); }
+
+    .drw-item:hover {
+      background: var(--drw-surface);
+    }
+
+    .drw-item:hover svg {
+      color: var(--drw-text);
+    }
+
+    .drw-item:active {
+      transform: scale(0.98);
+      background: var(--drw-accent-soft);
+    }
+
     .drw-item.active {
       background: var(--drw-accent-soft);
       color: var(--drw-text);
     }
-    .drw-item.active svg { color: var(--drw-accent); }
+
+    .drw-item.active svg {
+      color: var(--drw-accent);
+    }
 
     .drw-badge {
       font-size: 11px;
@@ -910,6 +1219,7 @@
       color: var(--drw-muted);
       flex-shrink: 0;
     }
+
     .drw-badge.accent {
       background: var(--drw-accent-soft);
       color: var(--drw-accent);
@@ -924,6 +1234,7 @@
       border-top: 1px solid var(--drw-divider);
       background: var(--drw-bg);
     }
+
     .drw-account-btn {
       flex: 1;
       min-width: 0;
@@ -939,7 +1250,12 @@
       border-radius: 10px;
       transition: opacity 150ms ease, transform 120ms ease;
     }
-    .drw-account-btn:active { transform: scale(0.98); opacity: 0.85; }
+
+    .drw-account-btn:active {
+      transform: scale(0.98);
+      opacity: 0.85;
+    }
+
     .drw-avatar {
       width: 40px;
       height: 40px;
@@ -952,6 +1268,7 @@
       place-items: center;
       flex-shrink: 0;
     }
+
     .drw-user-name {
       font-size: 14px;
       font-weight: 600;
@@ -961,11 +1278,13 @@
       text-overflow: ellipsis;
       line-height: 1.25;
     }
+
     .drw-user-sub {
       font-size: 12px;
       color: var(--drw-muted);
       line-height: 1.25;
     }
+
     .drw-logout-btn {
       width: 40px;
       height: 40px;
@@ -979,8 +1298,15 @@
       flex-shrink: 0;
       transition: background 150ms ease, color 150ms ease, transform 120ms ease;
     }
-    .drw-logout-btn:hover { background: var(--drw-accent-soft); color: var(--drw-accent); }
-    .drw-logout-btn:active { transform: scale(0.94); }
+
+    .drw-logout-btn:hover {
+      background: var(--drw-accent-soft);
+      color: var(--drw-accent);
+    }
+
+    .drw-logout-btn:active {
+      transform: scale(0.94);
+    }
 
     .drawer-sublist {
       display: flex;
@@ -990,6 +1316,7 @@
       color: var(--drw-muted);
       padding-bottom: 8px;
     }
+
     .drawer .orders-list {
       overflow: visible;
       display: flex;
@@ -999,57 +1326,118 @@
       color: var(--drw-muted);
       padding-bottom: 8px;
     }
+
     .drawer .order-item {
       background: var(--drw-surface);
       border: 1px solid var(--drw-divider);
       border-radius: 12px;
       padding: 10px 12px;
     }
+
     .orders-list {
-      flex: 1; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 8px;
-      font-size: 12px; color: #d1d5db;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: #d1d5db;
     }
+
     .order-item {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 10px; padding: 9px;
+      border-radius: 10px;
+      padding: 9px;
     }
 
     /* Bottom Confirmation Sheet */
     .overlay {
-      display: none; position: fixed; inset: 0;
+      display: none;
+      position: fixed;
+      inset: 0;
       background: rgba(0, 0, 0, 0.65);
-      align-items: flex-end; justify-content: center; z-index: 40;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
     }
-    .overlay.show { display: flex; }
+
+    .overlay.show {
+      display: flex;
+    }
 
     .sheet {
       background: var(--sheet-bg);
       border-top: 1px solid var(--border-strong);
-      width: 100%; max-width: 780px;
-      border-top-left-radius: 22px; border-top-right-radius: 22px;
+      width: 100%;
+      max-width: 780px;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
       padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
       box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
     }
-    .sheet h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.35px; margin-bottom: 6px; }
+
+    .sheet h2 {
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.35px;
+      margin-bottom: 6px;
+    }
+
     .warn {
-      font-size: 12px; color: #fde68a;
+      font-size: 12px;
+      color: #fde68a;
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(245, 158, 11, 0.30);
-      padding: 7px 10px; border-radius: 10px; margin-bottom: 12px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
     }
+
     .sheet input {
-      width: 100%; margin-top: 12px; padding: 11px 13px;
-      background: #0b0d12; color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      font-size: 14px; outline: none;
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 13px;
+      background: #0b0d12;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
     }
-    .sheet input:focus { border-color: var(--accent); }
-    .sheet .err { color: #fca5a5; font-size: 12px; margin-top: 6px; }
-    .sheet-actions { display: flex; gap: 10px; margin-top: 14px; }
-    .pay-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
-    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+
+    .sheet input:focus {
+      border-color: var(--accent);
+    }
+
+    .sheet .err {
+      color: #fca5a5;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .sheet-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .pay-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 7px;
+    }
+
     .pay-card {
       text-align: left;
       padding: 9px 10px;
@@ -1063,15 +1451,36 @@
       gap: 8px;
       transition: all 0.16s ease;
     }
-    .pay-card:hover { border-color: var(--border-strong); background: var(--surface); }
+
+    .pay-card:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
     .pay-card.active {
       border-color: var(--accent);
       background: var(--accent-soft);
       box-shadow: 0 0 0 1px var(--accent-border), 0 6px 18px var(--accent-glow);
     }
-    .pay-card .pay-ico { font-size: 18px; flex-shrink: 0; }
-    .pay-card .pay-lbl { font-size: 12px; font-weight: 700; line-height: 1.15; }
-    .pay-card .pay-sub { font-size: 10px; color: var(--muted); line-height: 1.2; margin-top: 1px; }
+
+    .pay-card .pay-ico {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .pay-card .pay-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .pay-card .pay-sub {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
     .pay-voice-btn {
       background: var(--surface-soft);
       color: var(--price);
@@ -1082,138 +1491,401 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .pay-voice-btn.listening { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fca5a5; }
-    .sheet-actions button {
-      flex: 1; padding: 11px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-    .btn-cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-yes { background: linear-gradient(90deg, var(--accent), var(--accent-end)); border: none; color: var(--accent-text); }
 
-    .swatch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .swatch {
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 8px; cursor: pointer; background: var(--surface-soft);
-      color: var(--text); font-size: 12px; font-weight: 600;
-      display: flex; align-items: center; gap: 7px;
+    .pay-voice-btn.listening {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fca5a5;
     }
-    .swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+
+    .sheet-actions button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-yes {
+      background: linear-gradient(90deg, var(--accent), var(--accent-end));
+      border: none;
+      color: var(--accent-text);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      cursor: pointer;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
 
     /* ==================== TARA ORANGE BOTTOM SHEET ==================== */
-    @keyframes nitaSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    @keyframes nitaPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(184,243,89,0.28); } 50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(184,243,89,0); } }
-    @keyframes nitaListen { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(184,243,89,0.52); } 50% { transform: scale(1.08); box-shadow: 0 0 0 16px rgba(184,243,89,0); } }
-    @keyframes taraShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+    @keyframes nitaSpin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes nitaPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(184, 243, 89, 0.28);
+      }
+
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 0 10px rgba(184, 243, 89, 0);
+      }
+    }
+
+    @keyframes nitaListen {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(184, 243, 89, 0.52);
+      }
+
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 0 16px rgba(184, 243, 89, 0);
+      }
+    }
+
+    @keyframes taraShake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-5px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(5px);
+      }
+    }
+
     .nita-backdrop {
-      position: fixed; inset: 0; z-index: 95;
-      display: flex; align-items: flex-end; justify-content: center;
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
       background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      opacity: 0; visibility: hidden; pointer-events: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       transition: opacity 220ms ease-out, visibility 220ms ease-out;
     }
-    .nita-backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+    .nita-backdrop.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
     .nita-panel {
-      width: 100%; max-width: 600px; max-height: 88dvh;
-      background: #0B0D12; color: #F5F7FA;
+      width: 100%;
+      max-width: 600px;
+      max-height: 88dvh;
+      background: #0B0D12;
+      color: #F5F7FA;
       border-top: 1px solid #232936;
       border-left: 1px solid #232936;
       border-right: 1px solid #232936;
       border-radius: 24px 24px 0 0;
       padding: 10px 16px calc(16px + env(safe-area-inset-bottom));
-      display: flex; flex-direction: column; gap: 12px;
-      overflow-y: auto; overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       scrollbar-width: none;
       transform: translateY(100%);
       transition: transform 250ms ease-out;
     }
-    .nita-panel::-webkit-scrollbar { display: none; }
-    .nita-backdrop.show .nita-panel { transform: translateY(0); }
+
+    .nita-panel::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nita-backdrop.show .nita-panel {
+      transform: translateY(0);
+    }
+
     .tara-grab {
-      width: 40px; height: 4px; border-radius: 999px;
-      background: #232936; margin: 0 auto 2px; flex-shrink: 0;
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #232936;
+      margin: 0 auto 2px;
+      flex-shrink: 0;
     }
+
     .nita-orb-wrap {
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      padding: 16px 12px; border-radius: 16px;
-      background: #151922; border: 1px solid #232936;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 12px;
+      border-radius: 16px;
+      background: #151922;
+      border: 1px solid #232936;
     }
+
     .nita-orb {
-      width: 78px; height: 78px; border-radius: 50%; position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      position: relative;
       background: radial-gradient(circle at 35% 30%, #FF9A4D, #B8F359 68%, #C2410C);
-      display: grid; place-items: center; cursor: pointer;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
       color: #0B0D12;
       animation: nitaPulse 2.8s infinite ease-in-out;
       transition: transform 180ms ease, background 200ms ease;
     }
+
     .nita-orb::before {
-      content: ""; position: absolute; inset: 4px; border-radius: 50%;
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
       background: #0B0D12;
       border: 1.5px solid rgba(184, 243, 89, 0.55);
     }
-    .nita-orb span, .nita-orb svg { position: relative; z-index: 2; color: #B8F359; }
-    .nita-orb.listening { animation: nitaListen 1.05s infinite ease-in-out; }
+
+    .nita-orb span,
+    .nita-orb svg {
+      position: relative;
+      z-index: 2;
+      color: #B8F359;
+    }
+
+    .nita-orb.listening {
+      animation: nitaListen 1.05s infinite ease-in-out;
+    }
+
     .nita-orb.thinking {
       background: conic-gradient(from 0deg, #B8F359, #FF9A4D, #232936, #B8F359);
       animation: nitaSpin 1.1s linear infinite;
     }
-    .nita-orb.speaking { animation: nitaListen 1.3s infinite ease-in-out; }
+
+    .nita-orb.speaking {
+      animation: nitaListen 1.3s infinite ease-in-out;
+    }
+
     .nita-orb.error {
       background: #EF4444;
       animation: taraShake 0.36s ease;
     }
-    .nita-orb.error::before { border-color: rgba(239,68,68,0.65); }
-    .nita-orb.error svg { color: #FCA5A5; }
-    .tara-state-pill {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-      padding: 3px 10px; border-radius: 999px;
-      background: rgba(184,243,89,0.14); color: #B8F359;
+
+    .nita-orb.error::before {
+      border-color: rgba(239, 68, 68, 0.65);
     }
-    .tara-state-pill.error { background: rgba(239,68,68,0.16); color: #FCA5A5; }
+
+    .nita-orb.error svg {
+      color: #FCA5A5;
+    }
+
+    .tara-state-pill {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(184, 243, 89, 0.14);
+      color: #B8F359;
+    }
+
+    .tara-state-pill.error {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+    }
+
     .tara-transcript {
-      width: 100%; min-height: 22px; text-align: center;
-      font-size: 13.5px; color: #F5F7FA; line-height: 1.4;
+      width: 100%;
+      min-height: 22px;
+      text-align: center;
+      font-size: 13.5px;
+      color: #F5F7FA;
+      line-height: 1.4;
       padding: 0 4px;
     }
-    .tara-transcript.muted { color: #8B93A7; font-size: 12.5px; }
+
+    .tara-transcript.muted {
+      color: #8B93A7;
+      font-size: 12.5px;
+    }
+
     .nita-chip {
-      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
-      cursor: pointer; background: #0B0D12; border: 1px solid #232936; color: #F5F7FA;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      background: #0B0D12;
+      border: 1px solid #232936;
+      color: #F5F7FA;
       transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
     }
-    .nita-chip:hover { border-color: #B8F359; color: #B8F359; background: rgba(184,243,89,0.10); }
-    .nita-chip.active { background: rgba(184,243,89,0.14); border-color: #B8F359; color: #B8F359; }
+
+    .nita-chip:hover {
+      border-color: #B8F359;
+      color: #B8F359;
+      background: rgba(184, 243, 89, 0.10);
+    }
+
+    .nita-chip.active {
+      background: rgba(184, 243, 89, 0.14);
+      border-color: #B8F359;
+      color: #B8F359;
+    }
+
     .tara-add-btn {
-      padding: 7px 14px; border-radius: 999px; border: none;
-      background: #B8F359; color: #0B0D12; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: none;
+      background: #B8F359;
+      color: #0B0D12;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .tara-add-btn:active { transform: scale(0.95); }
-    .nita-stage-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    @media (min-width: 560px) { .nita-stage-grid { grid-template-columns: repeat(6, 1fr); } }
+
+    .tara-add-btn:active {
+      transform: scale(0.95);
+    }
+
+    .nita-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 560px) {
+      .nita-stage-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
     .nita-stage {
-      padding: 6px 4px; border-radius: 8px; text-align: center; font-size: 10px; font-weight: 600;
-      background: #151922; border: 1px solid #232936; color: #8B93A7;
+      padding: 6px 4px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      background: #151922;
+      border: 1px solid #232936;
+      color: #8B93A7;
     }
-    .nita-stage.done { background: rgba(184,243,89,0.14); border-color: rgba(184,243,89,0.45); color: #FF9A4D; }
-    .nita-stage.active { background: rgba(184,243,89,0.22); border-color: #B8F359; color: #F5F7FA; }
-    .nita-stage.warning { background: rgba(245,158,11,0.16); border-color: #F59E0B; color: #FDE68A; }
-    .nita-stage.awaiting_confirmation { background: rgba(184,243,89,0.18); border-color: #B8F359; color: #FDE68A; }
+
+    .nita-stage.done {
+      background: rgba(184, 243, 89, 0.14);
+      border-color: rgba(184, 243, 89, 0.45);
+      color: #FF9A4D;
+    }
+
+    .nita-stage.active {
+      background: rgba(184, 243, 89, 0.22);
+      border-color: #B8F359;
+      color: #F5F7FA;
+    }
+
+    .nita-stage.warning {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: #F59E0B;
+      color: #FDE68A;
+    }
+
+    .nita-stage.awaiting_confirmation {
+      background: rgba(184, 243, 89, 0.18);
+      border-color: #B8F359;
+      color: #FDE68A;
+    }
+
     .tara-dot {
-      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
       background: #B8F359;
     }
-    .tara-dot.live { background: #B8F359; box-shadow: 0 0 8px #B8F359; animation: voicePulse 1.4s infinite; }
-    .tara-dot.wait { background: #8B93A7; }
-    .tara-dot.busy { background: #FF9A4D; box-shadow: 0 0 8px #FF9A4D; }
+
+    .tara-dot.live {
+      background: #B8F359;
+      box-shadow: 0 0 8px #B8F359;
+      animation: voicePulse 1.4s infinite;
+    }
+
+    .tara-dot.wait {
+      background: #8B93A7;
+    }
+
+    .tara-dot.busy {
+      background: #FF9A4D;
+      box-shadow: 0 0 8px #FF9A4D;
+    }
   </style>
 </head>
+
 <body>
   <div class="app">
     <header>
       <div class="header-left">
         <button type="button" class="icon-btn" onclick="openDrawer()" aria-label="Menu">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="6" y2="6" />
+            <line x1="4" x2="20" y1="12" y2="12" />
+            <line x1="4" x2="20" y1="18" y2="18" />
+          </svg>
         </button>
         <img src="/static/icon-192.png?v=3" alt="AI.ORDER" class="header-logo-img" />
         <span class="brand-grad">AI.ORDER</span>
@@ -1230,13 +1902,21 @@
     </header>
     <div id="locBar" class="loc-bar" onclick="openLocPicker()">
       <div class="loc-bar-left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F359" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B8F359" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+          <path
+            d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
         <div class="loc-bar-text">
           <span class="loc-bar-lbl">Deliver to</span>
           <span id="activeLocText" class="loc-bar-val">Set location</span>
         </div>
       </div>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B93A7" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
     </div>
 
     <main id="chat"></main>
@@ -1256,7 +1936,8 @@
             <strong id="voiceStatusText" style="font-size:12px;">Voice Ordering Ready</strong>
           </div>
           <div style="display:flex;align-items:center;gap:6px;">
-            <select id="voiceLangSelect" class="voice-select" title="Voice Language" onchange="onVoiceLangChange(this.value)">
+            <select id="voiceLangSelect" class="voice-select" title="Voice Language"
+              onchange="onVoiceLangChange(this.value)">
               <option value="auto">Auto Detect</option>
               <option value="en-IN">English</option>
               <option value="kn-IN">ಕನ್ನಡ (Kannada)</option>
@@ -1270,52 +1951,74 @@
               <option value="pa-IN">ਪੰਜਾਬੀ (Punjabi)</option>
               <option value="ur-PK">اردو (Urdu)</option>
             </select>
-            <button type="button" id="voiceAutoSpeakBtn" class="voice-select" style="cursor:pointer;" onclick="toggleVoiceAutoSpeak()" title="Toggle AI voice reply">🔊 On</button>
-            <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:13px;" onclick="closeVoiceBar()" title="Close voice bar">✕</button>
+            <button type="button" id="voiceAutoSpeakBtn" class="voice-select" style="cursor:pointer;"
+              onclick="toggleVoiceAutoSpeak()" title="Toggle AI voice reply">🔊 On</button>
+            <button type="button" class="icon-btn" style="width:26px;height:26px;font-size:13px;"
+              onclick="closeVoiceBar()" title="Close voice bar">✕</button>
           </div>
         </div>
-        <div id="voiceLiveText" class="subtle" style="min-height:15px;">Speak naturally in your language (e.g. "one chicken biryani", "ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು").</div>
+        <div id="voiceLiveText" class="subtle" style="min-height:15px;">Speak naturally in your language (e.g. "one
+          chicken biryani", "ನನಗೆ ಒಂದು ಮಸಾಲೆ ದೋಸೆ ಬೇಕು").</div>
       </div>
 
-      <button type="button" id="taraAutoPill" class="tara-status-inline" onclick="toggleTaraHandsFree()" title="TARA voice status">
+      <button type="button" id="taraAutoPill" class="tara-status-inline" onclick="toggleTaraHandsFree()"
+        title="TARA voice status">
         <span id="taraAutoDot" class="tara-dot" style="background:#B8F359;box-shadow:0 0 8px #B8F359;"></span>
         <span id="taraAutoText">TARA is listening</span>
       </button>
 
-      <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;"></div>
+      <div id="imgPreviewBar" style="display:none;gap:8px;overflow-x:auto;padding:8px 2px 6px;align-items:center;">
+      </div>
       <form class="composer" onsubmit="handleSend(event)">
-        <input id="photoInput" type="file" accept="image/*" multiple style="display:none;" onchange="handleFilesSelected(event)" />
-        <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()" aria-label="Upload food photo" title="Upload food photo">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+        <input id="photoInput" type="file" accept="image/*" multiple style="display:none;"
+          onchange="handleFilesSelected(event)" />
+        <button type="button" class="composer-tool" onclick="document.getElementById('photoInput').click()"
+          aria-label="Upload food photo" title="Upload food photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3" />
+          </svg>
         </button>
-        <input
-          id="msgInput"
-          autocomplete="off"
-          placeholder="What do you want to eat?"
-        />
-        <button type="button" id="micBtn" class="composer-tool" onclick="openTaraSiri()" aria-label="Ask TARA by voice" title="Ask TARA by voice">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <input id="msgInput" autocomplete="off" placeholder="What do you want to eat?" />
+        <button type="button" id="micBtn" class="composer-tool" onclick="openTaraSiri()" aria-label="Ask TARA by voice"
+          title="Ask TARA by voice">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" x2="12" y1="19" y2="22" />
+          </svg>
         </button>
         <button id="sendBtn" class="send-btn" type="submit" aria-label="Send">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="m5 12 7-7 7 7" />
+            <path d="M12 19V5" />
+          </svg>
         </button>
       </form>
       <div class="disclaimer">
-        Demo project. References: <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer">Swiggy</a> &amp; <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato</a>. No real orders or payments.
+        Demo project. References: <a href="https://www.swiggy.com/" target="_blank" rel="noopener noreferrer">Swiggy</a>
+        &amp; <a href="https://www.zomato.com/" target="_blank" rel="noopener noreferrer">Zomato</a>. No real orders or
+        payments.
       </div>
     </div>
   </div>
 
-  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="TARA Voice Assistant" onclick="if(event.target===this) closeNitaStudio()">
+  <div id="nitaStudio" class="nita-backdrop" role="dialog" aria-label="TARA Voice Assistant"
+    onclick="if(event.target===this) closeNitaStudio()">
     <div class="nita-panel">
       <div class="tara-grab"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
-          <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">TARA <span style="color:#B8F359;font-size:12px;font-weight:600;">Voice Assistant</span></div>
+          <div style="font-size:17px;font-weight:700;letter-spacing:-0.02em;">TARA <span
+              style="color:#B8F359;font-size:12px;font-weight:600;">Voice Assistant</span></div>
           <div style="font-size:11.5px;color:#8B93A7;">Kannada • English • Hindi • Kanglish • Demo mode</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <select id="nitaLang" class="voice-select" title="TARA Language" style="background:#151922;border-color:#232936;color:#F5F7FA;">
+          <select id="nitaLang" class="voice-select" title="TARA Language"
+            style="background:#151922;border-color:#232936;color:#F5F7FA;">
             <option value="auto">Auto</option>
             <option value="kn-IN">ಕನ್ನಡ</option>
             <option value="en-IN">English</option>
@@ -1325,7 +2028,11 @@
             <option value="ml-IN">മലയാളം</option>
           </select>
           <button type="button" class="drw-close" onclick="closeNitaStudio()" aria-label="Close TARA">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
           </button>
         </div>
       </div>
@@ -1333,11 +2040,17 @@
       <div class="nita-orb-wrap">
         <span id="taraStateBadge" class="tara-state-pill">Idle</span>
         <div id="nitaOrb" class="nita-orb" onclick="toggleNitaVoice()" title="Tap to speak or interrupt TARA">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+            <line x1="12" x2="12" y1="19" y2="22" />
+          </svg>
         </div>
         <div id="nitaStateLabel" class="tara-transcript muted">Tap mic or say "Hello Tara"</div>
         <div id="miaContextPill" class="subtle" style="min-height:12px;color:#FF9A4D;font-size:11px;"></div>
-        <canvas id="nitaWave" width="520" height="44" style="width:100%;max-width:460px;height:40px;border-radius:10px;background:#0B0D12;border:1px solid #232936;"></canvas>
+        <canvas id="nitaWave" width="520" height="44"
+          style="width:100%;max-width:460px;height:40px;border-radius:10px;background:#0B0D12;border:1px solid #232936;"></canvas>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
           <button type="button" id="nitaMicBtn" class="tara-add-btn" onclick="toggleNitaVoice()">Speak</button>
           <button type="button" id="nitaSpeakBtn" class="nita-chip" onclick="toggleNitaAutoSpeak()">Sound: On</button>
@@ -1346,14 +2059,23 @@
           <button type="button" class="nita-chip" onclick="resetMiaMemory()">Clear</button>
         </div>
         <div style="display:flex;gap:8px;width:100%;margin-top:2px;">
-          <input id="nitaCmdInput" placeholder="Type if mic is off..." style="flex:1;margin:0;padding:10px 14px;border-radius:999px;border:1px solid #232936;background:#0B0D12;color:#F5F7FA;font-size:13.5px;outline:none;" onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
-          <button type="button" class="send-btn" style="width:40px;height:40px;" onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" aria-label="Send">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          <input id="nitaCmdInput" placeholder="Type if mic is off..."
+            style="flex:1;margin:0;padding:10px 14px;border-radius:999px;border:1px solid #232936;background:#0B0D12;color:#F5F7FA;font-size:13.5px;outline:none;"
+            onkeydown="if(event.key==='Enter') runNitaCommand(this.value)" />
+          <button type="button" class="send-btn" style="width:40px;height:40px;"
+            onclick="runNitaCommand(document.getElementById('nitaCmdInput').value)" aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 12 7-7 7 7" />
+              <path d="M12 19V5" />
+            </svg>
           </button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Eradu chicken biryani 400 rupees olage')">Eradu biryani ≤₹400</button>
-          <button type="button" class="nita-chip" onclick="runNitaCommand('Nanna order ellide?')">Nanna order ellide?</button>
+          <button type="button" class="nita-chip"
+            onclick="runNitaCommand('Eradu chicken biryani 400 rupees olage')">Eradu biryani ≤₹400</button>
+          <button type="button" class="nita-chip" onclick="runNitaCommand('Nanna order ellide?')">Nanna order
+            ellide?</button>
           <button type="button" class="nita-chip" onclick="runNitaCommand('open deals')">Daily deals</button>
         </div>
       </div>
@@ -1362,7 +2084,8 @@
       <div id="nitaResults" style="display:flex;flex-direction:column;gap:8px;"></div>
 
       <details style="background:#151922;border:1px solid #232936;border-radius:12px;padding:8px 12px;">
-        <summary style="font-size:11.5px;font-weight:600;color:#8B93A7;cursor:pointer;">Execution Details &amp; History</summary>
+        <summary style="font-size:11.5px;font-weight:600;color:#8B93A7;cursor:pointer;">Execution Details &amp; History
+        </summary>
         <div class="nita-stage-grid" id="nitaStages" style="margin-top:8px;">
           <div class="nita-stage" data-st="listening">Listening</div>
           <div class="nita-stage" data-st="understanding">Understanding</div>
@@ -1375,7 +2098,8 @@
         <div id="nitaHistory" style="margin-top:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:11.5px;color:#F5F7FA;">Recent Actions</strong>
-            <button type="button" class="nita-chip" onclick="loadNitaHistory()" style="padding:2px 8px;font-size:10.5px;">Refresh</button>
+            <button type="button" class="nita-chip" onclick="loadNitaHistory()"
+              style="padding:2px 8px;font-size:10.5px;">Refresh</button>
           </div>
           <div id="nitaHistoryBody" class="subtle" style="margin-top:4px;">No actions yet.</div>
         </div>
@@ -1394,53 +2118,101 @@
           <p>Order Smart... Eat Happy</p>
         </div>
         <button type="button" class="drw-close" onclick="closeDrawer()" aria-label="Close menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
         </button>
       </div>
 
       <!-- Scrollable Middle Section (scrollbar hidden) -->
       <div class="drw-scroll">
         <button type="button" class="drw-cta" onclick="setDrawerActive(this); closeDrawer(); openNewSearchSheet();">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
           <span>New Food Search</span>
         </button>
 
         <div class="drw-section-title">Quick Dishes</div>
         <div class="drw-chips">
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('chicken biryani', 2, 400, false);">Chicken Biryani (2 ≤ ₹400)</button>
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('palav', 2, 300, true);">Veg Pulao</button>
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('pizza', 1, 350, false);">Pizza &amp; Fast Food</button>
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('gobi manchurian', 1, 250, true);">Gobi / Chinese</button>
+          <button type="button" class="drw-chip"
+            onclick="closeDrawer(); openQuickDish('chicken biryani', 2, 400, false);">Chicken Biryani (2 ≤
+            ₹400)</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('palav', 2, 300, true);">Veg
+            Pulao</button>
+          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('pizza', 1, 350, false);">Pizza
+            &amp; Fast Food</button>
+          <button type="button" class="drw-chip"
+            onclick="closeDrawer(); openQuickDish('gobi manchurian', 1, 250, true);">Gobi / Chinese</button>
         </div>
 
         <div class="drw-divider"></div>
         <div class="drw-section-title">Order</div>
         <div class="drw-group">
-          <button type="button" class="drw-item" data-drw="menu" onclick="setDrawerActive(this); closeDrawer(); openMenuBrowser();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+          <button type="button" class="drw-item" data-drw="menu"
+            onclick="setDrawerActive(this); closeDrawer(); openMenuBrowser();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <path d="M7 2v20" />
+              <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+            </svg>
             <span class="drw-lbl">Browse Full Menu</span>
             <span class="drw-badge">33</span>
           </button>
-          <button type="button" class="drw-item" data-drw="restaurants" onclick="setDrawerActive(this); closeDrawer(); openRestaurantInfoSheet('', '');">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+          <button type="button" class="drw-item" data-drw="restaurants"
+            onclick="setDrawerActive(this); closeDrawer(); openRestaurantInfoSheet('', '');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+              <path d="M2 7h20" />
+            </svg>
             <span class="drw-lbl">Restaurants &amp; Reviews</span>
           </button>
-          <button type="button" class="drw-item" data-drw="track" onclick="setDrawerActive(this); closeDrawer(); openLastOrderTracking();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          <button type="button" class="drw-item" data-drw="track"
+            onclick="setDrawerActive(this); closeDrawer(); openLastOrderTracking();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
             <span class="drw-lbl">Track Order</span>
           </button>
-          <button type="button" class="drw-item" data-drw="deals" onclick="setDrawerActive(this); closeDrawer(); openDealsSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <button type="button" class="drw-item" data-drw="deals"
+            onclick="setDrawerActive(this); closeDrawer(); openDealsSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+            </svg>
             <span class="drw-lbl">Daily Deals</span>
             <span class="drw-badge accent">Demo</span>
           </button>
-          <button type="button" class="drw-item" data-drw="cart" onclick="setDrawerActive(this); closeDrawer(); openCartSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <button type="button" class="drw-item" data-drw="cart"
+            onclick="setDrawerActive(this); closeDrawer(); openCartSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="8" cy="21" r="1" />
+              <circle cx="19" cy="21" r="1" />
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+            </svg>
             <span class="drw-lbl">Cart &amp; Checkout</span>
             <span id="drwCartBadge" class="drw-badge accent" style="display:none;">0</span>
           </button>
-          <button type="button" class="drw-item" data-drw="payment" onclick="setDrawerActive(this); closeDrawer(); openPaymentSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          <button type="button" class="drw-item" data-drw="payment"
+            onclick="setDrawerActive(this); closeDrawer(); openPaymentSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect width="20" height="14" x="2" y="5" rx="2" />
+              <line x1="2" x2="22" y1="10" y2="10" />
+            </svg>
             <span class="drw-lbl">Payment Methods</span>
             <span id="drwPayBadge" class="drw-badge">UPI</span>
           </button>
@@ -1449,25 +2221,59 @@
         <div class="drw-divider"></div>
         <div class="drw-section-title">AI Features</div>
         <div class="drw-group">
-          <button type="button" class="drw-item" data-drw="tara" onclick="setDrawerActive(this); closeDrawer(); openNitaStudio();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+          <button type="button" class="drw-item" data-drw="tara"
+            onclick="setDrawerActive(this); closeDrawer(); openNitaStudio();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
             <span class="drw-lbl">TARA Voice Assistant</span>
           </button>
-          <button type="button" class="drw-item" data-drw="twin" onclick="setDrawerActive(this); closeDrawer(); openDigitalTwin('profile');">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
+          <button type="button" class="drw-item" data-drw="twin"
+            onclick="setDrawerActive(this); closeDrawer(); openDigitalTwin('profile');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            </svg>
             <span class="drw-lbl">AI Food Digital Twin</span>
           </button>
-          <button type="button" class="drw-item" data-drw="mealtwin" onclick="setDrawerActive(this); closeDrawer(); openMealTwinLab();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg>
+          <button type="button" class="drw-item" data-drw="mealtwin"
+            onclick="setDrawerActive(this); closeDrawer(); openMealTwinLab();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" />
+              <path d="M6.453 15h11.094" />
+              <path d="M8.5 2h7" />
+            </svg>
             <span class="drw-lbl">MealTwin Lab</span>
             <span class="drw-badge accent">New</span>
           </button>
-          <button type="button" class="drw-item" data-drw="surprise" onclick="setDrawerActive(this); closeDrawer(); openSurpriseSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/></svg>
+          <button type="button" class="drw-item" data-drw="surprise"
+            onclick="setDrawerActive(this); closeDrawer(); openSurpriseSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <path d="M16 8h.01" />
+              <path d="M8 8h.01" />
+              <path d="M8 16h.01" />
+              <path d="M16 16h.01" />
+              <path d="M12 12h.01" />
+            </svg>
             <span class="drw-lbl">Surprise Me</span>
           </button>
-          <button type="button" class="drw-item" data-drw="combo" onclick="setDrawerActive(this); closeDrawer(); openComboSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+          <button type="button" class="drw-item" data-drw="combo"
+            onclick="setDrawerActive(this); closeDrawer(); openComboSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+              <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
+              <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
+            </svg>
             <span class="drw-lbl">Smart Combo Builder</span>
           </button>
         </div>
@@ -1475,40 +2281,105 @@
         <div class="drw-divider"></div>
         <div class="drw-section-title">More</div>
         <div class="drw-group">
-          <button type="button" class="drw-item" data-drw="squad" onclick="setDrawerActive(this); closeDrawer(); openSquadCart();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <button type="button" class="drw-item" data-drw="squad"
+            onclick="setDrawerActive(this); closeDrawer(); openSquadCart();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
             <span class="drw-lbl">SquadCart (Group Order)</span>
           </button>
-          <button type="button" class="drw-item" data-drw="budget" onclick="setDrawerActive(this); closeDrawer(); openBudgetTrackerSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          <button type="button" class="drw-item" data-drw="budget"
+            onclick="setDrawerActive(this); closeDrawer(); openBudgetTrackerSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" />
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+            </svg>
             <span class="drw-lbl">Food Budget Tracker</span>
           </button>
-          <button type="button" class="drw-item" data-drw="analytics" onclick="setDrawerActive(this); closeDrawer(); openDashboardSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <button type="button" class="drw-item" data-drw="analytics"
+            onclick="setDrawerActive(this); closeDrawer(); openDashboardSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+              <path d="M18 17V9" />
+              <path d="M13 17V5" />
+              <path d="M8 17v-3" />
+            </svg>
             <span class="drw-lbl">Analytics Dashboard</span>
           </button>
-          <button type="button" class="drw-item" data-drw="favorites" onclick="setDrawerActive(this); closeDrawer(); openFavoritesSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <button type="button" class="drw-item" data-drw="favorites"
+            onclick="setDrawerActive(this); closeDrawer(); openFavoritesSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
             <span class="drw-lbl">Saved Favorites</span>
           </button>
-          <button type="button" class="drw-item" data-drw="games" onclick="setDrawerActive(this); closeDrawer(); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/><line x1="8" x2="8" y1="9" y2="13"/><line x1="15" x2="15.01" y1="12" y2="12"/><line x1="18" x2="18.01" y1="10" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></svg>
+          <button type="button" class="drw-item" data-drw="games"
+            onclick="setDrawerActive(this); closeDrawer(); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="6" x2="10" y1="11" y2="11" />
+              <line x1="8" x2="8" y1="9" y2="13" />
+              <line x1="15" x2="15.01" y1="12" y2="12" />
+              <line x1="18" x2="18.01" y1="10" y2="10" />
+              <path
+                d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+            </svg>
             <span class="drw-lbl">Play 30 Games</span>
           </button>
           <button type="button" class="drw-item" data-drw="filters" onclick="closeDrawer(); toggleFilters();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="4" x2="4" y1="21" y2="14" />
+              <line x1="4" x2="4" y1="10" y2="3" />
+              <line x1="12" x2="12" y1="21" y2="12" />
+              <line x1="12" x2="12" y1="8" y2="3" />
+              <line x1="20" x2="20" y1="21" y2="16" />
+              <line x1="20" x2="20" y1="12" y2="3" />
+              <line x1="2" x2="6" y1="14" y2="14" />
+              <line x1="10" x2="14" y1="8" y2="8" />
+              <line x1="18" x2="22" y1="16" y2="16" />
+            </svg>
             <span class="drw-lbl">Search Filters</span>
           </button>
-          <button type="button" class="drw-item" data-drw="theme" onclick="setDrawerActive(this); closeDrawer(); openThemePicker();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <button type="button" class="drw-item" data-drw="theme"
+            onclick="setDrawerActive(this); closeDrawer(); openThemePicker();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+              <path
+                d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+            </svg>
             <span class="drw-lbl">Theme &amp; Colors</span>
           </button>
-          <button type="button" class="drw-item" data-drw="about" onclick="setDrawerActive(this); closeDrawer(); openAboutSheet();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <button type="button" class="drw-item" data-drw="about"
+            onclick="setDrawerActive(this); closeDrawer(); openAboutSheet();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 16v-4" />
+              <path d="M12 8h.01" />
+            </svg>
             <span class="drw-lbl">About &amp; References</span>
           </button>
-          <a class="drw-item" href="https://github.com/nithin43-bk/ai-food-order/releases/latest/download/Ai.Order.apk" target="_blank" rel="noopener noreferrer" onclick="closeDrawer();">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+          <a class="drw-item" href="https://github.com/nithin43-bk/ai-food-order/releases/latest/download/Ai.Order.apk"
+            target="_blank" rel="noopener noreferrer" onclick="closeDrawer();">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+              <path d="M12 18h.01" />
+            </svg>
             <span class="drw-lbl">Download Android App</span>
             <span class="drw-badge">APK</span>
           </a>
@@ -1534,8 +2405,14 @@
             <div id="drwUserSub" class="drw-user-sub">View account</div>
           </div>
         </button>
-        <button type="button" id="drwLogoutBtn" class="drw-logout-btn" onclick="handleDrawerAuthAction()" aria-label="Logout or Login" title="Sign out">
-          <svg id="drwAuthIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        <button type="button" id="drwLogoutBtn" class="drw-logout-btn" onclick="handleDrawerAuthAction()"
+          aria-label="Logout or Login" title="Sign out">
+          <svg id="drwAuthIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+          </svg>
         </button>
       </div>
     </aside>
@@ -1549,17 +2426,25 @@
       <div id="sheetDetails"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">
         <span id="locLabel" style="font-size:12px;color:#a3a3a3;">Delivery Location</span>
-        <button type="button" id="gpsBtn" onclick="detectLocation(true)" style="background:#2f2f2f;color:#ececec;border:1px solid #3d3d3d;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">📍 Auto Detect</button>
+        <button type="button" id="gpsBtn" onclick="detectLocation(true)"
+          style="background:#2f2f2f;color:#ececec;border:1px solid #3d3d3d;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">📍
+          Auto Detect</button>
       </div>
       <input id="locInput" style="margin-top:6px;" placeholder="Auto-detecting location..." />
       <div id="locStatus" class="subtle" style="margin-top:5px;"></div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
-        <button type="button" onclick="pickArea('BTM Layout, Bengaluru')" class="tag" style="cursor:pointer;">BTM Layout</button>
-        <button type="button" onclick="pickArea('Koramangala, Bengaluru')" class="tag" style="cursor:pointer;">Koramangala</button>
-        <button type="button" onclick="pickArea('Indiranagar, Bengaluru')" class="tag" style="cursor:pointer;">Indiranagar</button>
-        <button type="button" onclick="pickArea('Jayanagar, Bengaluru')" class="tag" style="cursor:pointer;">Jayanagar</button>
-        <button type="button" onclick="pickArea('HSR Layout, Bengaluru')" class="tag" style="cursor:pointer;">HSR Layout</button>
-        <button type="button" onclick="pickArea('Malleshwaram, Bengaluru')" class="tag" style="cursor:pointer;">Malleshwaram</button>
+        <button type="button" onclick="pickArea('BTM Layout, Bengaluru')" class="tag" style="cursor:pointer;">BTM
+          Layout</button>
+        <button type="button" onclick="pickArea('Koramangala, Bengaluru')" class="tag"
+          style="cursor:pointer;">Koramangala</button>
+        <button type="button" onclick="pickArea('Indiranagar, Bengaluru')" class="tag"
+          style="cursor:pointer;">Indiranagar</button>
+        <button type="button" onclick="pickArea('Jayanagar, Bengaluru')" class="tag"
+          style="cursor:pointer;">Jayanagar</button>
+        <button type="button" onclick="pickArea('HSR Layout, Bengaluru')" class="tag" style="cursor:pointer;">HSR
+          Layout</button>
+        <button type="button" onclick="pickArea('Malleshwaram, Bengaluru')" class="tag"
+          style="cursor:pointer;">Malleshwaram</button>
       </div>
       <div id="sheetPayMount"></div>
       <div id="sheetErr" class="err"></div>
@@ -1751,8 +2636,8 @@
       if (/[\u0C00-\u0C7F]/.test(text)) return 'telugu';
       if (/[\u0D00-\u0D7F]/.test(text)) return 'malayalam';
       const tokens = text.toLowerCase().split(/[\s,?.!]+/);
-      if (tokens.some(t => ['eradu','olage','olagade','beku','kodi','mooru','ondu','naalku','koli','motte','oota','nange','madbeku','namaskara','hegidira','hegidiya','chennagidiya','agtide','hasivu','sakkath','superu','dhanyavada','hogtini','yaaru','neenu','maga','guru'].includes(t))) return 'kanglish';
-      if (tokens.some(t => ['chahiye','andar','bhai','yaar','khana','murgh','anda','do','teen','paanch','ek','kaise','kya','haal','bhookh','namaste','shukriya','alvida','kaun','mast','badhiya'].includes(t))) return 'hinglish';
+      if (tokens.some(t => ['eradu', 'olage', 'olagade', 'beku', 'kodi', 'mooru', 'ondu', 'naalku', 'koli', 'motte', 'oota', 'nange', 'madbeku', 'namaskara', 'hegidira', 'hegidiya', 'chennagidiya', 'agtide', 'hasivu', 'sakkath', 'superu', 'dhanyavada', 'hogtini', 'yaaru', 'neenu', 'maga', 'guru'].includes(t))) return 'kanglish';
+      if (tokens.some(t => ['chahiye', 'andar', 'bhai', 'yaar', 'khana', 'murgh', 'anda', 'do', 'teen', 'paanch', 'ek', 'kaise', 'kya', 'haal', 'bhookh', 'namaste', 'shukriya', 'alvida', 'kaun', 'mast', 'badhiya'].includes(t))) return 'hinglish';
       return 'english';
     }
 
@@ -1908,57 +2793,42 @@
     function renderWelcome() {
       hasMessages = false;
       activeLang = 'english';
-      document.body.classList.add('welcome-active');
-      const hidePromo = sessionStorage.getItem('aiorder_hide_scan_promo') === '1';
+      document.body.classList.remove('welcome-active');
       chatEl.innerHTML = `
-        <div class="gpt-welcome">
-          <h1 class="gpt-heading">Ready when you are.</h1>
-          <form class="gpt-pill-form" onsubmit="event.preventDefault(); const v=this.querySelector('#wMsgInput').value.trim(); if(!v) return; document.getElementById('msgInput').value=v; handleSend(event);">
-            <button type="button" class="gpt-pill-icon" onclick="document.getElementById('photoInput').click()" aria-label="Add photo" title="Upload food photo">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <div class="welcome">
+          <div class="welcome-logo"><img src="/static/logo.png?v=3" alt="AI.ORDER Logo" /></div>
+          <h1>Order Smart. Eat Happy.</h1>
+          <p>Compare Swiggy and Zomato prices, by voice or text.</p>
+          <div class="starter-grid">
+            <button type="button" class="starter primary-card" onclick="openNewSearchSheet()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <strong>Search &amp; Compare</strong>
+              <span>Swiggy vs Zomato prices</span>
             </button>
-            <input id="wMsgInput" class="gpt-pill-input" autocomplete="off" placeholder="Ask AI.ORDER" />
-            <button type="button" class="gpt-think-btn" onclick="openDigitalTwin('profile')" title="AI Food Digital Twin">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-              <span>Think</span>
+            <button type="button" class="starter" onclick="openMenuBrowser()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              </div>
+              <strong>Full Menu</strong>
+              <span>345 dishes, 33 categories</span>
             </button>
-            <button type="button" class="gpt-pill-icon" onclick="openTaraSiri()" aria-label="Voice input" title="Speak to TARA">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <button type="button" class="starter" onclick="openSquadCart()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <strong>SquadCart</strong>
+              <span>Order with friends</span>
             </button>
-            <button type="button" class="gpt-wave-btn" onclick="openTaraSiri()" aria-label="Start TARA voice" title="Voice mode">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="9" y1="6" x2="9" y2="18"/><line x1="14" y1="4" x2="14" y2="20"/><line x1="19" y1="9" x2="19" y2="15"/></svg>
-            </button>
-          </form>
-
-          <div class="gpt-rows">
-            <button type="button" class="gpt-row-btn" onclick="openNewSearchSheet()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>Compare Swiggy &amp; Zomato</span>
-            </button>
-            <button type="button" class="gpt-row-btn" onclick="openMenuBrowser()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-              <span>Browse full menu</span>
-            </button>
-            <button type="button" class="gpt-row-btn" onclick="openSquadCart()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>Order with friends (SquadCart)</span>
+            <button type="button" class="starter" onclick="openTaraSiri()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </div>
+              <strong>Ask TARA</strong>
+              <span>Voice control</span>
             </button>
           </div>
-
-          ${!hidePromo ? `
-          <div id="gptPromoCard" class="gpt-promo">
-            <div class="gpt-promo-ico">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            </div>
-            <div style="flex:1;min-width:140px;">
-              <div style="font-size:14px;font-weight:600;color:var(--text);">Snap a food photo to order?</div>
-              <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Upload any dish photo and compare prices instantly.</div>
-            </div>
-            <button type="button" class="gpt-promo-cta" onclick="document.getElementById('photoInput').click()">Scan photo</button>
-            <button type="button" class="gpt-promo-x" aria-label="Dismiss" onclick="sessionStorage.setItem('aiorder_hide_scan_promo','1'); document.getElementById('gptPromoCard')?.remove();">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-          </div>` : ''}
         </div>
       `;
     }
@@ -1967,7 +2837,6 @@
       if (!hasMessages) {
         chatEl.innerHTML = '';
         hasMessages = true;
-        document.body.classList.remove('welcome-active');
       }
     }
 
@@ -2087,7 +2956,7 @@
         try {
           window.history.pushState({ aiOrderDrawer: true }, '');
           _drawerHistoryPushed = true;
-        } catch {}
+        } catch { }
       }
       loadOrders();
       loadLearned();
@@ -2104,7 +2973,7 @@
           if (window.history.state && window.history.state.aiOrderDrawer) {
             window.history.back();
           }
-        } catch {}
+        } catch { }
       } else if (fromPopState) {
         _drawerHistoryPushed = false;
       }
@@ -2267,7 +3136,7 @@
 
       // Extract budget like "400 olage", "under 300", "500 ke andar", "₹250"
       const budgetMatch = lower.match(/(?:under|below|within|less than|₹|rs\.?)\s*(\d+)/) ||
-                          lower.match(/(\d+)\s*(?:olage|olagade|ke andar|andar|rs|rupees|ಒಳಗೆ|अंदर|க்குள்|లోపు|നുള്ളിൽ)/);
+        lower.match(/(\d+)\s*(?:olage|olagade|ke andar|andar|rs|rupees|ಒಳಗೆ|अंदर|க்குள்|లోపు|നുള്ളിൽ)/);
       if (budgetMatch) budget = Number(budgetMatch[1]);
 
       // Extract quantity from number words or leading digit
@@ -2287,7 +3156,7 @@
         .replace(/^\d+\s+/, '')
         .replace(/[,?.!]/g, ' ')
         .split(/\s+/)
-        .filter(w => w && !NUMBER_WORDS[w] && !['i','want','need','order','give','me','show','please','beku','kodi','chahiye','do','for','max','budget','within','ke','வேண்டும்','కావాలి','വേണം'].includes(w))
+        .filter(w => w && !NUMBER_WORDS[w] && !['i', 'want', 'need', 'order', 'give', 'me', 'show', 'please', 'beku', 'kodi', 'chahiye', 'do', 'for', 'max', 'budget', 'within', 'ke', 'வேண்டும்', 'కావాలి', 'വേണം'].includes(w))
         .join(' ')
         .trim();
 
@@ -2312,9 +3181,9 @@
           <h2>Set Your Location</h2>
           <div class="subtle" style="margin-bottom:10px;">Restaurants in your area get a 📍 Nearby tag and small priority in Best Value.</div>
           <div style="display:flex;flex-wrap:wrap;gap:7px;">
-            ${['BTM Layout, Bengaluru','Koramangala, Bengaluru','Indiranagar, Bengaluru','Jayanagar, Bengaluru','HSR Layout, Bengaluru','Malleshwaram, Bengaluru','Basavanagudi, Bengaluru'].map(a =>
-              `<button type="button" class="tag" style="cursor:pointer;padding:6px 10px;" data-area="${a}">${a.split(',')[0]}</button>`
-            ).join('')}
+            ${['BTM Layout, Bengaluru', 'Koramangala, Bengaluru', 'Indiranagar, Bengaluru', 'Jayanagar, Bengaluru', 'HSR Layout, Bengaluru', 'Malleshwaram, Bengaluru', 'Basavanagudi, Bengaluru'].map(a =>
+        `<button type="button" class="tag" style="cursor:pointer;padding:6px 10px;" data-area="${a}">${a.split(',')[0]}</button>`
+      ).join('')}
             <button type="button" class="tag" style="cursor:pointer;padding:6px 10px;background:#2f2f2f;color:#ececec;border-color:#444;" data-area="">All Areas</button>
           </div>
           <input id="pickerCustomLoc" placeholder="Or type your area/address..." value="${current}" />
@@ -2850,7 +3719,7 @@
                 label = data.location;
               }
             }
-          } catch {}
+          } catch { }
 
           // 2. Fallback directly from phone browser to BigDataCloud (always returns words, never numbers)
           if (!label) {
@@ -2863,7 +3732,7 @@
                   .filter((v, i, arr) => arr.indexOf(v) === i);
                 if (parts.length) label = parts.join(', ');
               }
-            } catch {}
+            } catch { }
           }
 
           // 3. Fallback directly to OpenStreetMap Nominatim from phone browser for street name
@@ -2876,7 +3745,7 @@
                   label = d.display_name.split(',').slice(0, 4).join(', ').trim();
                 }
               }
-            } catch {}
+            } catch { }
           }
 
           if (label) {
@@ -3136,7 +4005,7 @@
           </div>
         `;
         startLiveTracker(body);
-        try { localStorage.setItem('last_order_receipt', JSON.stringify(receipt)); } catch {}
+        try { localStorage.setItem('last_order_receipt', JSON.stringify(receipt)); } catch { }
         body.querySelector('.track-trigger').onclick = () => openOrderTrackingSheet(receipt);
         body.querySelector('.restinfo-trigger').onclick = () => openRestaurantInfoSheet(receipt.item.restaurant_name, receipt.item.app);
         body.querySelector('.rate-trigger').onclick = () => openRatingSheet(receipt.order_id, receipt.item.restaurant_name, receipt.item.app, (receipt.delivery_partner && receipt.delivery_partner.name) || '');
@@ -3167,7 +4036,7 @@
         const res = await fetch('/menu-items');
         const data = await res.json();
         cachedMenuItems = data.items || [];
-      } catch {}
+      } catch { }
       return cachedMenuItems;
     }
 
@@ -3560,8 +4429,8 @@
     function renderTicTacToe(stage) {
       let board = Array(9).fill('');
       let over = false;
-      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-      const checkWin = (p) => wins.some(([a,b,c]) => board[a] === p && board[b] === p && board[c] === p);
+      const wins = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      const checkWin = (p) => wins.some(([a, b, c]) => board[a] === p && board[b] === p && board[c] === p);
       let stats = JSON.parse(localStorage.getItem('ttt_stats') || '{"w":0,"l":0,"d":0}');
 
       function draw(statusText) {
@@ -3589,7 +4458,7 @@
             if (checkWin('🍕')) { over = true; stats.w++; localStorage.setItem('ttt_stats', JSON.stringify(stats)); draw('🎉 You Win!'); return; }
             if (board.every(Boolean)) { over = true; stats.d++; localStorage.setItem('ttt_stats', JSON.stringify(stats)); draw('🤝 Draw!'); return; }
             // Smart-ish bot move
-            const empty = board.map((v,i) => v ? -1 : i).filter(i => i >= 0);
+            const empty = board.map((v, i) => v ? -1 : i).filter(i => i >= 0);
             let move = empty.find(i => { board[i] = '🍔'; const ok = checkWin('🍔'); board[i] = ''; return ok; });
             if (move === undefined) move = empty.find(i => { board[i] = '🍕'; const ok = checkWin('🍕'); board[i] = ''; return ok; });
             if (move === undefined) move = board[4] ? empty[Math.floor(Math.random() * empty.length)] : 4;
@@ -3724,7 +4593,7 @@
           holes.forEach(h => h.textContent = '');
           activeHole = Math.floor(Math.random() * 9);
           activeIsSpicy = Math.random() < 0.25;
-          holes[activeHole].textContent = activeIsSpicy ? '🌶️' : ['🍛','🍕','🥟','🍩'][Math.floor(Math.random() * 4)];
+          holes[activeHole].textContent = activeIsSpicy ? '🌶️' : ['🍛', '🍕', '🥟', '🍩'][Math.floor(Math.random() * 4)];
         }, 720);
         gameTimerId = setInterval(() => {
           timeLeft--;
@@ -3862,10 +4731,10 @@
     }
 
     const THEMES = {
-      slate:    { name: 'AI.ORDER Orange', accent: '#B8F359', end: '#E8650A', price: '#FF9A4D', bg: '#0B0D12', sidebar: '#0B0D12', sheet: '#151922', header: 'rgba(11,13,18,0.94)', text: '#F5F7FA', muted: '#8B93A7', btnText: '#0B0D12', surface: '#151922', soft: '#151922', border: '#232936', cardBg: '#151922' },
-      light:    { name: 'Porcelain', accent: '#B8F359', end: '#E8650A', price: '#C2410C', bg: '#F8FAFC', sidebar: '#EEF2F6', sheet: '#FFFFFF', header: 'rgba(255,255,255,0.94)', text: '#0F172A', muted: '#475569', btnText: '#0B0D12', surface: '#F1F5F9', soft: '#F8FAFC', border: 'rgba(15,23,42,0.11)', cardBg: '#FFFFFF' },
-      emerald:  { name: 'Emerald',   accent: '#10B981', end: '#059669', price: '#34D399', bg: '#09110F', sidebar: '#060B0A', sheet: '#0F1C19', header: 'rgba(9,17,15,0.94)', text: '#ECFDF5', muted: '#8FA9A2', btnText: '#042F2E', surface: '#132420', soft: '#0E1A17', border: 'rgba(110,231,183,0.16)', cardBg: '#0F1C19' },
-      crimson:  { name: 'Gourmet',   accent: '#E11D48', end: '#BE123C', price: '#FB7185', bg: '#120B0E', sidebar: '#0B0608', sheet: '#1C1116', header: 'rgba(18,11,14,0.94)', text: '#FFF1F2', muted: '#AD949A', btnText: '#FFFFFF', surface: '#24161C', soft: '#180F13', border: 'rgba(251,113,133,0.18)', cardBg: '#1C1116' },
+      slate: { name: 'AI.ORDER Orange', accent: '#B8F359', end: '#E8650A', price: '#FF9A4D', bg: '#0B0D12', sidebar: '#0B0D12', sheet: '#151922', header: 'rgba(11,13,18,0.94)', text: '#F5F7FA', muted: '#8B93A7', btnText: '#0B0D12', surface: '#151922', soft: '#151922', border: '#232936', cardBg: '#151922' },
+      light: { name: 'Porcelain', accent: '#B8F359', end: '#E8650A', price: '#C2410C', bg: '#F8FAFC', sidebar: '#EEF2F6', sheet: '#FFFFFF', header: 'rgba(255,255,255,0.94)', text: '#0F172A', muted: '#475569', btnText: '#0B0D12', surface: '#F1F5F9', soft: '#F8FAFC', border: 'rgba(15,23,42,0.11)', cardBg: '#FFFFFF' },
+      emerald: { name: 'Emerald', accent: '#10B981', end: '#059669', price: '#34D399', bg: '#09110F', sidebar: '#060B0A', sheet: '#0F1C19', header: 'rgba(9,17,15,0.94)', text: '#ECFDF5', muted: '#8FA9A2', btnText: '#042F2E', surface: '#132420', soft: '#0E1A17', border: 'rgba(110,231,183,0.16)', cardBg: '#0F1C19' },
+      crimson: { name: 'Gourmet', accent: '#E11D48', end: '#BE123C', price: '#FB7185', bg: '#120B0E', sidebar: '#0B0608', sheet: '#1C1116', header: 'rgba(18,11,14,0.94)', text: '#FFF1F2', muted: '#AD949A', btnText: '#FFFFFF', surface: '#24161C', soft: '#180F13', border: 'rgba(251,113,133,0.18)', cardBg: '#1C1116' },
     };
 
     function hexToRgba(hex, alpha) {
@@ -3902,7 +4771,7 @@
 
     function loadSavedTheme() {
       // Default to White & Luxury theme (v4); user can switch to Dark Luxury or System anytime
-      const mode = localStorage.getItem('aiorder_theme_mode_v5') || 'light';
+      const mode = localStorage.getItem('aiorder_theme_mode_v7') || 'light';
       document.documentElement.setAttribute('data-theme', mode);
     }
 
@@ -4013,7 +4882,7 @@
         overlay.innerHTML = `
           <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h2 style="margin:0;">🛒 Your Cart (${cartItems.reduce((s,c) => s + c.quantity, 0)})</h2>
+              <h2 style="margin:0;">🛒 Your Cart (${cartItems.reduce((s, c) => s + c.quantity, 0)})</h2>
               <button type="button" class="icon-btn" id="cartClose">✕</button>
             </div>
             <div class="warn" style="margin-top:8px;">Demo mode: No real order, no real payment. Prices recalculated on backend.</div>
@@ -4330,9 +5199,9 @@
             quickBox.style.cssText = 'background:var(--surface-soft);border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;';
             quickBox.innerHTML = `
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${['Burger','Pizza','Chicken Biryani','Masala Dosa','Ragi Mudde','Jolada Rotti','Cake','Ice Cream'].map(d =>
-                  `<button type="button" class="tag qd-btn" data-dish="${d}" style="cursor:pointer;">${d}</button>`
-                ).join('')}
+                ${['Burger', 'Pizza', 'Chicken Biryani', 'Masala Dosa', 'Ragi Mudde', 'Jolada Rotti', 'Cake', 'Ice Cream'].map(d =>
+              `<button type="button" class="tag qd-btn" data-dish="${d}" style="cursor:pointer;">${d}</button>`
+            ).join('')}
               </div>
               <div style="display:flex;gap:6px;">
                 <input class="qd-input" placeholder="Or type dish name from photo..." style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:13px;outline:none;" />
@@ -4554,7 +5423,7 @@
 
     function closeVoiceBar() {
       if (VOICE_STATE.recognizing && VOICE_STATE.recognition) {
-        try { VOICE_STATE.recognition.stop(); } catch {}
+        try { VOICE_STATE.recognition.stop(); } catch { }
       }
       const bar = document.getElementById('voiceBar');
       if (bar) bar.classList.remove('show');
@@ -4752,7 +5621,7 @@
         return;
       }
       if (VOICE_STATE.recognizing && VOICE_STATE.recognition) {
-        try { VOICE_STATE.recognition.stop(); } catch {}
+        try { VOICE_STATE.recognition.stop(); } catch { }
         return;
       }
       const rec = new SR();
@@ -5006,7 +5875,7 @@
             <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
               <input id="aiTrainTxt" placeholder="Teach AI new phrase..." style="flex:1;min-width:140px;margin:0;padding:7px 9px;font-size:12px;" />
               <select id="aiTrainIntent" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:6px;font-size:12px;">
-                ${['search','recipe','combo','surprise','nutrition','casual_chat','off_topic'].map(i => `<option value="${i}">${i}</option>`).join('')}
+                ${['search', 'recipe', 'combo', 'surprise', 'nutrition', 'casual_chat', 'off_topic'].map(i => `<option value="${i}">${i}</option>`).join('')}
               </select>
               <button type="button" id="aiTrainBtn" class="btn-select" style="padding:7px 12px;font-size:12px;">Train</button>
             </div>
@@ -5014,15 +5883,15 @@
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
             ${['Swiggy', 'Zomato'].map(name => {
-              const p = d.platforms[name] || {};
-              return `
+          const p = d.platforms[name] || {};
+          return `
                 <div class="order-item">
                   <span class="app-pill ${name.toLowerCase()}">${name}</span>
                   <div style="margin-top:6px;font-size:12px;">${p.restaurants || 0} hotels • ${p.items || 0} items</div>
                   <div class="subtle">★ ${p.avg_rating || 0} avg • ⏱ ${p.avg_delivery_mins || 0}m avg</div>
                 </div>
               `;
-            }).join('')}
+        }).join('')}
           </div>
           <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Top Live Discount Deals</div>
           <div style="display:flex;flex-direction:column;gap:6px;">${dealsHtml}</div>
@@ -5157,7 +6026,7 @@
             <div class="subtle" style="margin-top:4px;">${orderId} • ${label}</div>
             <div style="font-size:15px;font-weight:700;margin-top:8px;">Total: Rs.${totalAmount.toFixed(2)}</div>
             <div style="display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap;">
-              ${[2,3,4,5,6,8].map(n => `<button type="button" class="${people===n ? 'btn-yes' : 'btn-cancel'}" data-n="${n}" style="width:42px;height:38px;border-radius:999px;font-weight:800;cursor:pointer;">${n}</button>`).join('')}
+              ${[2, 3, 4, 5, 6, 8].map(n => `<button type="button" class="${people === n ? 'btn-yes' : 'btn-cancel'}" data-n="${n}" style="width:42px;height:38px;border-radius:999px;font-weight:800;cursor:pointer;">${n}</button>`).join('')}
             </div>
             <div style="margin-top:14px;padding:12px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--accent-border);">
               <div class="subtle">Each person pays</div>
@@ -5193,9 +6062,9 @@
             <button type="button" class="icon-btn" id="spClose">✕</button>
           </div>
           <div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;scrollbar-width:none;" id="spMoods">
-            ${[['any','✨ Any'],['karnataka','🏆 Karnataka'],['budget','💸 Budget'],['spicy','🌶 Spicy'],['sweet','🍮 Sweet'],['drink','🥤 Drink'],['quick','⚡ Quick']].map(([k,lbl]) =>
-              `<button type="button" class="${k===mood?'btn-yes':'btn-cancel'}" data-m="${k}" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
-            ).join('')}
+            ${[['any', '✨ Any'], ['karnataka', '🏆 Karnataka'], ['budget', '💸 Budget'], ['spicy', '🌶 Spicy'], ['sweet', '🍮 Sweet'], ['drink', '🥤 Drink'], ['quick', '⚡ Quick']].map(([k, lbl]) =>
+        `<button type="button" class="${k === mood ? 'btn-yes' : 'btn-cancel'}" data-m="${k}" style="flex:0 0 auto;padding:6px 11px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
+      ).join('')}
           </div>
           <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-bottom:8px;cursor:pointer;">
             <input type="checkbox" id="spVeg" style="width:auto;margin:0;" /> 🥗 Veg Only
@@ -5279,7 +6148,7 @@
           </div>
           <div class="subtle" style="margin-top:3px;">Builds the best Main + Side + Drink/Dessert strictly inside your budget!</div>
           <div style="display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap;">
-            ${[250, 350, 450, 600].map(v => `<button type="button" class="${v===budget?'btn-yes':'btn-cancel'}" data-b="${v}" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">₹${v}</button>`).join('')}
+            ${[250, 350, 450, 600].map(v => `<button type="button" class="${v === budget ? 'btn-yes' : 'btn-cancel'}" data-b="${v}" style="padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;">₹${v}</button>`).join('')}
             <label style="font-size:12px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:5px;cursor:pointer;">
               <input type="checkbox" id="cbVeg" style="width:auto;margin:0;" /> 🥗 Veg
             </label>
@@ -5415,9 +6284,9 @@
         const col = d.color === 'green' ? '#6ee7b7' : (d.color === 'red' ? '#fca5a5' : '#fde68a');
         bodyEl.innerHTML = `
           <div style="display:flex;gap:6px;margin-bottom:10px;">
-            ${[['clear','☀ Clear'],['rain','🌧 Rain'],['heavy_rain','⛈ Heavy Rain']].map(([k,lbl]) =>
-              `<button type="button" data-w="${k}" class="${weather===k?'btn-yes':'btn-cancel'}" style="flex:1;padding:6px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
-            ).join('')}
+            ${[['clear', '☀ Clear'], ['rain', '🌧 Rain'], ['heavy_rain', '⛈ Heavy Rain']].map(([k, lbl]) =>
+          `<button type="button" data-w="${k}" class="${weather === k ? 'btn-yes' : 'btn-cancel'}" style="flex:1;padding:6px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">${lbl}</button>`
+        ).join('')}
           </div>
           <div class="order-item" style="border-color:${col};">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -5454,7 +6323,7 @@
             if (Array.isArray(o.items)) orderItems.push(...o.items);
             else if (o.item) orderItems.push(o.item);
           });
-        } catch {}
+        } catch { }
         const combined = [...getFavorites(), ...cartItems, ...orderItems];
         const res = await fetch('/taste-dna', {
           method: 'POST',
@@ -5531,7 +6400,7 @@
       try {
         const raw = JSON.parse(localStorage.getItem('food_digital_twin') || 'null');
         if (raw) return raw;
-      } catch {}
+      } catch { }
       return {
         veg_preference: 'any',
         spice_level: 'medium',
@@ -5582,7 +6451,7 @@
             if (Array.isArray(o.items)) histItems.push(...o.items);
             else if (o.item) histItems.push(o.item);
           });
-        } catch {}
+        } catch { }
 
         const res = await fetch('/digital-twin/profile', {
           method: 'POST',
@@ -5615,14 +6484,14 @@
             <div style="font-size:12px;font-weight:700;">Customize Your Digital Twin</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
               <select id="dtVeg" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px;font-size:12px;">
-                <option value="any" ${prof.veg_preference==='any'?'selected':''}>Veg &amp; Non-Veg</option>
-                <option value="veg" ${prof.veg_preference==='veg'?'selected':''}>Vegetarian Only</option>
-                <option value="nonveg" ${prof.veg_preference==='nonveg'?'selected':''}>Non-Veg Preferred</option>
+                <option value="any" ${prof.veg_preference === 'any' ? 'selected' : ''}>Veg &amp; Non-Veg</option>
+                <option value="veg" ${prof.veg_preference === 'veg' ? 'selected' : ''}>Vegetarian Only</option>
+                <option value="nonveg" ${prof.veg_preference === 'nonveg' ? 'selected' : ''}>Non-Veg Preferred</option>
               </select>
               <select id="dtSpice" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:7px;font-size:12px;">
-                <option value="mild" ${prof.spice_level==='mild'?'selected':''}>Mild Spice</option>
-                <option value="medium" ${prof.spice_level==='medium'?'selected':''}>Medium Spice</option>
-                <option value="spicy" ${prof.spice_level==='spicy'?'selected':''}>Spicy Lover</option>
+                <option value="mild" ${prof.spice_level === 'mild' ? 'selected' : ''}>Mild Spice</option>
+                <option value="medium" ${prof.spice_level === 'medium' ? 'selected' : ''}>Medium Spice</option>
+                <option value="spicy" ${prof.spice_level === 'spicy' ? 'selected' : ''}>Spicy Lover</option>
               </select>
               <input id="dtBudget" type="number" min="50" value="${prof.budget_max}" placeholder="Max ₹/meal" style="margin:0;padding:7px;font-size:12px;" />
               <input id="dtKcal" type="number" min="1200" max="4500" value="${prof.daily_calorie_goal}" placeholder="Daily kcal goal" style="margin:0;padding:7px;font-size:12px;" />
@@ -5827,8 +6696,8 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             ${['Leave at gate', "Don't ring bell", 'Call when nearby', 'Near main entrance', 'Beega banni please'].map(chip =>
-              `<button type="button" class="tag" data-rchip="${chip}" style="cursor:pointer;padding:6px 10px;border-radius:999px;font-size:11.5px;">${chip}</button>`
-            ).join('')}
+        `<button type="button" class="tag" data-rchip="${chip}" style="cursor:pointer;padding:6px 10px;border-radius:999px;font-size:11.5px;">${chip}</button>`
+      ).join('')}
           </div>
           <div id="rcmList" style="flex:1;overflow-y:auto;min-height:90px;max-height:220px;display:flex;flex-direction:column;gap:8px;padding:6px 0;"></div>
           <div style="display:flex;gap:8px;">
@@ -5859,12 +6728,12 @@
         if (!clean) return;
         const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         notes.push({ from: 'you', text: clean, time: now });
-        try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch {}
+        try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch { }
         draw();
         ov.querySelector('#rcmInput').value = '';
         setTimeout(() => {
           notes.push({ from: 'rider', text: `Okay sir, noted: "${clean.slice(0, 48)}"! (Demo reply)`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
-          try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch {}
+          try { localStorage.setItem(storeKey, JSON.stringify(notes.slice(-30))); } catch { }
           if (ov.isConnected) draw();
         }, 700);
       }
@@ -5881,7 +6750,7 @@
           openOrderTrackingSheet(raw);
           return;
         }
-      } catch {}
+      } catch { }
       showToast('Place an order first to track live delivery!');
       openRestaurantInfoSheet('', '');
     }
@@ -6175,7 +7044,7 @@
       let foodStars = 5, delStars = 5;
 
       function starRow(id, val) {
-        return `<div id="${id}" style="display:flex;gap:8px;font-size:26px;cursor:pointer;margin-top:4px;">${[1,2,3,4,5].map(n => `<span data-v="${n}" style="color:${n <= val ? '#fbbf24' : 'var(--muted)'};">★</span>`).join('')}</div>`;
+        return `<div id="${id}" style="display:flex;gap:8px;font-size:26px;cursor:pointer;margin-top:4px;">${[1, 2, 3, 4, 5].map(n => `<span data-v="${n}" style="color:${n <= val ? '#fbbf24' : 'var(--muted)'};">★</span>`).join('')}</div>`;
       }
 
       overlay.innerHTML = `
@@ -6356,7 +7225,7 @@
         NITA_UI.analyser = NITA_UI.audioCtx.createAnalyser();
         NITA_UI.analyser.fftSize = 128;
         src.connect(NITA_UI.analyser);
-      } catch {}
+      } catch { }
     }
 
     function miaEsc(str) {
@@ -6376,7 +7245,7 @@
     function stopNitaVoice() {
       NITA_UI.listening = false;
       if (NITA_UI.recognition) {
-        try { NITA_UI.recognition.stop(); } catch {}
+        try { NITA_UI.recognition.stop(); } catch { }
         NITA_UI.recognition = null;
       }
       if (NITA_UI.stream) {
@@ -6384,7 +7253,7 @@
         NITA_UI.stream = null;
       }
       if (NITA_UI.audioCtx) {
-        try { NITA_UI.audioCtx.close(); } catch {}
+        try { NITA_UI.audioCtx.close(); } catch { }
         NITA_UI.audioCtx = null; NITA_UI.analyser = null;
       }
       setNitaOrbState('idle', 'Ready — Tap orb or say "Hello Tara"');
@@ -6554,7 +7423,7 @@
             login: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
             deals: () => openDealsSheet(),
             budget: () => openBudgetTrackerSheet(),
-            home: () => {},
+            home: () => { },
           };
           if (map[act.screen]) { closeNitaStudio(); map[act.screen](); }
         } else if (act.type === 'show_features' && Array.isArray(act.features)) {
@@ -6590,7 +7459,7 @@
       try {
         const lastRec = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
         if (lastRec && lastRec.order_id && lastRec.item) recentOrders.push(lastRec);
-      } catch {}
+      } catch { }
 
       try {
         const langSel = document.getElementById('nitaLang').value;
@@ -6664,7 +7533,7 @@
 
         const tl = document.getElementById('nitaTimeline');
         tl.style.display = 'block';
-        tl.innerHTML = `<strong style="font-size:11px;color:#FF9A4D;">STEPS (${(data.steps_executed||[]).length})</strong>` +
+        tl.innerHTML = `<strong style="font-size:11px;color:#FF9A4D;">STEPS (${(data.steps_executed || []).length})</strong>` +
           (data.steps_executed || []).map(s => `<div class="subtle" style="margin-top:3px;">• <strong>${miaEsc(s.tool)}</strong> — ${miaEsc(s.summary)}</div>`).join('');
 
         setNitaOrbState('speaking', data.reply_text || (data.requires_confirmation ? 'Awaiting confirmation' : 'Done'));
@@ -6714,7 +7583,7 @@
         const rows = d.history || [];
         if (!rows.length) { box.textContent = 'No autonomous actions executed yet.'; return; }
         box.innerHTML = rows.slice(0, 6).map(r => `<div style="border-top:1px solid rgba(148,163,184,0.16);padding:4px 0;"><strong>${miaEsc(r.time)}</strong> • ${miaEsc(r.command)} <span class="tag">${miaEsc(r.intent)}</span></div>`).join('');
-      } catch {}
+      } catch { }
     }
 
     // ==================== LIVE DAILY DEALS HUB & MONTHLY BUDGET TRACKER ====================
@@ -6781,13 +7650,13 @@
         const rows = d.orders || [];
         orderCount = rows.length;
         spent = rows.reduce((s, o) => s + Number(o.grand_total || (o.item && o.item.total) || 0), 0);
-      } catch {}
+      } catch { }
       try {
         if (!orderCount) {
           const last = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
           if (last) { orderCount = 1; spent = Number(last.grand_total || (last.item && last.item.total) || 0); }
         }
-      } catch {}
+      } catch { }
 
       function drawBudget(limit) {
         const pct = Math.min(100, Math.round((spent * 100) / Math.max(1, limit)));
@@ -6871,7 +7740,7 @@
       clearTimeout(TARA_BG.restartTimer);
       TARA_BG.active = false;
       if (TARA_BG.rec) {
-        try { TARA_BG.rec.onend = null; TARA_BG.rec.stop(); } catch {}
+        try { TARA_BG.rec.onend = null; TARA_BG.rec.stop(); } catch { }
         TARA_BG.rec = null;
       }
     }
@@ -6907,7 +7776,7 @@
       try {
         const lastRec = JSON.parse(localStorage.getItem('last_order_receipt') || 'null');
         if (lastRec && lastRec.order_id && lastRec.item) recentOrders.push(lastRec);
-      } catch {}
+      } catch { }
 
       try {
         if (!navigator.onLine) {
@@ -7099,7 +7968,7 @@
     updateLocBar();
     renderWelcome();
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/static/sw.js').catch(() => {});
+      navigator.serviceWorker.register('/static/sw.js').catch(() => { });
     }
     // Auto-start hands-free TARA immediately when app opens (+ unlock silently on first touch if browser requires gesture)
     if (TARA_BG.enabled) {
@@ -7116,4 +7985,5 @@
   <script src="/static/error_guard.js"></script>
   <script src="/static/tara_siri.js"></script>
 </body>
+
 </html>
