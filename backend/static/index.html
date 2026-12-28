@@ -16,7 +16,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/static/theme.css?v=7" />
+  <link rel="stylesheet" href="/static/theme.css?v=8" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
@@ -951,13 +951,13 @@
     }
 
     .drawer {
-      --drw-bg: #0B0D12;
-      --drw-surface: #151922;
-      --drw-divider: #232936;
-      --drw-accent: #B8F359;
-      --drw-accent-soft: rgba(184, 243, 89, 0.14);
-      --drw-text: #F5F7FA;
-      --drw-muted: #8B93A7;
+      --drw-bg: var(--bg-sidebar);
+      --drw-surface: var(--surface-raised);
+      --drw-divider: var(--border);
+      --drw-accent: var(--brand-violet);
+      --drw-accent-soft: var(--accent-soft);
+      --drw-text: var(--text);
+      --drw-muted: var(--text-muted);
       width: 84vw;
       max-width: 340px;
       height: 100%;
@@ -1890,15 +1890,51 @@
         <img src="/static/icon-192.png?v=3" alt="AI.ORDER" class="header-logo-img" />
         <span class="brand-grad">AI.ORDER</span>
       </div>
-      <div style="display:flex;align-items:center;gap:2px;">
-        <button type="button" class="icon-btn" onclick="openThemePicker()" aria-label="Change Theme" title="Theme &amp; Colors">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-        </button>
-        <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-          <span id="cartBadge" style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#B8F359;color:#111827;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
-        </button>
-      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <button type="button" class="header-offer-btn" onclick="openDealsSheet()" title="Daily Deals">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="8" width="18" height="4" rx="1" />
+            <path d="M12 8v13" />
+            <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+            <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+          </svg>
+          <span>Daily deals</span>
+          <div style="display:flex;align-items:center;gap:2px;">
+            <button type="button" class="icon-btn" onclick="openThemePicker()" aria-label="Change Theme"
+              title="Theme &amp; Colors">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path
+                  d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart"
+              style="position:relative;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="21" r="1" />
+                <circle cx="19" cy="21" r="1" />
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+              </svg>
+              <span id="cartBadge"
+                style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
+              <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart"
+                style="position:relative;">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="21" r="1" />
+                  <circle cx="19" cy="21" r="1" />
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                </svg>
+                <span id="cartBadge"
+                  style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#B8F359;color:#111827;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
+              </button>
+          </div>
     </header>
     <div id="locBar" class="loc-bar" onclick="openLocPicker()">
       <div class="loc-bar-left">

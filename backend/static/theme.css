@@ -1,7 +1,6 @@
 /*
- * AI.ORDER — Exact White + Royal Violet (#5B20B6) + Electric Lime (#B8F359) Theme
- * Matched pixel-for-pixel to user's reference screenshot.
- * Dark mode option remains available via Theme & Colors switcher.
+ * AI.ORDER — Clean White + Royal Violet (#5B20B6) + Electric Lime (#B8F359) Theme
+ * v8: Fixed invisible white-on-white drawer & modal text; zero leftover old styles.
  */
 
 :root {
@@ -53,7 +52,7 @@
   --shadow-card: 0 2px 12px rgba(91, 32, 182, 0.04);
 }
 
-/* Optional Dark Mode (via Theme & Colors) */
+/* Optional Dark Mode */
 :root[data-theme="dark"] {
   --bg: #0D0916;
   --bg-sidebar: #0D0916;
@@ -132,7 +131,7 @@ html, body {
   box-shadow: none !important;
 }
 
-/* Header & Location Bar matching screenshot */
+/* Header & Location Bar */
 header {
   background: var(--bg) !important;
   border-bottom: 1px solid var(--border) !important;
@@ -152,28 +151,11 @@ header {
 .loc-bar-lbl { color: var(--text-muted) !important; }
 .loc-bar-val { color: var(--text) !important; font-weight: 600 !important; }
 
-/* Home Welcome Hero & 2x2 Cards (EXACT screenshot match!) */
-.welcome-logo {
-  width: 76px !important;
-  height: 76px !important;
-  margin-bottom: 16px !important;
-}
-.welcome h1 {
-  font-size: 26px !important;
-  font-weight: 800 !important;
-  letter-spacing: -0.03em !important;
-  color: var(--text) !important;
-}
-.welcome p {
-  font-size: 14.5px !important;
-  color: var(--text-muted) !important;
-  max-width: 340px !important;
-}
-.starter-grid {
-  gap: 12px !important;
-  margin-top: 24px !important;
-  max-width: 480px !important;
-}
+/* Home Welcome Hero & 2x2 Cards */
+.welcome-logo { width: 76px !important; height: 76px !important; margin-bottom: 16px !important; }
+.welcome h1 { font-size: 26px !important; font-weight: 800 !important; letter-spacing: -0.03em !important; color: var(--text) !important; }
+.welcome p { font-size: 14.5px !important; color: var(--text-muted) !important; max-width: 340px !important; }
+.starter-grid { gap: 12px !important; margin-top: 24px !important; max-width: 480px !important; }
 .starter {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
@@ -183,32 +165,18 @@ header {
   color: var(--text) !important;
 }
 .starter-ico {
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 12px !important;
-  background: var(--surface-raised) !important;
-  color: var(--text) !important;
-  margin-bottom: 12px !important;
+  width: 40px !important; height: 40px !important; border-radius: 12px !important;
+  background: var(--surface-raised) !important; color: var(--text) !important; margin-bottom: 12px !important;
 }
 .starter.primary-card {
   border: 1.5px solid var(--brand-violet) !important;
   background: rgba(91, 32, 182, 0.045) !important;
 }
-.starter.primary-card .starter-ico {
-  background: var(--brand-violet) !important;
-  color: #FFFFFF !important;
-}
-.starter strong {
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: var(--text) !important;
-}
-.starter span {
-  font-size: 13px !important;
-  color: var(--text-muted) !important;
-}
+.starter.primary-card .starter-ico { background: var(--brand-violet) !important; color: #FFFFFF !important; }
+.starter strong { font-size: 15px !important; font-weight: 700 !important; color: var(--text) !important; }
+.starter span { font-size: 13px !important; color: var(--text-muted) !important; }
 
-/* Fixed Bottom Pill Input Bar (lime circular send button!) */
+/* Bottom Pill Composer */
 .composer-wrap {
   background: var(--bg) !important;
   border-top: none !important;
@@ -221,29 +189,87 @@ header {
   padding: 6px 6px 6px 12px !important;
   box-shadow: 0 4px 16px rgba(17, 24, 39, 0.05) !important;
 }
-.composer:focus-within {
-  border-color: var(--brand-violet) !important;
-}
+.composer:focus-within { border-color: var(--brand-violet) !important; }
+.composer input { color: var(--text) !important; }
 .composer input::placeholder { color: var(--text-muted) !important; }
 .composer-tool { color: var(--text-muted) !important; }
-.send-btn {
-  background: var(--brand-lime) !important;
-  color: #111827 !important;
-  width: 40px !important;
-  height: 40px !important;
-}
-#cartBadge {
-  background: var(--brand-lime) !important;
-  color: #111827 !important;
-}
-.disclaimer {
-  color: var(--text-muted) !important;
-  font-size: 11.5px !important;
-}
+.send-btn { background: var(--brand-lime) !important; color: #111827 !important; width: 40px !important; height: 40px !important; }
+#cartBadge { background: var(--brand-lime) !important; color: #111827 !important; }
+.disclaimer { color: var(--text-muted) !important; font-size: 11.5px !important; }
 .disclaimer a[href*="swiggy"] { color: var(--brand-violet) !important; font-weight: 700 !important; }
 .disclaimer a[href*="zomato"] { color: var(--brand-lime-text) !important; font-weight: 700 !important; }
 
-/* Shared cards, buttons, drawer & pro screens */
+/* ==================== SIDE DRAWER — RAZOR-SHARP READABLE CONTRAST ==================== */
+.drawer, .drw-footer, .drw-header {
+  background: var(--bg-sidebar) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+.drawer {
+  --drw-bg: var(--bg-sidebar) !important;
+  --drw-surface: var(--surface-raised) !important;
+  --drw-divider: var(--border) !important;
+  --drw-accent: var(--brand-violet) !important;
+  --drw-accent-soft: var(--accent-soft) !important;
+  --drw-text: var(--text) !important;
+  --drw-muted: var(--text-muted) !important;
+}
+.drawer .drw-brand h2,
+.drawer .drw-item,
+.drawer .drw-item .drw-lbl,
+.drawer .drw-user-name,
+.drawer .drw-account-btn,
+.drawer .drw-chip,
+.drawer .drw-close {
+  color: var(--text) !important;
+}
+.drawer .drw-brand p,
+.drawer .drw-user-sub,
+.drawer .drw-section-title,
+.drawer .drw-item svg,
+.drawer .subtle {
+  color: var(--text-muted) !important;
+}
+.drawer .drw-item:hover { background: var(--surface-raised) !important; }
+.drawer .drw-item.active,
+.drawer .drw-item.active .drw-lbl,
+.drawer .drw-item.active svg {
+  background: var(--accent-soft) !important;
+  color: var(--brand-violet) !important;
+}
+.drawer .drw-divider { background: var(--border) !important; }
+.drawer .drw-badge {
+  background: var(--surface-raised) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.drawer .drw-badge.accent {
+  background: var(--accent-soft) !important;
+  color: var(--brand-violet) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+.drawer .drw-avatar {
+  background: var(--accent-soft) !important;
+  color: var(--brand-violet) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+.drawer .drw-logout-btn {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.drawer .drw-chip {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.drw-cta {
+  background: var(--brand-lime) !important;
+  color: #111827 !important;
+  box-shadow: none !important;
+}
+
+/* Shared cards, buttons & pro screens */
 .card, .order-item, .pro-card, .pro-item-row {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
@@ -251,7 +277,7 @@ header {
   box-shadow: var(--shadow-card) !important;
   color: var(--text) !important;
 }
-.btn-yes, .drw-cta, .pro-btn:not(.sm):not(.sec):not(.danger), .btn-select {
+.btn-yes, .pro-btn:not(.sm):not(.sec):not(.danger), .btn-select {
   background: var(--brand-lime) !important;
   color: #111827 !important;
   border-radius: 12px !important;
@@ -279,38 +305,22 @@ header {
   color: var(--text) !important;
   border-color: var(--border) !important;
 }
-.drawer, .drw-footer, .drw-header {
-  background: var(--bg-sidebar) !important;
-  color: var(--text) !important;
-  border-color: var(--border) !important;
-}
-.drawer {
-  --drw-bg: var(--bg-sidebar);
-  --drw-surface: var(--surface);
-  --drw-divider: var(--border);
-  --drw-accent: var(--brand-violet);
-  --drw-accent-soft: var(--accent-soft);
-  --drw-text: var(--text);
-  --drw-muted: var(--text-muted);
-}
-.pro-pill, .drw-chip, .drw-logout-btn, .pay-card, .pro-input, .pro-demo, .nita-orb-wrap {
+.pro-pill, .pay-card, .pro-input, .pro-demo, .nita-orb-wrap {
   background: var(--surface) !important;
   border-color: var(--border) !important;
   color: var(--text) !important;
 }
-.pro-pill.active, .drw-item.active, .pay-card.active, .nita-chip.active {
+.pro-pill.active, .pay-card.active, .nita-chip.active {
   background: var(--accent-soft) !important;
   border-color: var(--brand-violet) !important;
   color: var(--brand-violet) !important;
 }
-.pro-badge, .drw-badge.accent, .tara-state-pill {
+.pro-badge, .tara-state-pill {
   background: var(--accent-soft) !important;
   color: var(--brand-violet) !important;
   border: 1px solid var(--accent-border) !important;
 }
-.subtle, .pro-muted, .drw-section-title, .drw-brand p, .drw-user-sub {
-  color: var(--text-muted) !important;
-}
+.subtle, .pro-muted { color: var(--text-muted) !important; }
 .pro-float-cart {
   background: var(--brand-lime) !important;
   color: #111827 !important;
@@ -321,6 +331,21 @@ header {
 .receipt strong { color: var(--success) !important; }
 .pro-err { color: var(--error) !important; border-color: var(--error) !important; }
 .pro-alert { border-color: var(--brand-violet) !important; background: var(--accent-soft) !important; color: var(--text) !important; }
+
+/* Rescue any inline hardcoded dark/light literals inside modals & sheets */
+.sheet h2, .sheet p, .sheet .bot-text, .pro-hdr h2, .pro-card strong, .pro-item-row strong {
+  color: var(--text) !important;
+}
+[style*="color:#F5F7FA"], [style*="color:#f5f7fa"], [style*="color:#f8fafc"], [style*="color:#ececec"], [style*="color:#d4d4d4"], [style*="color:#d1d5db"] {
+  color: var(--text) !important;
+}
+[style*="color:#a3a3a3"], [style*="color:#94a3b8"], [style*="color:#8B93A7"], [style*="color:#8b93a7"] {
+  color: var(--text-muted) !important;
+}
+[style*="background:#0B0D12"], [style*="background:#0b0d12"], [style*="background:#151922"], [style*="background:#0D0916"], [style*="background:#161126"] {
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+}
 
 /* White + Royal Violet & Lime Voice Mode */
 .siri-ov { background: rgba(255, 255, 255, 0.88) !important; color: #111827 !important; }
