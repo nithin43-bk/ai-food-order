@@ -16,34 +16,35 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/static/theme.css?v=9" />
+  <link rel="stylesheet" href="/static/theme.css?v=10" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
   <style>
     :root {
-      --bg: #0B0D12;
-      --bg-sidebar: #0B0D12;
-      --surface: #151922;
-      --surface-soft: #151922;
-      --border: #232936;
-      --border-strong: #2E3647;
-      --text: #F5F7FA;
-      --muted: #8B93A7;
+      --bg: #FFFFFF;
+      --bg-sidebar: #F7F5FC;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F5FC;
+      --surface-raised: #EFEBF8;
+      --border: #E5E0EE;
+      --border-strong: #D1C9E2;
+      --text: #111827;
+      --muted: #5C566E;
       --accent: #B8F359;
-      --accent-end: #E8650A;
-      --accent-2: #B8F359;
-      --accent-glow: rgba(184, 243, 89, 0.12);
-      --accent-soft: rgba(184, 243, 89, 0.14);
-      --accent-border: rgba(184, 243, 89, 0.45);
-      --accent-text: #0B0D12;
-      --header-bg: rgba(11, 13, 18, 0.94);
-      --sheet-bg: #151922;
-      --card-bg: #151922;
-      --swiggy: #B8F359;
-      --zomato: #8B93A7;
+      --accent-end: #A3E635;
+      --accent-2: #5B20B6;
+      --accent-glow: rgba(91, 32, 182, 0.06);
+      --accent-soft: rgba(91, 32, 182, 0.08);
+      --accent-border: rgba(91, 32, 182, 0.35);
+      --accent-text: #111827;
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --sheet-bg: #FFFFFF;
+      --card-bg: #FFFFFF;
+      --swiggy: #5B20B6;
+      --zomato: #65A30D;
       --price: var(--brand-violet, #5B20B6);
-      --shadow-card: none;
+      --shadow-card: 0 2px 12px rgba(17, 24, 39, 0.04);
       --radius: 16px;
     }
 
@@ -508,9 +509,9 @@
       font-size: 12px;
       padding: 8px 11px;
       border-radius: 11px;
-      background: rgba(245, 158, 11, 0.10);
-      border: 1px solid rgba(245, 158, 11, 0.30);
-      color: #fde68a;
+      background: #FEF3C7;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #92400E;
     }
 
     .subtle {
@@ -743,16 +744,17 @@
 
     /* Receipt card */
     .receipt {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.25));
-      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: var(--surface);
+      border: 1.5px solid #16A34A;
       border-radius: 16px;
-      padding: 13px;
+      padding: 14px;
       font-size: 13px;
       line-height: 1.5;
+      color: var(--text);
     }
 
     .receipt strong {
-      color: #6ee7b7;
+      color: #15803D;
     }
 
     /* Clean Bottom Composer */
@@ -1356,10 +1358,10 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(17, 24, 39, 0.52);
       align-items: flex-end;
       justify-content: center;
-      z-index: 40;
+      z-index: 94;
     }
 
     .overlay.show {
@@ -1370,45 +1372,51 @@
       background: var(--sheet-bg);
       border-top: 1px solid var(--border-strong);
       width: 100%;
-      max-width: 780px;
+      max-width: 560px;
+      box-sizing: border-box;
+      overflow-x: hidden;
       border-top-left-radius: 22px;
       border-top-right-radius: 22px;
-      padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
-      box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+      padding: 20px 16px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -12px 36px rgba(17, 24, 39, 0.18);
+      color: var(--text);
     }
 
     .sheet h2 {
-      font-family: "Plus Jakarta Sans", sans-serif;
+      font-family: "Inter", sans-serif;
       font-size: 18px;
-      font-weight: 800;
-      letter-spacing: -0.35px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       margin-bottom: 6px;
+      color: var(--text);
     }
 
     .warn {
       font-size: 12px;
-      color: #fde68a;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.30);
-      padding: 7px 10px;
+      font-weight: 500;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      padding: 8px 11px;
       border-radius: 10px;
       margin-bottom: 12px;
     }
 
     .sheet input {
       width: 100%;
+      box-sizing: border-box;
       margin-top: 12px;
       padding: 11px 13px;
-      background: #0b0d12;
+      background: var(--surface);
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 12px;
       font-size: 14px;
       outline: none;
     }
 
     .sheet input:focus {
-      border-color: var(--accent);
+      border-color: var(--brand-violet, #5B20B6);
     }
 
     .sheet .err {
@@ -1482,13 +1490,13 @@
     }
 
     .pay-voice-btn {
-      background: var(--surface-soft);
-      color: var(--price);
+      background: var(--surface-raised);
+      color: var(--brand-violet, #5B20B6);
       border: 1px solid var(--accent-border);
       border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 700;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -2152,7 +2160,7 @@
 
       <!-- Scrollable Middle Section (scrollbar hidden) -->
       <div class="drw-scroll">
-        <button type="button" class="drw-cta" onclick="setDrawerActive(this); closeDrawer(); openNewSearchSheet();">
+        <button type="button" class="drw-cta" onclick="setDrawerActive(this); closeDrawer(false, true); openNewSearchSheet();">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 12h14" />
@@ -2164,21 +2172,21 @@
         <div class="drw-section-title">Quick Dishes</div>
         <div class="drw-chips">
           <button type="button" class="drw-chip"
-            onclick="closeDrawer(); openQuickDish('chicken biryani', 2, 400, false);">Chicken Biryani (2 ≤
+            onclick="closeDrawer(false, true); openQuickDish('chicken biryani', 2, 400, false);">Chicken Biryani (2 ≤
             ₹400)</button>
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('palav', 2, 300, true);">Veg
+          <button type="button" class="drw-chip" onclick="closeDrawer(false, true); openQuickDish('palav', 2, 300, true);">Veg
             Pulao</button>
-          <button type="button" class="drw-chip" onclick="closeDrawer(); openQuickDish('pizza', 1, 350, false);">Pizza
+          <button type="button" class="drw-chip" onclick="closeDrawer(false, true); openQuickDish('pizza', 1, 350, false);">Pizza
             &amp; Fast Food</button>
           <button type="button" class="drw-chip"
-            onclick="closeDrawer(); openQuickDish('gobi manchurian', 1, 250, true);">Gobi / Chinese</button>
+            onclick="closeDrawer(false, true); openQuickDish('gobi manchurian', 1, 250, true);">Gobi / Chinese</button>
         </div>
 
         <div class="drw-divider"></div>
         <div class="drw-section-title">Order</div>
         <div class="drw-group">
           <button type="button" class="drw-item" data-drw="menu"
-            onclick="setDrawerActive(this); closeDrawer(); openMenuBrowser();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openMenuBrowser();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
@@ -2189,7 +2197,7 @@
             <span class="drw-badge">33</span>
           </button>
           <button type="button" class="drw-item" data-drw="restaurants"
-            onclick="setDrawerActive(this); closeDrawer(); openRestaurantInfoSheet('', '');">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openRestaurantInfoSheet('', '');">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
@@ -2200,7 +2208,7 @@
             <span class="drw-lbl">Restaurants &amp; Reviews</span>
           </button>
           <button type="button" class="drw-item" data-drw="track"
-            onclick="setDrawerActive(this); closeDrawer(); openLastOrderTracking();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openLastOrderTracking();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2210,7 +2218,7 @@
             <span class="drw-lbl">Track Order</span>
           </button>
           <button type="button" class="drw-item" data-drw="deals"
-            onclick="setDrawerActive(this); closeDrawer(); openDealsSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openDealsSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2220,7 +2228,7 @@
             <span class="drw-badge accent">Demo</span>
           </button>
           <button type="button" class="drw-item" data-drw="cart"
-            onclick="setDrawerActive(this); closeDrawer(); openCartSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openCartSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="8" cy="21" r="1" />
@@ -2231,7 +2239,7 @@
             <span id="drwCartBadge" class="drw-badge accent" style="display:none;">0</span>
           </button>
           <button type="button" class="drw-item" data-drw="payment"
-            onclick="setDrawerActive(this); closeDrawer(); openPaymentSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openPaymentSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <rect width="20" height="14" x="2" y="5" rx="2" />
@@ -2246,7 +2254,7 @@
         <div class="drw-section-title">AI Features</div>
         <div class="drw-group">
           <button type="button" class="drw-item" data-drw="tara"
-            onclick="setDrawerActive(this); closeDrawer(); openNitaStudio();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openNitaStudio();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -2256,7 +2264,7 @@
             <span class="drw-lbl">TARA Voice Assistant</span>
           </button>
           <button type="button" class="drw-item" data-drw="twin"
-            onclick="setDrawerActive(this); closeDrawer(); openDigitalTwin('profile');">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openDigitalTwin('profile');">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2265,7 +2273,7 @@
             <span class="drw-lbl">AI Food Digital Twin</span>
           </button>
           <button type="button" class="drw-item" data-drw="mealtwin"
-            onclick="setDrawerActive(this); closeDrawer(); openMealTwinLab();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openMealTwinLab();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2277,7 +2285,7 @@
             <span class="drw-badge accent">New</span>
           </button>
           <button type="button" class="drw-item" data-drw="surprise"
-            onclick="setDrawerActive(this); closeDrawer(); openSurpriseSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openSurpriseSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
@@ -2290,7 +2298,7 @@
             <span class="drw-lbl">Surprise Me</span>
           </button>
           <button type="button" class="drw-item" data-drw="combo"
-            onclick="setDrawerActive(this); closeDrawer(); openComboSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openComboSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2306,7 +2314,7 @@
         <div class="drw-section-title">More</div>
         <div class="drw-group">
           <button type="button" class="drw-item" data-drw="squad"
-            onclick="setDrawerActive(this); closeDrawer(); openSquadCart();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openSquadCart();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -2317,7 +2325,7 @@
             <span class="drw-lbl">SquadCart (Group Order)</span>
           </button>
           <button type="button" class="drw-item" data-drw="budget"
-            onclick="setDrawerActive(this); closeDrawer(); openBudgetTrackerSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openBudgetTrackerSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2327,7 +2335,7 @@
             <span class="drw-lbl">Food Budget Tracker</span>
           </button>
           <button type="button" class="drw-item" data-drw="analytics"
-            onclick="setDrawerActive(this); closeDrawer(); openDashboardSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openDashboardSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path d="M3 3v16a2 2 0 0 0 2 2h16" />
@@ -2338,7 +2346,7 @@
             <span class="drw-lbl">Analytics Dashboard</span>
           </button>
           <button type="button" class="drw-item" data-drw="favorites"
-            onclick="setDrawerActive(this); closeDrawer(); openFavoritesSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openFavoritesSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <path
@@ -2347,7 +2355,7 @@
             <span class="drw-lbl">Saved Favorites</span>
           </button>
           <button type="button" class="drw-item" data-drw="games"
-            onclick="setDrawerActive(this); closeDrawer(); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openGameArcade(localStorage.getItem('last_ordered_dish') || 'Your Order');">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <line x1="6" x2="10" y1="11" y2="11" />
@@ -2375,7 +2383,7 @@
             <span class="drw-lbl">Search Filters</span>
           </button>
           <button type="button" class="drw-item" data-drw="theme"
-            onclick="setDrawerActive(this); closeDrawer(); openThemePicker();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openThemePicker();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
@@ -2388,7 +2396,7 @@
             <span class="drw-lbl">Theme &amp; Colors</span>
           </button>
           <button type="button" class="drw-item" data-drw="about"
-            onclick="setDrawerActive(this); closeDrawer(); openAboutSheet();">
+            onclick="setDrawerActive(this); closeDrawer(false, true); openAboutSheet();">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
               stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
@@ -2422,7 +2430,7 @@
 
       <!-- Fixed Footer: User Account & Logout -->
       <div class="drw-footer">
-        <button type="button" id="authDrawerBtn" class="drw-account-btn" onclick="closeDrawer(); openAuthModal();">
+        <button type="button" id="authDrawerBtn" class="drw-account-btn" onclick="closeDrawer(false, true); openAuthModal();">
           <div id="drwAvatar" class="drw-avatar">N</div>
           <div style="min-width:0;flex:1;">
             <div id="drwUserName" class="drw-user-name">Sign in</div>
@@ -2449,9 +2457,9 @@
       <div class="warn" id="sheetWarn">Preview Mode: No real charge or payment.</div>
       <div id="sheetDetails"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;">
-        <span id="locLabel" style="font-size:12px;color:#a3a3a3;">Delivery Location</span>
+        <span id="locLabel" style="font-size:12px;font-weight:600;color:var(--text-muted);">Delivery Location</span>
         <button type="button" id="gpsBtn" onclick="detectLocation(true)"
-          style="background:#2f2f2f;color:#ececec;border:1px solid #3d3d3d;border-radius:999px;padding:4px 10px;font-size:11.5px;cursor:pointer;">📍
+          style="background:var(--surface-raised);color:var(--text);border:1px solid var(--border-strong);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">📍
           Auto Detect</button>
       </div>
       <input id="locInput" style="margin-top:6px;" placeholder="Auto-detecting location..." />
@@ -2472,7 +2480,7 @@
       </div>
       <div id="sheetPayMount"></div>
       <div id="sheetErr" class="err"></div>
-      <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:#d4d4d4;">Do you confirm placing this order?</p>
+      <p id="sheetAsk" style="font-size:13px;margin-top:12px;color:var(--text-muted);">Do you confirm placing this order?</p>
       <div class="sheet-actions">
         <button id="cancelBtn" class="btn-cancel" onclick="closeSheet()">No, Cancel</button>
         <button id="confirmBtn" class="btn-yes" onclick="confirmOrder()">Yes, Order</button>
@@ -2986,11 +2994,15 @@
       loadLearned();
     }
 
-    function closeDrawer(fromPopState) {
+    function closeDrawer(fromPopState, skipHistoryBack) {
       const bg = document.getElementById('drawerBg');
       if (!bg || !bg.classList.contains('show')) return;
       bg.classList.remove('show');
       document.body.classList.remove('drawer-open');
+      if (skipHistoryBack) {
+        _drawerHistoryPushed = false;
+        return;
+      }
       if (!fromPopState && _drawerHistoryPushed) {
         _drawerHistoryPushed = false;
         try {
@@ -3922,12 +3934,12 @@
       document.getElementById('locInput').value = savedLoc;
       document.getElementById('locStatus').textContent = savedLoc ? '✓ Auto-filled saved location.' : '';
       document.getElementById('sheetDetails').innerHTML = `
-        <div style="font-weight:600;font-size:15px;">${opt.item_name} × ${opt.quantity}</div>
-        <div style="font-size:13px;color:#d4d4d4;">${opt.restaurant_name} • ${opt.app}</div>
-        <div style="font-size:12px;color:#a3a3a3;margin-top:4px;">
+        <div style="font-weight:700;font-size:15px;color:var(--text);">${opt.item_name} × ${opt.quantity}</div>
+        <div style="font-size:13px;color:var(--text-muted);">${opt.restaurant_name} • ${opt.app}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
           Subtotal Rs.${opt.subtotal} + Fee Rs.${opt.delivery_fee} + Tax Rs.${opt.tax} - Discount Rs.${opt.discount}
         </div>
-        <div style="font-size:18px;font-weight:700;color:#ffb74d;margin-top:6px;">${t('total')}: Rs.${Number(opt.total).toFixed(2)}</div>
+        <div style="font-size:18px;font-weight:800;color:var(--brand-violet,#5B20B6);margin-top:6px;">${t('total')}: Rs.${Number(opt.total).toFixed(2)}</div>
       `;
       renderPaymentPicker('sheetPayMount');
       document.getElementById('overlay').classList.add('show');
@@ -3981,49 +3993,33 @@
             <div>${receipt.item.restaurant_name} [${receipt.item.app}]</div>
             <div>${t('deliverTo')}: ${receipt.location}</div>
             <div><strong>${t('total')}: Rs.${Number(receipt.item.total).toFixed(2)}</strong></div>
-            <div style="font-size:11.5px;color:#fbbf24;margin-top:3px;">💳 Payment: <strong>${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
-            <div style="font-size:11.5px;color:#a7f3d0;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
-            <div class="tracker-wrap" style="margin-top:9px;padding:9px;border-radius:11px;background:rgba(0,0,0,0.20);border:1px solid rgba(52,211,153,0.28);">
-              <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#d1fae5;">
+            <div style="font-size:12px;color:var(--text);margin-top:4px;">💳 Payment: <strong style="color:var(--brand-violet,#5B20B6);">${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
+            <div style="font-size:11.5px;font-weight:600;color:#15803D;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
+            <div class="tracker-wrap" style="margin-top:10px;padding:10px;border-radius:12px;background:var(--surface-soft);border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:600;color:var(--text);">
                 <span class="trk-s">✓ Confirmed</span>
-                <span class="trk-s" style="opacity:0.45;">🍳 Preparing</span>
-                <span class="trk-s" style="opacity:0.45;">🛵 On Way</span>
-                <span class="trk-s" style="opacity:0.45;">🎉 Delivered</span>
+                <span class="trk-s" style="opacity:0.55;">Preparing</span>
+                <span class="trk-s" style="opacity:0.55;">On Way</span>
+                <span class="trk-s" style="opacity:0.55;">Delivered</span>
               </div>
-              <div style="height:5px;border-radius:999px;background:rgba(255,255,255,0.12);margin-top:6px;overflow:hidden;">
+              <div style="height:6px;border-radius:999px;background:var(--border);margin-top:7px;overflow:hidden;">
                 <div class="trk-bar" style="width:22%;height:100%;background:var(--brand-violet,#5B20B6);border-radius:999px;transition:width 0.6s cubic-bezier(0.22,1,0.36,1);"></div>
               </div>
-              <div class="subtle trk-note" style="margin-top:4px;font-size:10.5px;">Live demo delivery status • ETA ~${receipt.item.delivery_time_mins} mins</div>
+              <div class="subtle trk-note" style="margin-top:5px;font-size:11px;color:var(--text-muted);">Live demo delivery status • ETA ~${receipt.item.delivery_time_mins} mins</div>
             </div>
             <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
-              <button type="button" class="track-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(56,189,248,0.5);background:rgba(14,165,233,0.16);color:#7dd3fc;font-size:11.5px;font-weight:700;cursor:pointer;">
-                📍 Track &amp; Rider
-              </button>
-              <button type="button" class="restinfo-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(168,85,247,0.45);background:rgba(168,85,247,0.14);color:#d8b4fe;font-size:11.5px;font-weight:700;cursor:pointer;">
-                🏪 Hotel Info
-              </button>
-              <button type="button" class="rate-trigger" style="flex:1;min-width:85px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.5);background:rgba(245,158,11,0.18);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
-                ⭐ Rate
-              </button>
+              <button type="button" class="track-trigger rcpt-btn">📍 Track &amp; Rider</button>
+              <button type="button" class="restinfo-trigger rcpt-btn">🏪 Hotel Info</button>
+              <button type="button" class="rate-trigger rcpt-btn">⭐ Rate</button>
             </div>
             <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
-              <button type="button" class="recipe-trigger" style="flex:1;min-width:95px;padding:8px 7px;border-radius:12px;border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.16);color:#fde68a;font-size:11.5px;font-weight:700;cursor:pointer;">
-                👨‍🍳 Recipe
-              </button>
-              <button type="button" class="split-trigger" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(96,165,250,0.45);background:rgba(59,130,246,0.15);color:#93c5fd;font-size:11px;font-weight:700;cursor:pointer;">
-                👥 Split
-              </button>
-              <button type="button" class="impact-trigger" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);color:#6ee7b7;font-size:11px;font-weight:700;cursor:pointer;">
-                🔥 Eco
-              </button>
-              <button type="button" class="dl-receipt" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;">
-                ⬇ Bill
-              </button>
-              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" style="flex:1;min-width:85px;padding:8px 6px;border-radius:12px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#6ee7b7;font-size:11px;font-weight:700;text-align:center;text-decoration:none;">
-                ChatGPT ↗
-              </a>
+              <button type="button" class="recipe-trigger rcpt-btn">👨‍🍳 Recipe</button>
+              <button type="button" class="split-trigger rcpt-btn">👥 Split</button>
+              <button type="button" class="impact-trigger rcpt-btn">Eco</button>
+              <button type="button" class="dl-receipt rcpt-btn">⬇ Bill</button>
+              <a href="${buildChatGptUrl(orderedDish, activeLang)}" target="_blank" rel="noopener noreferrer" class="rcpt-btn" style="text-align:center;text-decoration:none;">ChatGPT ↗</a>
             </div>
-            <button type="button" class="game-trigger" style="margin-top:8px;width:100%;padding:10px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:13px;font-weight:800;cursor:pointer;">
+            <button type="button" class="game-trigger" style="margin-top:10px;width:100%;padding:11px 12px;border-radius:12px;border:none;background:var(--brand-lime,#B8F359);color:#111827;font-size:13px;font-weight:700;cursor:pointer;">
               🎮 Play 30 Games While Waiting for ${orderedDish}!
             </button>
           </div>
@@ -4897,145 +4893,174 @@
     }
 
     function openCartSheet() {
+      const existing = document.getElementById('cartOverlay');
+      if (existing) existing.remove();
       const overlay = document.createElement('div');
+      overlay.id = 'cartOverlay';
       overlay.className = 'overlay show';
 
-      function drawCart() {
+      const savedLoc = localStorage.getItem('saved_location') || '';
+      overlay.innerHTML = `
+        <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 id="cartTitle" style="margin:0;">🛒 Your Cart (0)</h2>
+            <button type="button" class="icon-btn" id="cartClose" aria-label="Close">✕</button>
+          </div>
+          <div class="warn" style="margin-top:8px;">Demo mode: No real order, no real payment. Prices recalculated on backend.</div>
+          <div id="cartBody" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:36dvh;"></div>
+          <div id="cartFooterWrap"></div>
+        </div>
+      `;
+      overlay.querySelector('#cartClose').onclick = () => overlay.remove();
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+      document.body.appendChild(overlay);
+
+      function renderFooter() {
+        const wrap = overlay.querySelector('#cartFooterWrap');
         const grandTotal = cartItems.reduce((sum, c) => sum + computeCartItemTotal(c), 0);
-        const savedLoc = localStorage.getItem('saved_location') || '';
-        overlay.innerHTML = `
-          <div class="sheet" style="max-height:88dvh;display:flex;flex-direction:column;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <h2 style="margin:0;">🛒 Your Cart (${cartItems.reduce((s, c) => s + c.quantity, 0)})</h2>
-              <button type="button" class="icon-btn" id="cartClose">✕</button>
-            </div>
-            <div class="warn" style="margin-top:8px;">Demo mode: No real order, no real payment. Prices recalculated on backend.</div>
-            <div id="cartBody" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px;max-height:38dvh;"></div>
-            ${cartItems.length > 0 ? `
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-weight:800;font-size:16px;">
-                <span>Estimated Total</span>
-                <span style="color:var(--price);">Rs.${grandTotal.toFixed(2)}</span>
-              </div>
-              <input id="cartLocInput" placeholder="Delivery location (e.g. BTM Layout, Bengaluru)" value="${savedLoc}" />
-              <div id="cartPayMount"></div>
-              <div id="cartErr" class="err"></div>
-              <div class="sheet-actions">
-                <button type="button" class="btn-cancel" id="cartClear">Clear Cart</button>
-                <button type="button" class="btn-yes" id="cartCheckout">Yes, Place Order</button>
-              </div>
-            ` : `
-              <div style="text-align:center;padding:24px 10px;color:var(--muted);font-size:13.5px;">
-                Your cart is empty! Upload a food photo or search any dish to add items.
-              </div>
-            `}
+        if (!cartItems.length) {
+          wrap.innerHTML = `<div style="text-align:center;padding:24px 10px;color:var(--text-muted);font-size:13.5px;">Your cart is empty! Upload a food photo or search any dish to add items.</div>`;
+          return;
+        }
+        const curLoc = (overlay.querySelector('#cartLocInput') && overlay.querySelector('#cartLocInput').value) || savedLoc;
+        wrap.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-weight:700;font-size:16px;color:var(--text);">
+            <span>Estimated Total</span>
+            <span id="cartTotalVal" style="color:var(--brand-violet,#5B20B6);">Rs.${grandTotal.toFixed(2)}</span>
+          </div>
+          <input id="cartLocInput" placeholder="Delivery location (e.g. BTM Layout, Bengaluru)" value="${curLoc.replace(/"/g, '&quot;')}" />
+          <div id="cartPayMount"></div>
+          <div id="cartErr" class="err"></div>
+          <div class="sheet-actions">
+            <button type="button" class="btn-cancel" id="cartClear">Clear Cart</button>
+            <button type="button" class="btn-yes" id="cartCheckout">Yes, Place Order</button>
           </div>
         `;
-        overlay.querySelector('#cartClose').onclick = () => overlay.remove();
-        if (document.getElementById('cartPayMount')) renderPaymentPicker('cartPayMount');
+        renderPaymentPicker('cartPayMount');
+        overlay.querySelector('#cartClear').onclick = () => { cartItems = []; saveCart(); renderRows(); renderFooter(); };
+        const checkoutBtn = overlay.querySelector('#cartCheckout');
+        checkoutBtn.onclick = async () => {
+          const loc = overlay.querySelector('#cartLocInput').value.trim();
+          const errEl = overlay.querySelector('#cartErr');
+          if (!loc) {
+            errEl.textContent = 'Please enter delivery location.';
+            return;
+          }
+          localStorage.setItem('saved_location', loc);
+          updateLocBar();
+          checkoutBtn.disabled = true;
+          checkoutBtn.textContent = 'Placing...';
+          try {
+            const res = await fetch('/cart/order', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                items: cartItems.map(c => ({
+                  restaurant_name: c.restaurant_name,
+                  app: c.app,
+                  item_name: c.item_name,
+                  quantity: c.quantity,
+                })),
+                location: loc,
+                confirmation: 'Yes',
+                payment_method: getSelectedPaymentMethod(),
+                check_time: document.getElementById('fTime').value.trim() || null,
+              }),
+            });
+            const receipt = await res.json();
+            if (!res.ok) throw new Error(receipt.detail || 'Cart order failed');
+            const firstDish = receipt.items[0].item_name;
+            localStorage.setItem('last_ordered_dish', firstDish);
+            cartItems = [];
+            saveCart();
+            overlay.remove();
+            const rBody = createBotRow();
+            const listHtml = receipt.items.map(it =>
+              `<div>• ${it.item_name} × ${it.quantity} — ${it.restaurant_name} [${it.app}] (Rs.${Number(it.total).toFixed(2)})</div>`
+            ).join('');
+            rBody.innerHTML = `
+              <div class="bot-text">${t('confirmed')}</div>
+              <div class="receipt">
+                <div><strong>✓ ${receipt.order_id}</strong></div>
+                ${listHtml}
+                <div style="margin-top:4px;">${t('deliverTo')}: ${receipt.location}</div>
+                <div><strong>Grand ${t('total')}: Rs.${Number(receipt.grand_total).toFixed(2)}</strong></div>
+                <div style="font-size:12px;color:var(--text);margin-top:3px;">💳 Payment: <strong style="color:var(--brand-violet,#5B20B6);">${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
+                <div style="font-size:11.5px;font-weight:600;color:#15803D;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
+                <button type="button" class="game-trigger" style="margin-top:9px;width:100%;padding:10px 12px;border-radius:12px;border:none;background:var(--brand-lime,#B8F359);color:#111827;font-size:13px;font-weight:700;cursor:pointer;">
+                  🎮 Play 30 Games While Waiting!
+                </button>
+              </div>
+            `;
+            rBody.querySelector('.game-trigger').onclick = () => openGameArcade(firstDish, receipt.items[0].delivery_time_mins);
+            scrollBottom();
+          } catch (err) {
+            errEl.textContent = err.message;
+            checkoutBtn.disabled = false;
+            checkoutBtn.textContent = 'Yes, Place Order';
+          }
+        };
+      }
 
+      function updateTotalsFast() {
+        const count = cartItems.reduce((s, c) => s + c.quantity, 0);
+        const total = cartItems.reduce((s, c) => s + computeCartItemTotal(c), 0);
+        const titleEl = overlay.querySelector('#cartTitle');
+        if (titleEl) titleEl.textContent = `🛒 Your Cart (${count})`;
+        const totEl = overlay.querySelector('#cartTotalVal');
+        if (totEl) totEl.textContent = `Rs.${total.toFixed(2)}`;
+      }
+
+      function renderRows() {
         const bodyEl = overlay.querySelector('#cartBody');
+        bodyEl.innerHTML = '';
         cartItems.forEach((c, i) => {
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;gap:9px;align-items:center;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:8px;';
+          row.className = 'cart-row';
+          row.style.cssText = 'display:flex;gap:10px;align-items:center;background:var(--surface-soft);border:1px solid var(--border);border-radius:12px;padding:9px;color:var(--text);';
           row.innerHTML = `
-            <img src="${c.image_url}" alt="${c.item_name}" style="width:54px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;" />
+            <img src="${c.image_url}" alt="${c.item_name}" style="width:54px;height:44px;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--surface-raised);" />
             <div style="flex:1;min-width:0;">
-              <div style="font-size:13px;font-weight:700;">${c.item_name}</div>
-              <div class="subtle">${c.restaurant_name} [${c.app}] • Rs.${computeCartItemTotal(c).toFixed(2)}</div>
+              <div style="font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.item_name}</div>
+              <div class="subtle" data-sub style="color:var(--text-muted);">${c.restaurant_name} [${c.app}] • Rs.${computeCartItemTotal(c).toFixed(2)}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <button type="button" class="icon-btn" data-op="dec" style="width:28px;height:28px;border:1px solid var(--border);font-size:15px;">−</button>
-              <span style="min-width:18px;text-align:center;font-size:13px;font-weight:700;">${c.quantity}</span>
-              <button type="button" class="icon-btn" data-op="inc" style="width:28px;height:28px;border:1px solid var(--border);font-size:15px;">+</button>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" class="icon-btn" data-op="dec" style="width:30px;height:30px;border:1px solid var(--border-strong);border-radius:50%;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;">−</button>
+              <span data-qty style="min-width:18px;text-align:center;font-size:13.5px;font-weight:700;color:var(--text);">${c.quantity}</span>
+              <button type="button" class="icon-btn" data-op="inc" style="width:30px;height:30px;border:1px solid var(--border-strong);border-radius:50%;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;">+</button>
             </div>
           `;
+          const qtyEl = row.querySelector('[data-qty]');
+          const subEl = row.querySelector('[data-sub]');
           row.querySelector('[data-op="dec"]').onclick = () => {
-            if (c.quantity <= 1) cartItems.splice(i, 1);
-            else c.quantity--;
-            saveCart();
-            drawCart();
+            if (c.quantity <= 1) {
+              cartItems.splice(i, 1);
+              saveCart();
+              renderRows();
+              if (!cartItems.length) renderFooter();
+              else updateTotalsFast();
+            } else {
+              c.quantity--;
+              saveCart();
+              qtyEl.textContent = c.quantity;
+              subEl.textContent = `${c.restaurant_name} [${c.app}] • Rs.${computeCartItemTotal(c).toFixed(2)}`;
+              updateTotalsFast();
+            }
           };
           row.querySelector('[data-op="inc"]').onclick = () => {
             c.quantity++;
             saveCart();
-            drawCart();
+            qtyEl.textContent = c.quantity;
+            subEl.textContent = `${c.restaurant_name} [${c.app}] • Rs.${computeCartItemTotal(c).toFixed(2)}`;
+            updateTotalsFast();
           };
           bodyEl.appendChild(row);
         });
-
-        const clearBtn = overlay.querySelector('#cartClear');
-        if (clearBtn) {
-          clearBtn.onclick = () => { cartItems = []; saveCart(); drawCart(); };
-        }
-        const checkoutBtn = overlay.querySelector('#cartCheckout');
-        if (checkoutBtn) {
-          checkoutBtn.onclick = async () => {
-            const loc = overlay.querySelector('#cartLocInput').value.trim();
-            const errEl = overlay.querySelector('#cartErr');
-            if (!loc) {
-              errEl.textContent = 'Please enter delivery location.';
-              return;
-            }
-            localStorage.setItem('saved_location', loc);
-            updateLocBar();
-            checkoutBtn.disabled = true;
-            checkoutBtn.textContent = 'Placing...';
-            try {
-              const res = await fetch('/cart/order', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  items: cartItems.map(c => ({
-                    restaurant_name: c.restaurant_name,
-                    app: c.app,
-                    item_name: c.item_name,
-                    quantity: c.quantity,
-                  })),
-                  location: loc,
-                  confirmation: 'Yes',
-                  payment_method: getSelectedPaymentMethod(),
-                  check_time: document.getElementById('fTime').value.trim() || null,
-                }),
-              });
-              const receipt = await res.json();
-              if (!res.ok) throw new Error(receipt.detail || 'Cart order failed');
-              const firstDish = receipt.items[0].item_name;
-              localStorage.setItem('last_ordered_dish', firstDish);
-              cartItems = [];
-              saveCart();
-              overlay.remove();
-              const rBody = createBotRow();
-              const listHtml = receipt.items.map(it =>
-                `<div>• ${it.item_name} × ${it.quantity} — ${it.restaurant_name} [${it.app}] (Rs.${Number(it.total).toFixed(2)})</div>`
-              ).join('');
-              rBody.innerHTML = `
-                <div class="bot-text">${t('confirmed')}</div>
-                <div class="receipt">
-                  <div><strong>✓ ${receipt.order_id}</strong></div>
-                  ${listHtml}
-                  <div style="margin-top:4px;">${t('deliverTo')}: ${receipt.location}</div>
-                  <div><strong>Grand ${t('total')}: Rs.${Number(receipt.grand_total).toFixed(2)}</strong></div>
-                  <div style="font-size:11.5px;color:#fbbf24;margin-top:3px;">💳 Payment: <strong>${receipt.payment_method || getSelectedPaymentMethod()}</strong></div>
-                  <div style="font-size:11.5px;color:#a7f3d0;margin-top:2px;">${receipt.status} • ${receipt.payment_status}</div>
-                  <button type="button" class="game-trigger" style="margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),var(--accent-end));color:var(--accent-text);font-size:12.5px;font-weight:800;cursor:pointer;">
-                    🎮 Play 30 Games While Waiting!
-                  </button>
-                </div>
-              `;
-              rBody.querySelector('.game-trigger').onclick = () => openGameArcade(firstDish, receipt.items[0].delivery_time_mins);
-              scrollBottom();
-            } catch (err) {
-              errEl.textContent = err.message;
-              checkoutBtn.disabled = false;
-              checkoutBtn.textContent = 'Yes, Place Order';
-            }
-          };
-        }
+        updateTotalsFast();
       }
 
-      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
-      document.body.appendChild(overlay);
-      drawCart();
+      renderRows();
+      renderFooter();
     }
 
     function handleFilesSelected(event) {
@@ -8010,7 +8035,7 @@
   </script>
   <script src="/static/arcade30.js"></script>
   <script src="/static/squad.js"></script>
-  <script src="/static/screens_pro.js"></script>
+  <script src="/static/screens_pro.js?v=10"></script>
   <script src="/static/error_guard.js"></script>
   <script src="/static/tara_siri.js?v=9"></script>
 </body>

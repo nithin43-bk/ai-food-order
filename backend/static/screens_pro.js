@@ -58,30 +58,31 @@
   style.textContent = `
     .pro-bg {
       position: fixed; inset: 0; z-index: 88;
-      background: #0B0D12; color: #F5F7FA;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg, #FFFFFF); color: var(--text, #111827);
+      font-family: "Inter", "Noto Sans Kannada", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       display: flex; flex-direction: column;
-      animation: proIn 200ms ease-out;
+      animation: proIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes proIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes proIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     .pro-hdr {
       height: calc(56px + env(safe-area-inset-top));
       padding: env(safe-area-inset-top) 12px 0;
       display: flex; align-items: center; gap: 8px;
-      border-bottom: 1px solid #232936;
-      background: #0B0D12; flex-shrink: 0;
+      border-bottom: 1px solid var(--border, #E5E0EE);
+      background: var(--bg, #FFFFFF); color: var(--text, #111827); flex-shrink: 0;
     }
     .pro-hdr h2 {
       flex: 1; min-width: 0; margin: 0;
       font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      color: var(--text, #111827);
     }
     .pro-icon-btn {
       width: 40px; height: 40px; border-radius: 12px; border: none;
-      background: transparent; color: #F5F7FA;
+      background: transparent; color: var(--text, #111827);
       display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
     }
-    .pro-icon-btn:hover { background: #151922; }
+    .pro-icon-btn:hover { background: var(--surface-raised, #EFEBF8); }
     .pro-icon-btn:active { transform: scale(0.94); }
     .pro-body {
       flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
@@ -91,15 +92,15 @@
     }
     .pro-body::-webkit-scrollbar { display: none; }
     .pro-card {
-      background: #151922; border: 1px solid #232936;
-      border-radius: 16px; padding: 14px;
+      background: var(--surface, #FFFFFF); border: 1px solid var(--border, #E5E0EE);
+      border-radius: 16px; padding: 14px; color: var(--text, #111827);
     }
     .pro-input {
       width: 100%; padding: 11px 14px; border-radius: 12px;
-      border: 1px solid #232936; background: #151922; color: #F5F7FA;
+      border: 1px solid var(--border-strong, #D1C9E2); background: var(--surface, #FFFFFF); color: var(--text, #111827);
       font-family: "Inter", sans-serif; font-size: 14px; outline: none;
     }
-    .pro-input:focus { border-color: #B8F359; }
+    .pro-input:focus { border-color: var(--brand-violet, #5B20B6); }
     .pro-pills {
       display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap;
       padding-bottom: 2px; scrollbar-width: none;
@@ -107,55 +108,56 @@
     .pro-pills::-webkit-scrollbar { display: none; }
     .pro-pills.wrap { flex-wrap: wrap; overflow-x: visible; }
     .pro-pill {
-      flex: 0 0 auto; border: 1px solid #232936; border-radius: 999px;
-      background: #151922; color: #F5F7FA;
+      flex: 0 0 auto; border: 1px solid var(--border, #E5E0EE); border-radius: 999px;
+      background: var(--surface, #FFFFFF); color: var(--text, #111827);
       font-family: "Inter", sans-serif; font-size: 12.5px; font-weight: 500;
       padding: 7px 12px; cursor: pointer; white-space: nowrap;
       display: inline-flex; align-items: center; gap: 6px;
     }
     .pro-pill.active {
-      background: rgba(184,243,89,0.14); border-color: #B8F359; color: #B8F359;
+      background: var(--accent-soft, rgba(91,32,182,0.08)); border-color: var(--brand-violet, #5B20B6); color: var(--brand-violet, #5B20B6);
     }
     .pro-btn {
       border: none; border-radius: 12px; padding: 11px 16px;
-      background: #B8F359; color: #0B0D12;
+      background: var(--brand-lime, #B8F359); color: #111827;
       font-family: "Inter", sans-serif; font-size: 14px; font-weight: 600;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
     .pro-btn:active { transform: scale(0.98); }
-    .pro-btn.sec { background: #151922; border: 1px solid #232936; color: #F5F7FA; }
+    .pro-btn.sec { background: var(--surface, #FFFFFF); border: 1px solid var(--border-strong, #D1C9E2); color: var(--text, #111827); }
     .pro-btn.danger { background: #EF4444; color: #FFFFFF; }
     .pro-btn.sm { padding: 7px 12px; font-size: 12.5px; border-radius: 999px; }
     .pro-lbl {
       font-size: 11px; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.08em; color: #8B93A7;
+      letter-spacing: 0.08em; color: var(--text-muted, #5C566E);
     }
-    .pro-muted { font-size: 12.5px; color: #8B93A7; line-height: 1.4; }
+    .pro-muted { font-size: 12.5px; color: var(--text-muted, #5C566E); line-height: 1.4; }
     .pro-demo {
-      font-size: 11.5px; color: #8B93A7; padding: 8px 12px;
-      border-radius: 10px; background: #151922; border: 1px solid #232936;
+      font-size: 11.5px; color: var(--text-muted, #5C566E); padding: 8px 12px;
+      border-radius: 10px; background: var(--surface-soft, #F7F5FC); border: 1px solid var(--border, #E5E0EE);
       display: flex; align-items: center; gap: 8px;
     }
     .pro-badge {
       font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
-      background: rgba(184,243,89,0.14); color: #B8F359; white-space: nowrap;
+      background: var(--accent-soft, rgba(91,32,182,0.08)); color: var(--brand-violet, #5B20B6); white-space: nowrap;
+      border: 1px solid var(--accent-border, rgba(91,32,182,0.28));
     }
-    .pro-badge.muted { background: #0B0D12; color: #8B93A7; border: 1px solid #232936; }
+    .pro-badge.muted { background: var(--surface-soft, #F7F5FC); color: var(--text-muted, #5C566E); border: 1px solid var(--border, #E5E0EE); }
     .pro-empty {
-      text-align: center; padding: 32px 16px; color: #8B93A7;
+      text-align: center; padding: 32px 16px; color: var(--text-muted, #5C566E);
       display: flex; flex-direction: column; align-items: center; gap: 10px;
       font-size: 13.5px;
     }
     .pro-err {
       padding: 12px 14px; border-radius: 12px;
-      background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.4);
-      color: #FCA5A5; font-size: 13px;
+      background: rgba(239,68,68,0.10); border: 1px solid rgba(239,68,68,0.35);
+      color: var(--error, #B91C1C); font-size: 13px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
     .pro-sticky-tabs {
       position: sticky; top: -16px; z-index: 4;
-      background: #0B0D12; padding: 10px 0 8px; margin: -10px 0 -2px;
-      border-bottom: 1px solid #232936;
+      background: var(--bg, #FFFFFF); padding: 10px 0 8px; margin: -10px 0 -2px;
+      border-bottom: 1px solid var(--border, #E5E0EE);
     }
     .pro-float-cart {
       position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
@@ -168,11 +170,11 @@
     }
     .pro-item-row {
       display: flex; gap: 10px; align-items: center;
-      background: #151922; border: 1px solid #232936;
-      border-radius: 14px; padding: 10px;
+      background: var(--surface, #FFFFFF); border: 1px solid var(--border, #E5E0EE);
+      border-radius: 14px; padding: 10px; color: var(--text, #111827);
     }
     .pro-item-row img {
-      width: 60px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: #0B0D12;
+      width: 60px; height: 50px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: var(--surface-soft, #F7F5FC);
     }
     .pro-alert {
       background: rgba(184,243,89,0.12); border: 1px solid #B8F359;
@@ -185,8 +187,8 @@
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .pro-modal-box {
-      width: 100%; max-width: 340px; background: #151922;
-      border: 1px solid #232936; border-radius: 20px; padding: 18px;
+      width: 100%; max-width: 340px; background: var(--surface, #FFFFFF); color: var(--text, #111827);
+      border: 1px solid var(--border, #E5E0EE); border-radius: 20px; padding: 18px;
       display: flex; flex-direction: column; gap: 12px;
     }
     /* Hide floating TARA / old colors cleanly behind pro screens */
@@ -197,6 +199,21 @@
   // ==================== SHARED ANDROID BACK STACK ====================
   const stack = [];
   let ignorePop = false;
+
+  // Fast in-memory /menu cache (5 min TTL) so Full Menu & Daily Deals open instantly!
+  let _menuCache = null;
+  let _menuCacheAt = 0;
+  let _menuPromise = null;
+  async function getMenuCached() {
+    if (_menuCache && (Date.now() - _menuCacheAt) < 300000) return _menuCache;
+    if (_menuPromise) return _menuPromise;
+    _menuPromise = fetch('/menu')
+      .then(r => { if (!r.ok) throw new Error('Menu load failed'); return r.json(); })
+      .then(d => { _menuCache = d; _menuCacheAt = Date.now(); _menuPromise = null; return d; })
+      .catch(e => { _menuPromise = null; throw e; });
+    return _menuPromise;
+  }
+  window.getMenuDataCached = getMenuCached;
 
   function openScreen(id, title, bodyHtml, onBack) {
     closeScreenById(id, true);
@@ -213,6 +230,7 @@
     `;
     document.body.appendChild(wrap);
     document.body.classList.add('pro-open');
+    const openedAt = Date.now();
     const closeFn = (fromPop) => {
       const idx = stack.findIndex(x => x.id === id);
       if (idx !== -1) stack.splice(idx, 1);
@@ -228,8 +246,14 @@
         } catch { }
       }
     };
-    stack.push({ id, closeFn });
-    try { window.history.pushState({ proScreen: id }, ''); } catch { }
+    stack.push({ id, closeFn, openedAt });
+    try {
+      if (window.history.state && window.history.state.aiOrderDrawer) {
+        window.history.replaceState({ proScreen: id }, '');
+      } else {
+        window.history.pushState({ proScreen: id }, '');
+      }
+    } catch { }
     wrap.querySelector('[data-pro-back]').onclick = () => closeFn(false);
     return { wrap, body: wrap.querySelector('[data-pro-body]'), close: () => closeFn(false) };
   }
@@ -242,10 +266,11 @@
     if (!stack.length && !silent) document.body.classList.remove('pro-open');
   }
 
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (ev) => {
     if (ignorePop) { ignorePop = false; return; }
     if (stack.length) {
       const top = stack[stack.length - 1];
+      if ((ev.state && ev.state.proScreen === top.id) || (Date.now() - (top.openedAt || 0) < 220)) return;
       top.closeFn(true);
     } else if (document.getElementById('nitaStudio')?.classList.contains('show')) {
       if (typeof window.closeNitaStudio === 'function') window.closeNitaStudio();
@@ -342,7 +367,7 @@
         ${recents.length ? `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
             <span class="pro-lbl">Recent Searches</span>
-            <button type="button" id="psClearRec" style="border:none;background:none;color:#B8F359;font-size:12px;cursor:pointer;">Clear</button>
+            <button type="button" id="psClearRec" style="border:none;background:none;color:var(--brand-violet);font-size:12px;cursor:pointer;">Clear</button>
           </div>
           <div class="pro-pills wrap" style="margin-bottom:10px;">
             ${recents.slice(0, 6).map(r => `<button type="button" class="pro-pill" data-psq="${esc(r)}">${ico('clock', 13)} ${esc(r)}</button>`).join('')}
@@ -395,7 +420,7 @@
             <div style="flex:1;min-width:0;">
               <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.item_name)}</div>
               <div class="pro-muted" style="font-size:11.5px;">${esc(it.restaurant_name)} • ${esc(it.app)} • ${it.rating}★</div>
-              <div style="font-size:13px;font-weight:700;color:#A3E635;">₹${Number(it.total || it.price).toFixed(0)} <span class="pro-muted" style="font-weight:400;font-size:11px;">for ${it.quantity || state.quantity}</span></div>
+              <div style="font-size:13px;font-weight:700;color:var(--price);">₹${Number(it.total || it.price).toFixed(0)} <span class="pro-muted" style="font-weight:400;font-size:11px;">for ${it.quantity || state.quantity}</span></div>
             </div>
             <button type="button" class="pro-btn sm" data-psadd="${i}">Add</button>
           </div>
@@ -463,7 +488,7 @@
       const prefs = readJson(PREFS_KEY, { diet: 'both', spice: 'medium', max_budget: 300 });
       scr.body.innerHTML = `
         <div class="pro-card" style="display:flex;align-items:center;gap:14px;">
-          <div style="width:52px;height:52px;border-radius:50%;background:rgba(184,243,89,0.14);color:#B8F359;font-size:22px;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${esc((user.name || 'U').charAt(0).toUpperCase())}</div>
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--brand-violet);font-size:22px;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${esc((user.name || 'U').charAt(0).toUpperCase())}</div>
           <div style="min-width:0;flex:1;">
             <div style="font-size:17px;font-weight:700;">${esc(user.name)}</div>
             <div class="pro-muted">${esc(user.email || '')}${user.phone ? ' • ' + esc(user.phone) : ''}</div>
@@ -473,7 +498,7 @@
         <div class="pro-card" style="display:flex;flex-direction:column;gap:10px;">
           <div class="pro-lbl">Saved Addresses</div>
           ${addrs.length ? addrs.map((a, i) => `
-            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#0B0D12;border:1px solid #232936;">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:var(--surface-soft);border:1px solid #232936;">
               ${ico('pin', 16, '#B8F359')}
               <span style="flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(a)}</span>
               <button type="button" class="pro-btn sm sec" data-aset="${i}">Use</button>
@@ -594,7 +619,7 @@
             </div>
             <div class="pro-muted" style="font-size:11.5px;">${esc(it.restaurant_name)} • ${esc(it.app)} • ${it.rating}★</div>
             <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
-              <strong style="color:#A3E635;font-size:13px;">₹${Math.max(0, Number(it.price) - Number(it.discount)).toFixed(0)}</strong>
+              <strong style="color:var(--price);font-size:13px;">₹${Math.max(0, Number(it.price) - Number(it.discount)).toFixed(0)}</strong>
               <span class="pro-muted" style="text-decoration:line-through;font-size:11.5px;">₹${Number(it.price).toFixed(0)}</span>
               <span class="pro-muted" style="font-size:10.5px;">Ends 11:59 PM (demo)</span>
             </div>
@@ -616,8 +641,7 @@
     });
 
     try {
-      const res = await fetch('/menu');
-      const data = await res.json();
+      const data = await getMenuCached();
       allDeals = (data.items || []).filter(it => Number(it.discount || 0) > 0).sort((a, b) => Number(b.discount) - Number(a.discount));
       drawDeals();
     } catch {
@@ -651,7 +675,7 @@
       const limit = Math.max(200, Number(localStorage.getItem('monthly_food_budget') || 3000));
       const pct = Math.min(100, Math.round((spent * 100) / limit));
       const rem = limit - spent;
-      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#B8F359' : '#A3E635');
+      const barColor = pct >= 100 ? '#EF4444' : (pct >= 80 ? '#D97706' : 'var(--brand-violet)');
 
       scr.body.innerHTML = `
         <div class="pro-demo">${ico('sparkles', 15, '#B8F359')} Tracked from your demo orders stored on this device.</div>
@@ -663,10 +687,10 @@
           </div>` : ''}
         <div class="pro-card">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <span style="font-size:26px;font-weight:700;color:#A3E635;">₹${spent.toFixed(0)}</span>
+            <span style="font-size:26px;font-weight:700;color:var(--price);">₹${spent.toFixed(0)}</span>
             <span class="pro-muted">of ₹${limit} (${pct}%)</span>
           </div>
-          <div style="height:10px;border-radius:999px;background:#0B0D12;margin:12px 0;overflow:hidden;border:1px solid #232936;">
+          <div style="height:10px;border-radius:999px;background:var(--surface-soft);margin:12px 0;overflow:hidden;border:1px solid #232936;">
             <div style="width:${pct}%;height:100%;background:${barColor};transition:width .4s ease;"></div>
           </div>
           <div class="pro-muted">${rem >= 0 ? `Remaining: <strong style="color:#F5F7FA;">₹${rem.toFixed(0)}</strong>` : `Over limit by <strong style="color:#FCA5A5;">₹${Math.abs(rem).toFixed(0)}</strong>`} • ${orders.length} demo order(s)</div>
@@ -777,7 +801,7 @@
         }
         content.innerHTML = `
           <div class="pro-card">
-            <div style="font-size:16px;font-weight:700;color:#B8F359;">${esc(data.persona || 'Smart Foodie')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--brand-violet);">${esc(data.persona || 'Smart Foodie')}</div>
             <div class="pro-muted" style="margin-top:4px;">${esc(data.summary || 'Matched to your taste & budget profile.')}</div>
           </div>
           ${recs.slice(0, 8).map((r, i) => `
@@ -790,8 +814,8 @@
                 </div>
                 <button type="button" class="pro-btn sm" data-dadd="${i}">Add</button>
               </div>
-              <div class="pro-muted" style="font-size:11.5px;background:#0B0D12;padding:7px 10px;border-radius:8px;border:1px solid #232936;">
-                <strong style="color:#A3E635;">Why this dish:</strong> ${esc(r.why || (r.price <= p.max_budget ? `Fits under your ₹${p.max_budget} budget (${p.spice} preference)` : `Top-rated match for your ${p.diet} profile`))}
+              <div class="pro-muted" style="font-size:11.5px;background:var(--surface-soft);padding:7px 10px;border-radius:8px;border:1px solid #232936;">
+                <strong style="color:var(--price);">Why this dish:</strong> ${esc(r.why || (r.price <= p.max_budget ? `Fits under your ₹${p.max_budget} budget (${p.spice} preference)` : `Top-rated match for your ${p.diet} profile`))}
               </div>
             </div>
           `).join('')}
@@ -835,7 +859,7 @@
             ${breakdown.map(b => `
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;">
                 <span style="width:26px;">${b.st}★</span>
-                <div style="flex:1;height:7px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:#B8F359;"></div></div>
+                <div style="flex:1;height:7px;border-radius:999px;background:var(--surface-soft);overflow:hidden;"><div style="width:${b.pct}%;height:100%;background:#B8F359;"></div></div>
                 <span class="pro-muted" style="width:28px;text-align:right;">${b.pct}%</span>
               </div>
             `).join('')}
@@ -855,7 +879,7 @@
           <div class="pro-lbl">Recent Reviews (${reviews.length})</div>
           ${reviews.length ? reviews.map(rv => `
             <div class="pro-card">
-              <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${esc(rv.user_name || 'Guest')}</strong><span style="color:#B8F359;">${rv.food_rating || 5}★</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;"><strong>${esc(rv.user_name || 'Guest')}</strong><span style="color:var(--brand-violet);">${rv.food_rating || 5}★</span></div>
               <div class="pro-muted" style="margin-top:4px;">${esc(rv.comment || 'Great taste!')}</div>
             </div>
           `).join('') : '<div class="pro-muted">No reviews yet — be the first!</div>'}
@@ -924,7 +948,7 @@
         else rows.sort((a, b) => String(a.restaurant_name).localeCompare(String(b.restaurant_name)));
         listEl.innerHTML = rows.length ? rows.map((r, i) => `
           <button type="button" class="pro-item-row" data-rpick="${i}" style="text-align:left;cursor:pointer;color:#F5F7FA;">
-            <div style="width:42px;height:42px;border-radius:12px;background:rgba(184,243,89,0.14);color:#B8F359;font-weight:700;display:grid;place-items:center;flex-shrink:0;">${Number(r.rating || 4).toFixed(1)}</div>
+            <div style="width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--brand-violet);font-weight:700;display:grid;place-items:center;flex-shrink:0;">${Number(r.rating || 4).toFixed(1)}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.restaurant_name)}</div>
               <div class="pro-muted" style="font-size:11.5px;">${esc(r.app)} • ${esc(r.area || 'Bengaluru')} • ${r.delivery_time_mins || 25}m</div>
@@ -995,7 +1019,7 @@
           content.innerHTML = `
             <div class="pro-card">
               <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(d.verdict)}</strong><span class="pro-badge">${d.pressure_index}/100</span></div>
-              <div style="height:8px;border-radius:999px;background:#0B0D12;margin:10px 0;overflow:hidden;"><div style="width:${d.pressure_index}%;height:100%;background:#B8F359;"></div></div>
+              <div style="height:8px;border-radius:999px;background:var(--surface-soft);margin:10px 0;overflow:hidden;"><div style="width:${d.pressure_index}%;height:100%;background:#B8F359;"></div></div>
               <div class="pro-muted">${esc(d.advice)}</div>
               <div class="pro-muted" style="margin-top:6px;font-size:11px;">Simulated kitchen load (${d.open_restaurants}/${d.total_restaurants} open in sample data).</div>
             </div>
@@ -1012,12 +1036,12 @@
           const axesArr = Array.isArray(d.axes) ? d.axes : [];
           content.innerHTML = `
             <div class="pro-card">
-              <strong style="color:#B8F359;">${esc(d.persona || 'Balanced Foodie')}</strong>
+              <strong style="color:var(--brand-violet);">${esc(d.persona || 'Balanced Foodie')}</strong>
               <div class="pro-muted" style="font-size:11.5px;margin-top:2px;">${esc(d.tagline || '')}</div>
               <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
                 ${axesArr.map(a => `
                   <div style="font-size:12px;"><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span>${esc(a.label)}</span><span>${Number(a.score)}/100</span></div>
-                  <div style="height:6px;border-radius:999px;background:#0B0D12;overflow:hidden;"><div style="width:${Math.min(100, Number(a.score))}%;height:100%;background:#B8F359;"></div></div></div>
+                  <div style="height:6px;border-radius:999px;background:var(--surface-soft);overflow:hidden;"><div style="width:${Math.min(100, Number(a.score))}%;height:100%;background:#B8F359;"></div></div></div>
                 `).join('') || '<div class="pro-muted">Order a few demo dishes to build richer Taste DNA!</div>'}
               </div>
             </div>
@@ -1038,9 +1062,9 @@
             <div class="pro-card">
               <strong>${esc(d.dish || defaultDish)}</strong>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center;">
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${kcal}</strong><div class="pro-muted" style="font-size:11px;">kcal</div></div>
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${walkM}m</strong><div class="pro-muted" style="font-size:11px;">walk</div></div>
-                <div style="background:#0B0D12;border-radius:10px;padding:10px;"><strong style="color:#B8F359;">${esc(ecoG)}</strong><div class="pro-muted" style="font-size:11px;">eco grade</div></div>
+                <div style="background:var(--surface-soft);border-radius:10px;padding:10px;"><strong style="color:var(--brand-violet);">${kcal}</strong><div class="pro-muted" style="font-size:11px;">kcal</div></div>
+                <div style="background:var(--surface-soft);border-radius:10px;padding:10px;"><strong style="color:var(--brand-violet);">${walkM}m</strong><div class="pro-muted" style="font-size:11px;">walk</div></div>
+                <div style="background:var(--surface-soft);border-radius:10px;padding:10px;"><strong style="color:var(--brand-violet);">${esc(ecoG)}</strong><div class="pro-muted" style="font-size:11px;">eco grade</div></div>
               </div>
               ${swap ? `<div class="pro-muted" style="margin-top:10px;">Lighter swap: <strong style="color:#F5F7FA;">${esc(swap.item_name || swap.dish || swap)}</strong></div>` : ''}
             </div>
@@ -1118,7 +1142,7 @@
           <div style="flex:1;min-width:0;">
             <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.item_name)}</div>
             <div class="pro-muted" style="font-size:11.5px;">${esc(it.category)} • ${esc(it.restaurant_name)} [${esc(it.app)}]</div>
-            <div style="color:#A3E635;font-weight:700;font-size:13px;">₹${Number(it.price || 0).toFixed(0)}</div>
+            <div style="color:var(--price);font-weight:700;font-size:13px;">₹${Number(it.price || 0).toFixed(0)}</div>
           </div>
           <button type="button" class="pro-btn sm" data-pmadd="${i}">Add</button>
         </div>
@@ -1139,8 +1163,7 @@
     };
 
     try {
-      const res = await fetch('/menu');
-      const data = await res.json();
+      const data = await getMenuCached();
       allItems = data.items || [];
       cats = data.categories || [];
       // Keep side menu category badge accurate from real backend data!
@@ -1245,6 +1268,12 @@
     root.setAttribute('data-theme', preset.mode);
     Object.entries(preset.vars).forEach(([k, v]) => root.style.setProperty(k, v));
     root.style.setProperty('--muted', preset.vars['--text-muted']);
+    root.style.setProperty('--surface-soft', preset.mode === 'dark' ? preset.vars['--surface'] : preset.vars['--bg-sidebar']);
+    root.style.setProperty('--card-bg', preset.vars['--surface']);
+    root.style.setProperty('--sheet-bg', preset.vars['--bg']);
+    root.style.setProperty('--header-bg', preset.mode === 'dark' ? 'rgba(13,9,22,0.94)' : 'rgba(255,255,255,0.96)');
+    root.style.setProperty('--accent-end', preset.vars['--accent']);
+    root.style.setProperty('--accent-glow', preset.vars['--accent-soft']);
     if (customHex && /^#[0-9a-fA-F]{6}$/.test(customHex)) {
       root.style.setProperty('--brand-violet', customHex);
       root.style.setProperty('--brand-lime', customHex);
@@ -1312,8 +1341,8 @@
     };
   };
 
-  // ==================== UPDATE REAL DRAWER CATEGORY BADGE (22 -> 33) ON START ====================
-  fetch('/menu').then(r => r.json()).then(d => {
+  // Pre-warm menu cache + update real drawer category badge (33) on start
+  getMenuCached().then(d => {
     const badge = document.querySelector('[data-drw="menu"] .drw-badge');
     if (badge && Array.isArray(d.categories) && d.categories.length) {
       badge.textContent = String(d.categories.length);

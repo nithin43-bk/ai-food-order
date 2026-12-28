@@ -1,6 +1,6 @@
 /*
  * AI.ORDER — Clean White + Royal Violet (#5B20B6) + Electric Lime (#B8F359) Theme
- * v9: Refined calm motion system, theme-aware voice overlay, zero flashy color animations.
+ * v10: Crisp Cart/Confirm/Receipt contrast, unified pills, zero black-on-black inputs.
  */
 
 :root {
@@ -339,20 +339,76 @@ header {
   box-shadow: 0 8px 24px rgba(17, 24, 39, 0.14) !important;
 }
 .pro-sticky-tabs { background: var(--bg) !important; border-color: var(--border) !important; }
+.overlay { z-index: 94 !important; }
+.sheet {
+  background: var(--sheet-bg) !important;
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+  max-width: 560px !important;
+  box-sizing: border-box !important;
+}
+.sheet input, .sheet select, .sheet textarea {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+.sheet input::placeholder { color: var(--text-muted) !important; }
+.warn, .note {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border: 1px solid rgba(217, 119, 6, 0.35) !important;
+}
+:root[data-theme="dark"] .warn, :root[data-theme="dark"] .note {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #FDE68A !important;
+  border-color: rgba(245, 158, 11, 0.38) !important;
+}
+.tag {
+  background: var(--surface-soft) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+}
+.tag:hover { border-color: var(--brand-violet) !important; color: var(--brand-violet) !important; }
+.pay-voice-btn {
+  background: var(--surface-raised) !important;
+  color: var(--brand-violet) !important;
+  border: 1px solid var(--accent-border) !important;
+}
+#gpsBtn {
+  background: var(--surface-raised) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+.receipt {
+  background: var(--surface) !important;
+  border: 1.5px solid #16A34A !important;
+  color: var(--text) !important;
+}
 .receipt strong { color: var(--success) !important; }
+.rcpt-btn {
+  flex: 1;
+  min-width: 82px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.rcpt-btn:hover { border-color: var(--brand-violet); background: var(--accent-soft); color: var(--brand-violet); }
 .pro-err { color: var(--error) !important; border-color: var(--error) !important; }
 .pro-alert { border-color: var(--brand-violet) !important; background: var(--accent-soft) !important; color: var(--text) !important; }
 
-/* Rescue any inline hardcoded dark/light literals inside modals & sheets */
+/* Safe scoped text contrast inside modals & sheets */
 .sheet h2, .sheet p, .sheet .bot-text, .pro-hdr h2, .pro-card strong, .pro-item-row strong {
   color: var(--text) !important;
 }
-[style*="color:#F5F7FA"], [style*="color:#f5f7fa"], [style*="color:#f8fafc"], [style*="color:#ececec"], [style*="color:#d4d4d4"], [style*="color:#d1d5db"] {
-  color: var(--text) !important;
-}
-[style*="color:#a3a3a3"], [style*="color:#94a3b8"], [style*="color:#8B93A7"], [style*="color:#8b93a7"] {
-  color: var(--text-muted) !important;
-}
+.sheet .subtle, .pro-muted { color: var(--text-muted) !important; }
 [style*="background:#0B0D12"], [style*="background:#0b0d12"], [style*="background:#151922"], [style*="background:#0D0916"], [style*="background:#161126"] {
   background: var(--surface-soft) !important;
   color: var(--text) !important;
