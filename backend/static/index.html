@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/theme.css?v=5" />
+  <link rel="stylesheet" href="/static/theme.css?v=6" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <title>AI.ORDER • Official Smart Food Platform</title>
@@ -1218,16 +1218,10 @@
         <img src="/static/icon-192.png?v=3" alt="AI.ORDER" class="header-logo-img" />
         <span class="brand-grad">AI.ORDER</span>
       </div>
-      <div style="display:flex;align-items:center;gap:4px;">
-        <button type="button" class="header-offer-btn" onclick="openDealsSheet()" title="Daily Deals">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-          <span>Daily deals</span>
-        </button>
-        <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
-          <span id="cartBadge" style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
-        </button>
-      </div>
+      <button type="button" class="icon-btn" onclick="openCartSheet()" aria-label="Cart" title="Shopping Cart" style="position:relative;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span id="cartBadge" style="display:none;position:absolute;top:4px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#B8F359;color:#111827;font-size:10px;font-weight:700;line-height:17px;text-align:center;">0</span>
+      </button>
     </header>
     <div id="locBar" class="loc-bar" onclick="openLocPicker()">
       <div class="loc-bar-left">
@@ -1909,57 +1903,42 @@
     function renderWelcome() {
       hasMessages = false;
       activeLang = 'english';
-      document.body.classList.add('welcome-active');
-      const hidePromo = sessionStorage.getItem('aiorder_hide_scan_promo') === '1';
+      document.body.classList.remove('welcome-active');
       chatEl.innerHTML = `
-        <div class="gpt-welcome">
-          <h1 class="gpt-heading">Ready when you are.</h1>
-          <form class="gpt-pill-form" onsubmit="event.preventDefault(); const v=this.querySelector('#wMsgInput').value.trim(); if(!v) return; document.getElementById('msgInput').value=v; handleSend(event);">
-            <button type="button" class="gpt-pill-icon" onclick="document.getElementById('photoInput').click()" aria-label="Add photo" title="Upload food photo">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <div class="welcome">
+          <div class="welcome-logo"><img src="/static/logo.png?v=3" alt="AI.ORDER Logo" /></div>
+          <h1>Order Smart. Eat Happy.</h1>
+          <p>Compare Swiggy and Zomato prices, by voice or text.</p>
+          <div class="starter-grid">
+            <button type="button" class="starter primary-card" onclick="quickSend('2 chicken biryani under 400')">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <strong>Search &amp; Compare</strong>
+              <span>Swiggy vs Zomato prices</span>
             </button>
-            <input id="wMsgInput" class="gpt-pill-input" autocomplete="off" placeholder="Ask AI.ORDER" />
-            <button type="button" class="gpt-think-btn" onclick="openDigitalTwin('profile')" title="AI Food Digital Twin">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>
-              <span>Think</span>
+            <button type="button" class="starter" onclick="openMenuBrowser()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+              </div>
+              <strong>Full Menu</strong>
+              <span>345 dishes, 33 categories</span>
             </button>
-            <button type="button" class="gpt-pill-icon" onclick="openTaraSiri()" aria-label="Voice input" title="Speak to TARA">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <button type="button" class="starter" onclick="openSquadCart()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              </div>
+              <strong>SquadCart</strong>
+              <span>Order with friends</span>
             </button>
-            <button type="button" class="gpt-wave-btn" onclick="openTaraSiri()" aria-label="Start TARA voice" title="Voice mode">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"/><line x1="9" y1="6" x2="9" y2="18"/><line x1="14" y1="4" x2="14" y2="20"/><line x1="19" y1="9" x2="19" y2="15"/></svg>
-            </button>
-          </form>
-
-          <div class="gpt-rows">
-            <button type="button" class="gpt-row-btn" onclick="openNewSearchSheet()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-              <span>Compare Swiggy &amp; Zomato</span>
-            </button>
-            <button type="button" class="gpt-row-btn" onclick="openMenuBrowser()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-              <span>Browse full menu</span>
-            </button>
-            <button type="button" class="gpt-row-btn" onclick="openSquadCart()">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>Order with friends (SquadCart)</span>
+            <button type="button" class="starter" onclick="openTaraSiri()">
+              <div class="starter-ico">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </div>
+              <strong>Ask TARA</strong>
+              <span>Voice control</span>
             </button>
           </div>
-
-          ${!hidePromo ? `
-          <div id="gptPromoCard" class="gpt-promo">
-            <div class="gpt-promo-ico">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            </div>
-            <div style="flex:1;min-width:140px;">
-              <div style="font-size:14px;font-weight:600;color:var(--text);">Snap a food photo to order?</div>
-              <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">Upload any dish photo and compare prices instantly.</div>
-            </div>
-            <button type="button" class="gpt-promo-cta" onclick="document.getElementById('photoInput').click()">Scan photo</button>
-            <button type="button" class="gpt-promo-x" aria-label="Dismiss" onclick="sessionStorage.setItem('aiorder_hide_scan_promo','1'); document.getElementById('gptPromoCard')?.remove();">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-            </button>
-          </div>` : ''}
         </div>
       `;
     }
@@ -1968,7 +1947,6 @@
       if (!hasMessages) {
         chatEl.innerHTML = '';
         hasMessages = true;
-        document.body.classList.remove('welcome-active');
       }
     }
 
@@ -3903,7 +3881,7 @@
 
     function loadSavedTheme() {
       // Default to White & Luxury theme (v4); user can switch to Dark Luxury or System anytime
-      const mode = localStorage.getItem('aiorder_theme_mode_v5') || 'light';
+      const mode = localStorage.getItem('aiorder_theme_mode_v6') || 'light';
       document.documentElement.setAttribute('data-theme', mode);
     }
 
