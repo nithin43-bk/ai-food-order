@@ -626,6 +626,22 @@
     beginListening();
   };
 
+  // Instant animation + immediate command execution when user says "Hello Tara, <command>"
+  window.openTaraSiriWithCommand = function (command) {
+    ensureOverlay();
+    ov.querySelector('#siriResults').innerHTML = '';
+    ov.querySelector('#siriTypeRow').classList.remove('show');
+    ov.classList.add('show');
+    if (!historyPushed) {
+      try { window.history.pushState({ taraSiri: true }, ''); historyPushed = true; } catch {}
+    }
+    playStartChime();
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch {}
+    startCanvasLoop();
+    setState('thinking', command);
+    runCommand(command);
+  };
+
   window.closeTaraSiri = function (fromPop) {
     clearTimeout(silenceTimer);
     cancelAnimationFrame(rafId);

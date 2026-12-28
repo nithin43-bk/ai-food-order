@@ -4146,13 +4146,13 @@
 
     function renderRecipeDataInto(body, data, introText) {
       const ingredientsHtml = (data.ingredients || [])
-        .map(ing => `<span style="font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#e5e7eb;">${ing}</span>`)
+        .map(ing => `<span style="font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--surface-soft);border:1px solid var(--border);color:var(--text);">${ing}</span>`)
         .join('');
       const stepsHtml = (data.steps || [])
         .map((step, i) => `
-          <div style="display:flex;gap:9px;align-items:flex-start;">
-            <span style="min-width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ea580c);color:#111;font-size:11.5px;font-weight:800;display:grid;place-items:center;flex-shrink:0;margin-top:1px;">${i + 1}</span>
-            <span style="font-size:13px;color:#e5e7eb;line-height:1.45;">${step}</span>
+          <div style="display:flex;gap:10px;align-items:flex-start;">
+            <span style="min-width:24px;height:24px;border-radius:50%;background:var(--brand-violet,#5B20B6);color:#FFFFFF;font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0;margin-top:1px;">${i + 1}</span>
+            <span style="font-size:13.5px;color:var(--text);line-height:1.5;">${step}</span>
           </div>
         `)
         .join('');
@@ -4166,19 +4166,19 @@
 
       body.innerHTML = `
         <div class="bot-text">${introText || t('recipeIntro')(data.dish)}</div>
-        <div style="background:linear-gradient(180deg,rgba(245,158,11,0.10),rgba(255,255,255,0.03));border:1px solid rgba(245,158,11,0.32);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px;">
+        <div style="background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:12px;color:var(--text);box-shadow:0 2px 10px rgba(17,24,39,0.04);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:15.5px;color:#fff;">👨‍🍳 ${data.dish}</strong>
-            <span class="tag">⏱ ${data.prep_time}</span>
+            <strong style="font-size:16px;font-weight:700;color:var(--text);">👨‍🍳 ${data.dish}</strong>
+            <span class="tag" style="font-size:12px;font-weight:600;color:var(--text);background:var(--surface-soft);border:1px solid var(--border);">⏱ ${data.prep_time}</span>
           </div>
-          ${ingredientsHtml ? `<div><div style="font-size:11px;color:#9ca3af;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;">${t('ingredientsLbl')}</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${ingredientsHtml}</div></div>` : ''}
+          ${ingredientsHtml ? `<div><div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">${t('ingredientsLbl')}</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${ingredientsHtml}</div></div>` : ''}
           <div>
-            <div style="font-size:11px;color:#9ca3af;margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px;">${t('stepsLbl')}</div>
-            <div style="display:flex;flex-direction:column;gap:8px;">${stepsHtml}</div>
+            <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">${t('stepsLbl')}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">${stepsHtml}</div>
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="subtle">${srcLabel}</div>
-            <a href="${buildChatGptUrl(data.dish, activeLang)}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:#6ee7b7;text-decoration:none;border:1px solid rgba(16,185,129,0.4);padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.12);">Ask ChatGPT ↗</a>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border);">
+            <div class="subtle" style="color:var(--text-muted);">${srcLabel}</div>
+            <a href="${buildChatGptUrl(data.dish, activeLang)}" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;color:var(--brand-violet,#5B20B6);text-decoration:none;border:1px solid var(--accent-border);padding:5px 12px;border-radius:999px;background:var(--accent-soft);">Ask ChatGPT ↗</a>
           </div>
         </div>
       `;
@@ -7475,11 +7475,19 @@
             filters: () => { const fp = document.getElementById('filterPanel'); if (fp) fp.classList.add('show'); },
             squad: () => { if (typeof openSquadCart === 'function') openSquadCart(); },
             login: () => { if (typeof openAuthModal === 'function') openAuthModal(); },
+            payment: () => { if (typeof openPaymentSheet === 'function') openPaymentSheet(); },
             deals: () => openDealsSheet(),
             budget: () => openBudgetTrackerSheet(),
             home: () => { },
           };
-          if (map[act.screen]) { closeNitaStudio(); map[act.screen](); }
+          if (map[act.screen]) {
+            closeNitaStudio();
+            if (typeof window.closeTaraSiri === 'function' && act.screen !== 'home') {
+              setTimeout(() => { window.closeTaraSiri(); map[act.screen](); }, 450);
+            } else {
+              map[act.screen]();
+            }
+          }
         } else if (act.type === 'show_features' && Array.isArray(act.features)) {
           const resWrap = document.getElementById('nitaResults');
           if (resWrap) {
@@ -7935,11 +7943,17 @@
         const transcript = (res[0] && res[0].transcript || '').trim();
         if (!transcript) return;
 
-        // Interrupt TTS if user starts addressing TARA — open Siri-style overlay!
+        // Immediately show Siri-style animation on "Hello Tara" (with OR without command!)
         if (TARA_BG.wakeRe.test(transcript) || Date.now() < TARA_BG.followUpUntil) {
           if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-          const cleaned = transcript.replace(TARA_BG.wakeRe, '').trim();
-          if (typeof window.openTaraSiri === 'function' && !cleaned) {
+          const cleaned = transcript.replace(TARA_BG.wakeRe, '').replace(/^(?:hello|hey|hi|ok|okay|ಹಲೋ|नमस्ते|हैलो)\s*/i, '').replace(/^[,\s.!?]+/, '').trim();
+          if (cleaned && typeof window.openTaraSiriWithCommand === 'function') {
+            stopTaraBg();
+            TARA_BG.followUpUntil = Date.now() + 10000;
+            window.openTaraSiriWithCommand(transcript);
+          } else if (typeof window.openTaraSiri === 'function') {
+            stopTaraBg();
+            TARA_BG.followUpUntil = Date.now() + 10000;
             window.openTaraSiri();
           } else {
             executeTaraHandsFree(transcript);
@@ -8037,7 +8051,7 @@
   <script src="/static/squad.js"></script>
   <script src="/static/screens_pro.js?v=10"></script>
   <script src="/static/error_guard.js"></script>
-  <script src="/static/tara_siri.js?v=9"></script>
+  <script src="/static/tara_siri.js?v=11"></script>
 </body>
 
 </html>

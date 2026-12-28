@@ -217,6 +217,7 @@ SCREEN_KEYWORDS: list[tuple[tuple[str, ...], str]] = [
     (("deal", "deals", "offer", "offers", "discount", "discounts", "coupon", "save money", "ಆಫರ್", "ಡೀಲ್"), "deals"),
     (("squad", "squadcart", "group order", "friends order", "invite friends", "share link", "ಸ್ನೇಹಿತರ"), "squad"),
     (("login", "sign in", "sign up", "account", "register", "ಲಾಗಿನ್"), "login"),
+    (("payment", "payment method", "pay option", "upi mode", "cod option", "ಪೇಮೆಂಟ್", "पेमेंट"), "payment"),
     (("about", "references", "swiggy link", "zomato link"), "about"),
     (("home", "ai.order", "new chat", "start page", "front page", "main screen", "app"), "home"),
 ]
@@ -457,10 +458,14 @@ class NitaBrain:
         lang = detect_voice_language(stripped or raw_text, hint=language_hint or ctx.preferred_language)
         low_detect = (stripped or raw_text).lower()
         if not language_hint and lang == "english":
-            if re.search(r"\b(?:mera|kahan|kaha|hai|mujhe|chahiye|kitna|hatao|dikhao|khali|batao|karo|andar)\b", low_detect):
+            if re.search(r"\b(?:mera|kahan|kaha|hai|mujhe|chahiye|kitna|hatao|dikhao|khali|batao|karo|andar|kaise|haal|namaste|kholo)\b", low_detect):
                 lang = "hindi"
-            elif re.search(r"\b(?:eradu|ondu|olage|beku|ellide|yellide|kammi|torsu|torisu|adralli|nanna|maadu|madu|irodu|sigutte)\b", low_detect):
+            elif re.search(r"\b(?:eradu|ondu|olage|beku|ellide|yellide|kammi|torsu|torisu|adralli|nanna|maadu|madu|irodu|sigutte|samachara|hegiddiya|iddiya|channagi|namaskara|thinnodu|heli|yaaru|neenu)\b", low_detect):
                 lang = "kanglish"
+            elif re.search(r"\b(?:epdi|iruka|vanakkam|enna|sapida)\b", low_detect):
+                lang = "tamil"
+            elif re.search(r"\b(?:ela|unnav|unnanu|emi)\b", low_detect):
+                lang = "telugu"
         speech_lang = LANG_TO_BCP47.get(lang, "en-IN")
         low = stripped.lower().strip()
 
@@ -756,8 +761,13 @@ class NitaBrain:
             plan.append({"tool": "list_features", "args": {"language": lang}})
             return {"intent": "list_features", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
-        # ── GREETINGS / GENERAL AI HELP ──
-        if re.search(r"^(?:hi+|hello+|hey+|hlo+|good morning|good afternoon|good evening|good night|who are you|what can you do|help|thank you|thanks|bye)\b", low) or had_wake:
+        # ── GREETINGS / CASUAL CHAT / GENERAL AI HELP ──
+        if (
+            re.search(r"^(?:hi+|hello+|hey+|hlo+|good morning|good afternoon|good evening|good night|who are you|what is your name|what's up|wassup|how are you|how r u|what can you do|help|thank you|thanks|tq|ty|bye|see you|ok|okay|nice|super|cool|namaskara|namaste|vanakkam)\b", low)
+            or any(w in low for w in ("en samachara", "hegiddiya", "heg iddiya", "channagi", "kaise ho", "kya haal", "epdi iruka", "ela unnav", "sukham ano", "yaaru neenu", "who r u"))
+            or any(w in stripped for w in ("ಹೇಗಿದ್ದೀಯ", "ಏನ್ ಸಮಾಚಾರ", "ನಮಸ್ಕಾರ", "ಧನ್ಯವಾದ", "कैसे हो", "नमस्ते", "धन्यवाद", "எப்படி இருக்க", "ఎలా ఉన్నావు"))
+            or had_wake
+        ):
             plan.append({"tool": "general_ai_help", "args": {"query": stripped, "language": lang}})
             return {"intent": "general_ai_help", "had_wake": had_wake, "language": lang, "speech_lang": speech_lang, "entities": entities, "plan": plan}
 
@@ -1239,13 +1249,42 @@ class NitaOrchestrator:
 
     def _tool_general_help(self, args: dict, state: dict) -> dict:
         lang = args.get("language") or state["ctx"].preferred_language
+        q = str(args.get("query") or "").lower().strip()
+        if any(w in q for w in ("how are you", "how r u", "hegiddiya", "heg iddiya", "en samachara", "what's up", "wassup", "kaise ho", "kya haal", "epdi iruka", "ela unnav", "ಹೇಗಿದ್ದೀಯ", "ಏನ್ ಸಮಾಚಾರ", "कैसे हो")):
+            if lang == "kannada":
+                return {"summary": "ನಾನು ತುಂಬಾ ಚೆನ್ನಾಗಿದ್ದೇನೆ! 😊 ನೀವು ಹೇಗಿದ್ದೀರಾ? ಇಂದು ಏನು ತಿನ್ನಬೇಕು, ಅಥವಾ ಆ್ಯಪ್‌ನಲ್ಲಿ ಯಾವುದಾದರೂ ಓಪನ್ ಮಾಡಬೇಕಾ?"}
+            if lang == "kanglish":
+                return {"summary": "Naanu full fine & happy idini! 😊 Neenu hegiddiya? Ivatthu en thinnodu, illa app alli yavdadru open madbeka?"}
+            if lang == "hindi":
+                return {"summary": "मैं बिल्कुल बढ़िया हूँ! 😊 आप कैसे हैं? आज क्या खाने का मन है, या ऐप में कुछ खोलना है?"}
+            if lang == "tamil":
+                return {"summary": "நான் நன்றாக இருக்கிறேன்! 😊 நீங்கள் எப்படி இருக்கிறீர்கள்? இன்று என்ன சாப்பிடலாம்?"}
+            if lang == "telugu":
+                return {"summary": "నేను చాలా బాగున్నాను! 😊 మీరు ఎలా ఉన్నారు? ఈరోజు ఏమి తినాలనుకుంటున్నారు?"}
+            return {"summary": "I'm doing great and ready to help! 😊 How's your day going? Hungry for anything, or want to just chat?"}
+        if any(w in q for w in ("thank", "thanks", "tq", "ty", "ಧನ್ಯವಾದ", "धन्यवाद")):
+            if lang in ("kannada", "kanglish"):
+                return {"summary": "You're welcome! 😊 Innu enu help beku antha heli, TARA ready idini!"}
+            if lang == "hindi":
+                return {"summary": "आपका स्वागत है! 😊 और कोई मदद चाहिए तो बस बोलिए!"}
+            return {"summary": "Anytime! 😊 Just say 'Hello Tara' whenever you need me."}
+        if any(w in q for w in ("bye", "see you", "good night")):
+            if lang in ("kannada", "kanglish"):
+                return {"summary": "Bye! Take care & have a tasty day! 👋 Matte 'Hello Tara' heli!"}
+            if lang == "hindi":
+                return {"summary": "बाय! अपना ख्याल रखिए। जब भी ज़रूरत हो 'Hello Tara' बोलिए! 👋"}
+            return {"summary": "Bye! Take care — just say 'Hello Tara' anytime you're back! 👋"}
         if lang == "kannada":
-            return {"summary": "ಹಲೋ! ನಾನು ತಾರಾ (TARA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಯಾವುದೇ ಪೇಜ್ ಓಪನ್ ಮಾಡಲು, Cart ನಿಭಾಯಿಸಲು ಅಥವಾ ಆರ್ಡರ್ ಟ್ರ್ಯಾಕ್ ಮಾಡಲು ಹೇಳಿ!"}
+            return {"summary": "ಹಲೋ! ನಾನು ತಾರಾ (TARA) — AI.ORDER ನ AI ಅಸಿಸ್ಟೆಂಟ್. ಆಹಾರ ಹುಡುಕಲು, ಯಾವುದೇ ಪೇಜ್ ಓಪನ್ ಮಾಡಲು, Cart/Payment ನಿಭಾಯಿಸಲು ಅಥವಾ ಸುಮ್ಮನೆ ಮಾತಾಡಲು ಹೇಳಿ!"}
         if lang == "kanglish":
-            return {"summary": "Hey! Naanu TARA — AI.ORDER na smart assistant. App alli enu beku heli, open maadi kodtini! Food search, games, menu, cart, track, digital twin — ella ready!"}
+            return {"summary": "Hey! Naanu TARA — AI.ORDER na smart assistant. App alli enu beku heli open maadi kodtini! Food search, menu, deals, payment, games, digital twin — illa casual chat kooda ready!"}
         if lang == "hindi":
-            return {"summary": "नमस्ते! मैं तारा (TARA) हूँ — AI.ORDER की AI असिस्टेंट। ऐप में कुछ भी खोलने, खाना खोजने या ऑर्डर ट्रैक करने के लिए बोलें!"}
-        return {"summary": "Hello! I'm TARA, your AI.ORDER assistant. Ask me to open any feature in the app — menu, cart, camera, games, digital twin, MealTwin, tracking, themes, hotels — or order food!"}
+            return {"summary": "नमस्ते! मैं तारा (TARA) हूँ — AI.ORDER की AI असिस्टेंट। खाना खोजने, कोई भी स्क्रीन खोलने या आराम से बात करने के लिए बोलें!"}
+        if lang == "tamil":
+            return {"summary": "வணக்கம்! நான் தாரா (TARA) — AI.ORDER உதவியாளர். உணவு தேட, எந்தப் பக்கத்தையும் திறக்க அல்லது பேச என்னிடம் சொல்லுங்கள்!"}
+        if lang == "telugu":
+            return {"summary": "హలో! నేను తారా (TARA) — AI.ORDER అసిస్టెంట్. ఫుడ్ సెర్చ్ చేయడానికి, ఏ పేజీ అయినా ఓపెన్ చేయడానికి లేదా మాట్లాడటానికి చెప్పండి!"}
+        return {"summary": "Hey! I'm TARA, your AI.ORDER assistant. Ask me to open any feature in the app — menu, deals, cart, payment, games, digital twin, tracking, theme — order food, or just chat casually!"}
 
     def _tool_payment_blocked(self, args: dict, state: dict) -> dict:
         pm = args.get("payment_method")
